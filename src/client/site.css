@@ -2560,3 +2560,17 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
   100%{transform:scale(1);opacity:1;filter:blur(0) brightness(1)}
 }
 @media (prefers-reduced-motion:reduce){.hz .hz-a{transform:none}}
+/* phone menu: full width with even 10px margins, plain rounded corners (no cut-in sides) */
+@media (max-width:1180px){
+  html .mnav,html.skin-glass .mnav{left:10px;right:10px;width:auto;max-width:none;border-radius:26px;-webkit-mask:none;mask:none;padding-inline:18px}
+}
+@media (min-width:640px) and (max-width:1180px){html .mnav,html.skin-glass .mnav{left:50%;right:auto;width:min(560px,calc(100vw - 20px));margin-left:calc(min(560px,calc(100vw - 20px)) / -2)}}
+/* section heads never push the page wider than the screen */
+.srl-head{flex-wrap:wrap}
+.srl-head>div{min-width:0}
+@media (max-width:420px){.srl-head{align-items:flex-start;flex-direction:column;gap:14px}}
+@media (max-width:1180px){
+  html .mnav.open{animation:mnavIn .4s var(--ease-out) both}
+  @keyframes mnavIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+}
+@media (max-width:1180px) and (prefers-reduced-motion:reduce){html .mnav.open{animation:none}}
