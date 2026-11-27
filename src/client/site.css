@@ -2497,3 +2497,13 @@ html.skin-glass body:has(.hz) .hdr:not(.solid):not(.open-panel) .nav-cta{border-
 html.skin-glass body:has(.hz) .hdr:not(.solid):not(.open-panel) .burger b{background:#fff}
 body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180deg,rgba(0,0,0,.45),transparent)}
 @media (min-width:761px){.hz-a{object-position:55% 38%}}
+/* intro with a hero video: the video plays once, then the name comes in (no photo zoom) */
+.hz-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hz.vid .hz-shade{opacity:.35;transition:opacity 1.2s}
+.hz.vid.named .hz-shade{opacity:1}
+.hz.vid.go:not(.named) :is(.hz-t h1 i,.hz-ltd,.hz-eb,.hz-sub,.hz-btn,.hz-cue){animation:none;opacity:0}
+.hz.vid.named .hz-t h1 i,.hz.vid.named .hz-ltd{animation-delay:calc(.2s + var(--i) * 45ms)}
+.hz.vid.named .hz-eb{animation-delay:0s}
+.hz.vid.named .hz-sub{animation-delay:.9s}
+.hz.vid.named .hz-btn{animation-delay:1.1s}
+.hz.vid.named .hz-cue{animation-delay:1.4s}

@@ -2142,10 +2142,13 @@
     let k = 0;
     const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
     const sub = t(S.text.tagline) || t(S.text.heroTitle);
-    return `<section class="hz" id="top" aria-label="${esc(c.name)}">
+    // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
+    const vid = S.heroVideo;
+    return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
-        <img class="hz-b" src="${esc(src(inn))}" alt="">
+        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroImage || out))}" muted playsinline autoplay preload="auto"></video>`
+          : `<img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
+        <img class="hz-b" src="${esc(src(inn))}" alt="">`}
       </div>
       <div class="hz-shade" aria-hidden="true"></div>
       <div class="hz-t">
@@ -2161,6 +2164,20 @@
   function hzStart() {
     const sec = document.querySelector('.hz');
     if (!sec) return;
+    const v = sec.querySelector('.hz-v');
+    if (v) {
+      // the name comes in when the video ends (at the latest after 9 s); the last frame stays on screen
+      let named = false;
+      const name = () => { if (named) return; named = true; sec.classList.add('named'); };
+      sec.classList.add('go');
+      v.addEventListener('ended', name);
+      v.addEventListener('error', name);
+      v.addEventListener('loadedmetadata', () => { if (isFinite(v.duration)) setTimeout(name, Math.min(9, Math.max(0.5, v.duration - 0.6)) * 1000); });
+      if (reduce) { v.pause(); name(); }
+      else { const pl = v.play(); if (pl && pl.catch) pl.catch(name); }
+      setTimeout(name, 9000);
+      return;
+    }
     const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));
     let done = false;
     const go = () => { if (done) return; done = true; sec.classList.add('go'); };
