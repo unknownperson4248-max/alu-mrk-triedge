@@ -2135,10 +2135,43 @@
     if (cp) { const v = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(L2('Copied', 'Αντιγράφηκε') + ': ' + v)).catch(() => toast(v)); }
   });
 
+  /* ---------- front page intro: a lit glass house, the camera zooms in through the glass, then back out and the name appears ---------- */
+  function houseIntro() {
+    const c = S.company, out = S.introOuter || 'img/glass-room.jpg', inn = S.introInner || 'img/folding-interior.jpg';
+    const name = String(c.name || '').replace(/\s+Ltd\.?$/i, ''), ltd = /\sLtd\.?$/i.test(c.name || '');
+    let k = 0;
+    const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
+    const sub = t(S.text.tagline) || t(S.text.heroTitle);
+    return `<section class="hz" id="top" aria-label="${esc(c.name)}">
+      <div class="hz-cam" aria-hidden="true">
+        <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
+        <img class="hz-b" src="${esc(src(inn))}" alt="">
+      </div>
+      <div class="hz-shade" aria-hidden="true"></div>
+      <div class="hz-t">
+        <p class="hz-eb">${L2('Aluminium & glass systems · Cyprus', 'Συστήματα αλουμινίου & γυαλιού · Κύπρος')}</p>
+        <h1><span class="hz-sr">${esc(c.name)}</span><span aria-hidden="true">${letters}${ltd ? ` <span class="hz-ltd" style="--i:${k}">Ltd</span>` : ''}</span></h1>
+        ${sub ? `<p class="hz-sub">${esc(sub)}</p>` : ''}
+        <a class="hz-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
+      </div>
+      <a class="hz-cue" href="#tz-systems" aria-label="${u('discover')}"><i></i></a>
+    </section>`;
+  }
+  // start the camera move once both photos are ready (or after 2.5 s at the latest)
+  function hzStart() {
+    const sec = document.querySelector('.hz');
+    if (!sec) return;
+    const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));
+    let done = false;
+    const go = () => { if (done) return; done = true; sec.classList.add('go'); };
+    Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(go);
+    setTimeout(go, 2500);
+  }
+
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + sysRail() + products() + aboutBanner() + galReel() + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + reviews() + quote() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2147,6 +2180,7 @@
     syncPanels();
     reveal($('#app'), renders++ > 0);
     reelInit();
+    hzStart();
     // start the 3D intro once the page has painted and the phone is free, so the first screen shows at once
     if ($('.intro')) { const go = () => { if (!$('.intro')) return; if (layerBusy()) { setTimeout(go, 800); return; } introStart(); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 400); }
     cartBadge();
