@@ -2143,10 +2143,10 @@
     const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
     const sub = t(S.text.tagline) || t(S.text.heroTitle);
     // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
-    const vid = S.heroVideo;
+    const vid = S.heroVideo || (S.introBuiltin === false ? '' : 'img/intro-house.mp4');
     return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroImage || out))}" muted playsinline autoplay preload="auto"></video>`
+        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroVideo ? S.heroImage || out : 'img/intro-house.jpg'))}" muted playsinline autoplay preload="auto"></video>`
           : `<img class="hz-bg" src="${esc(src(out))}" alt="">
         <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
@@ -2167,16 +2167,16 @@
     if (!sec) return;
     const v = sec.querySelector('.hz-v');
     if (v) {
-      // the name comes in when the video ends (at the latest after 9 s); the last frame stays on screen
+      // the name comes in over the last wide shot (1.6 s before the end, at the latest after 16 s); the last frame stays on screen
       let named = false;
       const name = () => { if (named) return; named = true; sec.classList.add('named'); };
       sec.classList.add('go');
       v.addEventListener('ended', name);
       v.addEventListener('error', name);
-      v.addEventListener('loadedmetadata', () => { if (isFinite(v.duration)) setTimeout(name, Math.min(9, Math.max(0.5, v.duration - 0.6)) * 1000); });
+      v.addEventListener('timeupdate', () => { if (isFinite(v.duration) && v.currentTime >= Math.min(16, v.duration - 1.6)) name(); });
       if (reduce) { v.pause(); name(); }
       else { const pl = v.play(); if (pl && pl.catch) pl.catch(name); }
-      setTimeout(name, 9000);
+      setTimeout(name, 16000);
       return;
     }
     const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));

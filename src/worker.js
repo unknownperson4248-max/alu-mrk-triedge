@@ -1075,7 +1075,18 @@ export default {
         // JPG photos have a smaller WebP twin; browsers that accept WebP get it (link previews keep the JPG)
         const webp = /\.jpe?g$/i.test(name) && /image\/webp/.test(req.headers.get('accept') || '') && IMAGES[name.replace(/\.jpe?g$/i, '.webp')];
         const hit = webp || IMAGES[name];
-        if (hit) return new Response(hit[0], { headers: { 'content-type': hit[1], 'cache-control': 'public, max-age=604800', vary: 'Accept', ...BASE_HEADERS } });
+        if (hit) {
+          const h = { 'content-type': hit[1], 'cache-control': 'public, max-age=604800', vary: 'Accept', 'accept-ranges': 'bytes', ...BASE_HEADERS };
+          const total = hit[0].byteLength;
+          const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+          if (m && (m[1] !== '' || m[2] !== '')) {
+            const start = m[1] === '' ? Math.max(0, total - +m[2]) : +m[1];
+            const end = m[1] === '' || m[2] === '' ? total - 1 : Math.min(+m[2], total - 1);
+            if (start >= total || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}`, ...BASE_HEADERS } });
+            return new Response(hit[0].slice(start, end + 1), { status: 206, headers: { ...h, 'content-range': `bytes ${start}-${end}/${total}`, 'content-length': String(end - start + 1) } });
+          }
+          return new Response(hit[0], { headers: h });
+        }
       }
 
       if (path.startsWith('/media/')) {

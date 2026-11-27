@@ -2574,3 +2574,11 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
   @keyframes mnavIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 }
 @media (max-width:1180px) and (prefers-reduced-motion:reduce){html .mnav.open{animation:none}}
+/* built-in intro video (16:9): keep the house in frame on phones; text on the left on wide screens like a film title */
+.hz.vid .hz-v{object-position:72% 50%}
+@media (min-width:761px){
+  .hz.vid .hz-v{object-position:50% 50%}
+  .hz.vid .hz-t{left:clamp(24px,6vw,96px);top:50%;transform:translateY(-46%);width:min(46vw,640px);justify-items:start;text-align:left}
+  .hz.vid .hz-t h1{font-size:clamp(46px,6.4vw,104px)}
+  .hz.vid .hz-shade{background:linear-gradient(90deg,rgba(6,8,9,.7) 0%,rgba(6,8,9,.35) 38%,transparent 62%),linear-gradient(180deg,rgba(6,8,9,.35) 0%,transparent 22%,transparent 70%,rgba(6,8,9,.55) 100%)}
+}
