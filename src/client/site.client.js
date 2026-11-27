@@ -894,11 +894,23 @@
       <button type="button" class="link-sm" data-review>${u('rev_write')}</button></div>`;
   }
   function reviews() {
-    const L = allRevs().sort(byRelevance);
-    return `<section class="reviews" id="reviews"><div class="wrap">
-      <div class="rev-head rv"><div><p class="eyebrow">${u('reviews')}</p><h2>${u('rv_h')}</h2>${L.length ? '' : `<p class="rev-sub">${u(googleOn() ? 'rv_empty_g' : 'rev_empty')}</p>`}</div>${L.length ? `<a class="rv-arrow" href="#all-reviews" aria-label="${u('rv_see_all')}">${icon('arrow')}</a>` : ''}</div>
-      <div class="rv-top rv${L.length ? '' : ' solo'}">${L.length ? revSummary(L) : ''}${rateBox()}</div>
-      ${L.length ? `<a class="btn btn-ghost rv-seeall" href="#all-reviews">${u('rv_see_all')} (${L.length})${icon('arrow')}</a>` : ''}
+    const L = allRevs().sort(byRelevance), n = L.length, el = lang === 'el';
+    const who = n
+      ? `<ul class="rv2-list">${L.slice(0, 5).map((r, i) => `<li style="--i:${i}">${avatar(r)}<div><div class="rv2-nm"><b>${esc(r.name)}</b>${stars(rate5(r))}</div><p>${esc(r.text)}</p><small>${esc([r.verified ? u('rv_verified') : '', rvDay(r.uts || r.ts) || r.place || ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>
+         ${n > 5 ? `<a class="srl-all" href="#all-reviews">${u('rv_see_all')} (${n})${icon('arrow')}</a>` : ''}`
+      : `<div class="rv2-empty"><ul aria-hidden="true">${[0, 1, 2].map(() => '<li><i></i><span><em></em><em></em></span></li>').join('')}</ul><b>${el ? 'Δεν υπάρχουν ακόμη κριτικές' : 'No reviews yet'}</b><p>${el ? 'Γράψτε πρώτοι τη γνώμη σας.' : 'Be the first to share your experience.'}</p></div>`;
+    return `<section class="reviews rv2" id="reviews"><div class="wrap">
+      <div class="rv2-box rv">
+        <div class="rv2-l">
+          <p class="eyebrow">${u('reviews')}</p><h2>${u('rv_h')}</h2>
+          ${n ? revSummary(L) : `<p class="rev-sub">${u(googleOn() ? 'rv_empty_g' : 'rev_empty')}</p>`}
+          ${rateBox()}
+        </div>
+        <div class="rv2-r">
+          <div class="rv2-rh"><b>${el ? 'Ποιοι μας αξιολόγησαν' : 'Who reviewed us'}</b><span>${n}</span></div>
+          ${who}
+        </div>
+      </div>
     </div></section>`;
   }
   let rvSort = 'rel', rvStar = 0;
@@ -1278,8 +1290,8 @@
     const ready = g && (!ms.length || d.mp);
     let h = `<div class="qb-sec" id="qb-edit"><div class="qb-sec-h"><h3>${QB.edit >= 0 ? u('qb_edit_product', { n }) : g ? u('qb_product', { n }) : u('qb_choose_prod')}</h3>${QB.items.length ? `<button type="button" class="qb-link" data-qb="cancel-item">${u('qb_cancel')}</button>` : ''}</div>`;
     if (!g) {
-      h += `<div class="qb-cats">${QG.slice(0, 4).map((x) => `<button type="button" class="qb-cat" style="--i:${QG.indexOf(x)}" data-qb="grp" data-g="${x.id}"><span class="qb-cat-im"><img src="${esc(src(qgImg(x)))}" alt="" loading="lazy"><span class="pcat-ic">${catArt(x.id === 'windows' ? 'windows' : x.cats[0])}</span></span><b>${u(x.k)}</b><small>${esc(grpModels(x).length ? [...new Set(grpModels(x).map((m) => m.model))].join(' · ') : u('qb_tile_sub'))}</small></button>`).join('')}</div>
-        <button type="button" class="qb-cat-more" data-qb="grp" data-g="custom"><span>${icon('sparkle')}</span><div><b>${u('qg_custom')}</b><small>${u('qb_other_cat')}</small></div>${icon('right')}</button>`;
+      h += `<div class="qb-cats">${QG.slice(0, 4).map((x) => `<button type="button" class="qb-cat" style="--i:${QG.indexOf(x)}" data-qb="grp" data-g="${x.id}"><span class="qb-cat-im"><img src="${esc(src(qgImg(x)))}" alt="" loading="lazy"></span><b>${u(x.k)}</b><span class="qb-cat-go">${icon('arrow')}</span></button>`).join('')}</div>
+        <button type="button" class="qb-cat-more slim" data-qb="grp" data-g="custom"><span>${icon('sparkle')}</span><div><b>${u('qg_custom')}</b></div>${icon('right')}</button>`;
     } else {
       h += `<div class="qb-picked"><img src="${esc(src(qgImg(g)))}" alt=""><div><small>${u('qb_cat')}</small><b>${u(g.k)}</b></div><button type="button" class="qb-link" data-qb="grp" data-g="">${u('qb_change')}</button></div>`;
       if (ms.length) {
@@ -1478,35 +1490,35 @@
 
   function quote() {
     const c = S.company;
-    const lines = [];
-    if (c.phone) lines.push(`<a class="q-line" href="${telLink()}">${icon('phone')}<div><small>${u('phone')}</small><span>${esc(c.phone)}</span></div></a>`);
-    if (waLink()) lines.push(`<a class="q-line" href="${esc(waLink(u('wa_hello', { c: c.name })))}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg><div><small>WhatsApp</small><span>${esc(c.phone || '+' + digits(c.whatsapp))}</span></div></a>`);
-    if (c.email) lines.push(`<a class="q-line" href="mailto:${esc(c.email)}">${icon('mail')}<div><small>${u('email')}</small><span>${esc(c.email)}</span></div></a>`);
-    if (t(c.address)) lines.push(`<div class="q-line">${icon('pin')}<div><small>${u('address')}</small><span>${esc(t(c.address))}</span></div></div>`);
-    if (t(c.hours)) lines.push(`<div class="q-line">${icon('clock')}<div><small>${u('hours')}</small><span>${esc(t(c.hours))}</span></div></div>`);
+    const waSvg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg>`;
+    const apps = [], rows = [];
+    if (c.phone) apps.push(`<a class="sup-app call" href="${telLink()}"><i>${icon('phone')}</i><span>${L2('Call', 'Κλήση')}</span></a>`);
+    if (waLink()) apps.push(`<a class="sup-app wa" href="${esc(waLink(u('wa_hello', { c: c.name })))}" target="_blank" rel="noopener"><i>${waSvg}</i><span>WhatsApp</span></a>`);
+    if (c.email) apps.push(`<a class="sup-app mail" href="mailto:${esc(c.email)}"><i>${icon('mail')}</i><span>Email</span></a>`);
+    const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
+    if (num) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">📞</span><a href="${telLink()}"><small>${waLink() ? L2('Phone & WhatsApp', 'Τηλέφωνο & WhatsApp') : u('phone')}</small><b>${esc(num)}</b></a><button type="button" class="sup-cp" data-copy="${esc(num)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
+    if (c.email) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">✉️</span><a href="mailto:${esc(c.email)}"><small>${u('email')}</small><b>${esc(c.email)}</b></a><button type="button" class="sup-cp" data-copy="${esc(c.email)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
+    if (t(c.address)) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">📍</span><div><small>${u('address')}</small><b>${esc(t(c.address))}</b></div></div>`);
+    if (t(c.hours)) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">🕘</span><div><small>${u('hours')}</small><b>${esc(t(c.hours))}</b></div></div>`);
     return `<section class="quote" id="quote"><div class="wrap qb-wrap">
       <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
         <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
         <div class="qb" id="qb">${qbBody()}</div></div>
-      <aside class="qb-contact rv"><p class="eyebrow">${u('quote_eyebrow')}</p><h3>${u('qb_talk')}</h3><div class="q-lines">${lines.join('')}</div></aside>
+      <aside class="sup rv">
+        <div class="sup-h"><span class="sup-av"><img src="/img/icon-dark.png" alt="" width="40" height="40"></span><div><p class="eyebrow">${L2('Our support', 'Η υποστήριξή μας')}</p><h3>${L2('Contact us', 'Επικοινωνήστε μαζί μας')}</h3></div></div>
+        ${apps.length ? `<div class="sup-apps n${apps.length}">${apps.join('')}</div>` : ''}
+        ${rows.length ? `<div class="sup-rows">${rows.join('')}</div>` : ''}
+      </aside>
     </div></section>`;
   }
 
   function footer() {
-    const c = S.company, list = sys();
-    const soc = socialLinks('socials');
-    return `<footer class="foot"><div class="wrap foot-top${soc ? ' has-soc' : ''}">
-      <div class="foot-brand"><img src="/img/logo-light.png" alt="${esc(c.name)}" width="111" height="52"><p>${esc(t(S.text.tagline))}</p></div>
-      <div><h4>${u('quick_links')}</h4><ul><li><a href="#top">${u('home')}</a></li><li><a href="#about-us">${u('about')}</a></li><li><a href="#systems">${u('systems')}</a></li>${prods().length ? `<li><a href="#products">${u('products')}</a></li>` : ''}<li><a href="#gallery">${u('gallery')}</a></li><li><a href="#reviews">${u('reviews')}</a></li><li><a href="#quote">${u('contact')}</a></li></ul></div>
-      <div><h4>${u('systems')}</h4><ul>${list.slice(0, 6).map((s) => `<li><a href="#${esc(s.slug)}">${esc(t(s.name))}</a></li>`).join('')}</ul></div>
-      <div><h4>${u('contact_info')}</h4><ul class="foot-contact">
-        ${t(c.address) ? `<li>${icon('pin')}<span>${esc(t(c.address))}</span></li>` : ''}
-        ${c.phone ? `<li>${icon('phone')}<a href="${telLink()}">${esc(c.phone)}</a></li>` : ''}
-        ${c.email ? `<li>${icon('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
-        ${t(c.hours) ? `<li>${icon('clock')}<span>${esc(t(c.hours))}</span></li>` : ''}
-      </ul></div>
-      ${soc ? `<div><h4>${u('follow')}</h4>${soc}</div>` : ''}
-    </div><div class="wrap foot-bottom"><span>© ${new Date().getFullYear()} ${esc(c.name)}. ${u('rights')}</span><a href="#privacy">${u('privacy_l')}</a></div></footer>
+    const c = S.company, soc = socialLinks('socials');
+    return `<footer class="foot foot2"><div class="wrap foot2-in">
+      ${soc ? `<div class="foot2-soc">${soc}</div>` : ''}
+      <p>© ${new Date().getFullYear()} ${esc(c.name)}</p>
+      <p>${u('rights')} <span aria-hidden="true">·</span> <a href="#privacy">${u('privacy_l')}</a></p>
+    </div></footer>
     ${helpButton()}`;
   }
 
@@ -1828,7 +1840,6 @@
   const THREE_URL = '/vendor/three-0.170.0.js'; // served by this site (MIT), no third-party CDN
   let intro = null;
   function introHero() {
-    const d = prods().find((x) => x.cat === 'doors') || prods()[0];
     const sub = t(S.text.heroSub);
     return `<section class="intro" id="top" aria-label="${esc(S.company.name)}">
       <div class="intro-stage">
@@ -1842,8 +1853,6 @@
           <a class="intro-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
           <a class="intro-cue" href="#tz-systems" aria-label="${u('discover')}"><i></i><i></i></a>
         </div>
-        <a class="intro-side l" href="#systems">${u('qg_windows')}</a>
-        <a class="intro-side r" href="${d ? '#' + esc(d.id) : '#products'}">${u('qg_doors')}</a>
       </div>
     </section>`;
   }
@@ -1921,6 +1930,10 @@
     function makeDoor() {
       const g = new THREE.Group(), W = 1.0, H = 2.2;
       const outer = ring(W, H, 0.075, 0.12, M.frame, 0), inner = ring(W - 0.15, H - 0.15, 0.05, 0.09, M.sash, 0.01);
+      // the leaf (sash, panel, handle) turns on a hinge at the left jamb, so the door can open
+      const leaf = new THREE.Group(), hx = -W / 2 + 0.075;
+      leaf.position.x = hx;
+      inner.forEach((p) => { p.position.x -= hx; });
       const panel = new THREE.Group();
       const pw = W - 0.25, ph = H - 0.25;
       panel.add(box(pw, ph, 0.035, M.panel, 0, 0, 0));
@@ -1934,19 +1947,26 @@
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.82, 20), M.steel); bar.position.set(0, 0, 0.075); handle.add(bar);
       [-0.33, 0.33].forEach((y) => { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 12), M.steel); st.rotation.x = Math.PI / 2; st.position.set(0, y, 0.045); handle.add(st); });
       const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 16), M.steel); lock.rotation.x = Math.PI / 2; lock.position.set(0, -0.5, 0.03); handle.add(lock);
-      handle.position.set(W / 2 - 0.2, -0.08, 0);
-      [...outer, ...inner].forEach((p) => g.add(p)); g.add(panel); g.add(handle);
-      return { g, outer, inner, panel, stripes, handle };
+      handle.position.set(W / 2 - 0.2 - hx, -0.08, 0);
+      panel.position.x = -hx;
+      outer.forEach((p) => g.add(p)); inner.forEach((p) => leaf.add(p)); leaf.add(panel); leaf.add(handle); g.add(leaf);
+      // warm light behind the leaf and the light it throws on the floor (seen as the door opens)
+      const cv1 = document.createElement('canvas'); cv1.width = 64; cv1.height = 128;
+      const c1 = cv1.getContext('2d'), g1 = c1.createRadialGradient(32, 70, 4, 32, 70, 90);
+      g1.addColorStop(0, '#fff6e2'); g1.addColorStop(0.3, '#f9cf8f'); g1.addColorStop(0.75, '#e08f3f'); g1.addColorStop(1, '#a95a1f');
+      c1.fillStyle = g1; c1.fillRect(0, 0, 64, 128);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.15, H - 0.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv1), transparent: true, opacity: 0, depthWrite: false }));
+      glow.position.z = -0.05; g.add(glow);
+      const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128;
+      const c2 = cv2.getContext('2d'), gr = c2.createRadialGradient(64, 0, 4, 64, 0, 128);
+      gr.addColorStop(0, 'rgba(255,214,160,1)'); gr.addColorStop(0.45, 'rgba(255,190,120,.45)'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+      c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128);
+      const spill = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.9, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv2), transparent: true, opacity: 0, depthWrite: false }));
+      spill.rotation.x = -Math.PI / 2; spill.position.set(0, -H / 2 + 0.005, 0.8); g.add(spill);
+      return { g, outer, inner, panel, stripes, handle, leaf, glow, spill };
     }
-    function makeWindow() {
-      const g = new THREE.Group(), W = 1.5, H = 1.1;
-      ring(W, H, 0.07, 0.11, M.frame, 0).forEach((p) => g.add(p));
-      g.add(box(0.06, H - 0.1, 0.1, M.frame, 0, 0, 0.01));
-      [-1, 1].forEach((s) => { ring(W / 2 - 0.1, H - 0.16, 0.045, 0.07, M.sash, 0.02).forEach((p) => { p.position.x += s * (W / 4 - 0.01); g.add(p); }); g.add(box(W / 2 - 0.18, H - 0.24, 0.01, M.glass, s * (W / 4 - 0.01), 0, 0.02)); });
-      return g;
-    }
-    const door = makeDoor(), win = makeWindow(), mini = makeDoor();
-    scene.add(door.g, win, mini.g);
+    const door = makeDoor();
+    scene.add(door.g);
     // rest positions of the parts (for the build)
     const parts = [...door.outer, ...door.inner];
     parts.forEach((p, k) => { p.userData.home = p.position.clone(); const dir = [[0, 1], [1, 0], [0, -1], [-1, 0]][k % 4]; p.userData.from = new THREE.Vector3(dir[0] * 2.4, dir[1] * 2.4, 0.8); });
@@ -1965,14 +1985,9 @@
       renderer.setSize(vw, vh, false); cam.aspect = aspect; cam.updateProjectionMatrix();
     }
     function progress() {
-      const r = sec.getBoundingClientRect(), span = Math.max(1, sec.offsetHeight * 0.85);
+      // the stage is pinned (sticky) while the section scrolls by, so the whole door story plays on one screen
+      const r = sec.getBoundingClientRect(), span = Math.max(1, sec.offsetHeight - innerHeight);
       return Math.min(1, Math.max(0, -r.top / span));
-    }
-    const lA = $('.intro-side.l', sec), lB = $('.intro-side.r', sec), v3 = new THREE.Vector3();
-    function label(el, obj, dy) {
-      v3.set(obj.position.x, obj.position.y + dy, obj.position.z).project(cam);
-      const w2 = (el.offsetWidth || 60) / 2 + 10, x = Math.min(vw - w2, Math.max(w2, ((v3.x + 1) / 2) * vw));
-      el.style.transform = `translate(${x}px, ${((1 - v3.y) / 2) * vh}px) translate(-50%, -50%)`;
     }
     let lastF = 0, drawnProg = -1;
     const slowDev = innerWidth < 760;
@@ -2000,24 +2015,22 @@
       const idle = reduce ? 0 : Math.sin(tt * 0.6) * 0.05;
       const sA = narrow ? 1.05 : 1.3, hA = 2.2 * sA;
       const ayA = -VH / 2 - hA / 2 + hA * (narrow ? 0.48 : 0.4);
-      const bx = 0, by = ayA + VH * 0.28, sB = sA * 1.08;
+      const sB = Math.min(sA * 1.05, (VH * (narrow ? 0.6 : 0.68)) / 2.2), bx = 0, by = -VH * 0.04;
       const buildPose = { x: 0, y: 0, s: narrow ? 0.62 : 0.95, ry: 0.35 * (1 - ez(seg(b, 0, 2.6))) };
       const ax = lerp(buildPose.x, 0, settle), ay = lerp(buildPose.y, ayA, settle), as = lerp(buildPose.s, sA, settle), ary = buildPose.ry;
       door.g.position.set(lerp(ax, bx, p), lerp(ay, by, p), 0);
       door.g.scale.setScalar(lerp(as, sB, p));
-      door.g.rotation.y = lerp(ary, -0.55, p) + idle * (0.4 + p);
+      door.g.rotation.y = lerp(ary, 0.12, p) + idle * (0.4 + p);
       door.g.rotation.x = lerp(0, 0.04, p);
-      // side pieces: in from the edges after the build, out again with the scroll
-      const side = ez(seg(b, 2.9, BUILD + 0.5)) * (1 - p);
-      const sx = VW / 2 - (narrow ? 0.12 : 0.35);
-      win.position.set(-sx - (1 - side) * 1.2, narrow ? -VH * 0.08 : -0.05, -0.4); win.scale.setScalar(narrow ? 0.32 : 0.48); win.rotation.y = 0.5 + idle; win.visible = side > 0.01;
-      mini.g.position.set(sx + (1 - side) * 1.2, narrow ? -VH * 0.08 : -0.05, -0.4); mini.g.scale.setScalar(narrow ? 0.22 : 0.3); mini.g.rotation.y = -0.5 - idle; mini.g.visible = side > 0.01;
-      mini.stripes.forEach((s) => (s.material.emissiveIntensity = 0.25));
-      label(lA, win, narrow ? -0.32 : -0.5); label(lB, mini.g, narrow ? -0.4 : -0.55);
+      // the scroll opens the door into warm light
+      const op = io(seg(p, 0.3, 0.92));
+      door.leaf.rotation.y = -1.3 * op;
+      door.glow.material.opacity = op;
+      door.spill.material.opacity = 0.85 * op;
+      rim.intensity = 18 + 26 * op;
       rim.position.set(door.g.position.x + 1.6, door.g.position.y + 0.6, 1.4);
       sec.style.setProperty('--p', p.toFixed(4));
       sec.classList.toggle('a-off', p > 0.35); sec.classList.toggle('moved', p > 0.02);
-      sec.style.setProperty('--side', side.toFixed(3));
       if (!shown && b > 3.15) { shown = true; sec.classList.add('ready'); }
       renderer.render(scene, cam);
     }
@@ -2039,10 +2052,93 @@
     };
   }
 
+  /* ---------- front page sections (2026 refresh): one headline, one button, room to breathe ---------- */
+  const L2 = (en, el) => (lang === 'el' ? el : en);
+  // systems: one swipeable row of photos (replaces the old "What are you looking for?" tiles)
+  function sysRail() {
+    const list = sys();
+    if (!list.length) return '';
+    return `<section class="srl" id="tz-systems"><div class="wrap">
+      <div class="srl-head rv"><div><p class="eyebrow">${u('systems_eyebrow')}</p><h2>${u('m_systems')}</h2></div><a class="srl-all" href="#systems">${u('view_all')}${icon('arrow')}</a></div>
+      <div class="srl-rail rv-kids">${list.map((x, i) => { const n = sysList(x.slug).length; return `<a class="srl-card" style="--i:${Math.min(i, 8)}" href="#${esc(x.slug)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span class="srl-t"><b>${esc(t(x.name))}</b>${n ? `<small>${n} ${u('al_products')}</small>` : ''}</span><i class="srl-go">${icon('arrow')}</i></a>`; }).join('')}</div>
+    </div></section>`;
+  }
+  // about: company banner, then a short explanation in four steps
+  function aboutBanner() {
+    const c = S.company, banner = S.heroImage || 'img/glass-room.jpg';
+    const stats = (S.stats || []).filter((x) => String(x.value || '').trim()).slice(0, 3);
+    const steps = [['ab_s1', 'ab_s1b', 'ruler'], ['ab_s2', 'ab_s2b', 'palette'], ['ab_s3', 'ab_s3b', 'layers'], ['ab_s4', 'ab_s4b', 'check']];
+    return `<section class="ab2" id="tz-about"><div class="wrap">
+      <div class="ab2-banner rv"><img class="ab2-bg" src="${esc(src(banner))}" alt="" loading="lazy">
+        <div class="ab2-in">
+          <img class="ab2-logo" src="/img/logo-light.png" alt="" width="111" height="52">
+          <p class="ab2-eb">${u('m_about')}</p>
+          <h2>${esc(c.name)}</h2>
+          <p class="ab2-tag">${esc(t(S.text.tagline) || t(S.text.introTitle))}</p>
+          <ul class="ab2-chips"><li>${L2('Aluminium & glass systems', 'Συστήματα αλουμινίου & γυαλιού')}</li><li>${L2('Made to measure', 'Στα μέτρα σας')}</li><li>${L2('Cyprus', 'Κύπρος')}</li></ul>
+        </div>
+      </div>
+      <div class="ab2-body">
+        <div class="ab2-lead rv"><h3>${esc(t(S.text.introTitle))}</h3><p>${esc(t(S.text.introBody))}</p>
+          ${stats.length ? `<ul class="ab2-stats">${stats.map((x) => `<li><b data-count="${esc(x.value)}">${esc(x.value)}</b><span>${esc(t(x.label))}</span></li>`).join('')}</ul>` : ''}
+          <a class="srl-all" href="#about-us">${u('ab_more')}${icon('arrow')}</a></div>
+        <ol class="ab2-steps rv-kids">${steps.map(([h, b, ic], k) => `<li style="--i:${k}"><span class="ab2-ic">${icon(ic)}</span><div><small>${pad(k + 1)}</small><b>${u(h)}</b><p>${u(b)}</p></div></li>`).join('')}</ol>
+      </div>
+    </div></section>`;
+  }
+  // gallery: plays like a short video (photos with slow zoom, progress bars, tap left / right)
+  function galReel() {
+    const W = works().slice(0, 8);
+    if (!W.length) return '';
+    return `<section class="reel-sec" id="tz-gallery"><div class="wrap">
+      <div class="srl-head rv"><div><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${u('gallery')}</h2></div><a class="srl-all" href="#gallery">${L2('Open gallery', 'Άνοιγμα συλλογής')}${icon('arrow')}</a></div>
+      <div class="reel rv" data-reel aria-roledescription="carousel" aria-label="${u('gallery')}">
+        <div class="reel-bars" aria-hidden="true">${W.map((w, k) => `<i class="${k ? '' : 'on'}"><b></b></i>`).join('')}</div>
+        ${W.map((w, k) => { const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · '); return `<figure class="reel-s${k ? '' : ' on'}" data-k="${k}"><img src="${esc(src(w.images[0]))}" alt="${esc(t(w.title))}"${k > 1 ? ' loading="lazy"' : ''}><figcaption>${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<span>${icon('pin')}${esc(t(w.place))}</span>` : ''}</figcaption></figure>`; }).join('')}
+        <button type="button" class="reel-tap l" data-reel-go="-1" aria-label="${L2('Previous', 'Προηγούμενο')}"></button>
+        <button type="button" class="reel-tap r" data-reel-go="1" aria-label="${L2('Next', 'Επόμενο')}"></button>
+        <div class="reel-ui"><span class="reel-n"><b>01</b> / ${pad(W.length)}</span><button type="button" class="reel-pp" data-reel-pp aria-label="${L2('Pause', 'Παύση')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
+      </div>
+    </div></section>`;
+  }
+  function reelGo(reel, dir) {
+    const S2 = $$('.reel-s', reel), B = $$('.reel-bars i', reel);
+    if (!S2.length) return;
+    const cur = S2.findIndex((x) => x.classList.contains('on'));
+    const k = (cur + dir + S2.length) % S2.length;
+    S2.forEach((x, j) => x.classList.toggle('on', j === k));
+    B.forEach((x, j) => { x.classList.remove('on'); x.classList.toggle('done', j < k); });
+    void B[k].offsetWidth; B[k].classList.add('on');
+    const n = $('.reel-n b', reel); if (n) n.textContent = pad(k + 1);
+  }
+  let reelIO = null;
+  function reelInit() {
+    if (reelIO) { reelIO.disconnect(); reelIO = null; }
+    const r = $('[data-reel]');
+    if (!r) return;
+    r.classList.add('off');
+    if (!('IntersectionObserver' in window)) { r.classList.remove('off'); return; }
+    reelIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)), { threshold: 0.35 });
+    reelIO.observe(r);
+  }
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName !== 'reelbar') return;
+    const r = e.target.closest('[data-reel]');
+    if (r) reelGo(r, 1);
+  });
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-reel-go]');
+    if (g) { reelGo(g.closest('[data-reel]'), +g.dataset.reelGo); return; }
+    const pp = e.target.closest('[data-reel-pp]');
+    if (pp) { const r = pp.closest('[data-reel]'), on = r.classList.toggle('paused'); pp.setAttribute('aria-label', on ? L2('Play', 'Αναπαραγωγή') : L2('Pause', 'Παύση')); return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { const v = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(L2('Copied', 'Αντιγράφηκε') + ': ' + v)).catch(() => toast(v)); }
+  });
+
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + quickFind() + teasers('top') + products() + teasers('rest') + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + sysRail() + products() + aboutBanner() + galReel() + reviews() + quote() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2050,6 +2146,7 @@
     fitNav();
     syncPanels();
     reveal($('#app'), renders++ > 0);
+    reelInit();
     // start the 3D intro once the page has painted and the phone is free, so the first screen shows at once
     if ($('.intro')) { const go = () => { if (!$('.intro')) return; if (layerBusy()) { setTimeout(go, 800); return; } introStart(); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 400); }
     cartBadge();
