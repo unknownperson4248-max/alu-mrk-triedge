@@ -2137,7 +2137,7 @@
 
   /* ---------- front page intro: a lit glass house, the camera zooms in through the glass, then back out and the name appears ---------- */
   function houseIntro() {
-    const c = S.company, out = S.introOuter || 'img/glass-room.jpg', inn = S.introInner || 'img/folding-interior.jpg';
+    const c = S.company, out = S.introOuter || 'img/house-windows.jpg', inn = S.introInner || 'img/folding-interior.jpg';
     const name = String(c.name || '').replace(/\s+Ltd\.?$/i, ''), ltd = /\sLtd\.?$/i.test(c.name || '');
     let k = 0;
     const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
@@ -2147,7 +2147,8 @@
     return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
         ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroImage || out))}" muted playsinline autoplay preload="auto"></video>`
-          : `<img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
+          : `<img class="hz-bg" src="${esc(src(out))}" alt="">
+        <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
       </div>
       <div class="hz-shade" aria-hidden="true"></div>
