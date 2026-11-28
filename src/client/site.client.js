@@ -231,6 +231,8 @@
     facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+    tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.7 2.2 4.5 5 4.7"/>',
+    youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
   };
   const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.sparkle}</svg>`;
   const WA_PATH = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z';
@@ -1491,10 +1493,10 @@
   function quote() {
     const c = S.company;
     const waSvg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg>`;
-    const apps = [], rows = [];
-    if (c.phone) apps.push(`<a class="sup-app call" href="${telLink()}"><i>${icon('phone')}</i><span>${L2('Call', 'Κλήση')}</span></a>`);
-    if (waLink()) apps.push(`<a class="sup-app wa" href="${esc(waLink(u('wa_hello', { c: c.name })))}" target="_blank" rel="noopener"><i>${waSvg}</i><span>WhatsApp</span></a>`);
-    if (c.email) apps.push(`<a class="sup-app mail" href="mailto:${esc(c.email)}"><i>${icon('mail')}</i><span>Email</span></a>`);
+    const rows = [];
+    const SOC = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn' };
+    const soc = Object.keys(SOC).map((k) => [k, String((c.socials || {})[k] || '').trim()]).filter(([, v]) => /^https?:\/\//i.test(v));
+    if (waLink()) soc.push(['whatsapp', waLink(u('wa_hello', { c: c.name }))]);
     const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
     if (num) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">📞</span><a href="${telLink()}"><small>${waLink() ? L2('Phone & WhatsApp', 'Τηλέφωνο & WhatsApp') : u('phone')}</small><b>${esc(num)}</b></a><button type="button" class="sup-cp" data-copy="${esc(num)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
     if (c.email) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">✉️</span><a href="mailto:${esc(c.email)}"><small>${u('email')}</small><b>${esc(c.email)}</b></a><button type="button" class="sup-cp" data-copy="${esc(c.email)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
@@ -1506,7 +1508,7 @@
         <div class="qb" id="qb">${qbBody()}</div></div>
       <aside class="sup rv">
         <div class="sup-h"><span class="sup-av"><img src="/img/icon-dark.png" alt="" width="40" height="40"></span><div><p class="eyebrow">${L2('Our support', 'Η υποστήριξή μας')}</p><h3>${L2('Contact us', 'Επικοινωνήστε μαζί μας')}</h3></div></div>
-        ${apps.length ? `<div class="sup-apps n${apps.length}">${apps.join('')}</div>` : ''}
+        ${soc.length ? `<div class="sup-soc"><p class="sup-sl">${L2('Follow us', 'Ακολουθήστε μας')}</p><div class="sup-soc-r">${soc.map(([k, v]) => `<a class="soc-b ${k}" href="${esc(v)}" target="_blank" rel="noopener"><i>${k === 'whatsapp' ? waSvg : icon(k)}</i><span>${SOC[k] || 'WhatsApp'}</span></a>`).join('')}</div></div>` : ''}
         ${rows.length ? `<div class="sup-rows">${rows.join('')}</div>` : ''}
       </aside>
     </div></section>`;
@@ -2086,21 +2088,64 @@
       </div>
     </div></section>`;
   }
-  // gallery: plays like a short video (photos with slow zoom, progress bars, tap left / right)
+  // gallery: showcase (cover flow). The middle card is big, the others step back at the sides; it moves on by itself
   function galReel() {
-    const W = works().slice(0, 8);
+    const W = works().slice(0, 9);
     if (!W.length) return '';
-    return `<section class="reel-sec" id="tz-gallery"><div class="wrap">
-      <div class="srl-head rv"><div><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${u('gallery')}</h2></div><a class="srl-all" href="#gallery">${L2('Open gallery', 'Άνοιγμα συλλογής')}${icon('arrow')}</a></div>
-      <div class="reel rv" data-reel aria-roledescription="carousel" aria-label="${u('gallery')}">
-        <div class="reel-bars" aria-hidden="true">${W.map((w, k) => `<i class="${k ? '' : 'on'}"><b></b></i>`).join('')}</div>
-        ${W.map((w, k) => { const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · '); return `<figure class="reel-s${k ? '' : ' on'}" data-k="${k}"><img src="${esc(src(w.images[0]))}" alt="${esc(t(w.title))}"${k > 1 ? ' loading="lazy"' : ''}><figcaption>${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<span>${icon('pin')}${esc(t(w.place))}</span>` : ''}</figcaption></figure>`; }).join('')}
-        <button type="button" class="reel-tap l" data-reel-go="-1" aria-label="${L2('Previous', 'Προηγούμενο')}"></button>
-        <button type="button" class="reel-tap r" data-reel-go="1" aria-label="${L2('Next', 'Επόμενο')}"></button>
-        <div class="reel-ui"><span class="reel-n"><b>01</b> / ${pad(W.length)}</span><button type="button" class="reel-pp" data-reel-pp aria-label="${L2('Pause', 'Παύση')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
+    return `<section class="sc-sec" id="tz-gallery"><div class="wrap">
+      <div class="sc-head rv"><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
+      <div class="sc rv" data-sc aria-roledescription="carousel" aria-label="${u('gallery')}">
+        <div class="sc-stage">${W.map((w, k) => { const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · '); return `<button type="button" class="sc-card" data-k="${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}"><img src="${esc(src(w.images[0]))}" alt=""${k > 2 ? ' loading="lazy"' : ''}><span class="sc-cap">${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<em>${esc(t(w.place))}</em>` : ''}</span></button>`; }).join('')}</div>
+        ${W.length > 1 ? `<button type="button" class="sc-nav prev" data-sc-go="-1" aria-label="${L2('Previous', 'Προηγούμενο')}">${icon('back')}</button><button type="button" class="sc-nav next" data-sc-go="1" aria-label="${L2('Next', 'Επόμενο')}">${icon('arrow')}</button>
+        <div class="sc-dots">${W.map((w, k) => `<button type="button" data-sc-to="${k}" aria-label="${k + 1}"></button>`).join('')}</div>` : ''}
       </div>
+      <div class="sc-more"><a class="srl-all" href="#gallery">${L2('Open gallery', 'Άνοιγμα συλλογής')}${icon('arrow')}</a></div>
     </div></section>`;
   }
+  const SC = { k: 0, timer: 0, io: null, seen: false, hover: false };
+  function scSet(k) {
+    const sc = document.querySelector('[data-sc]');
+    if (!sc) return;
+    const cards = Array.from(sc.querySelectorAll('.sc-card')), n = cards.length, narrow = innerWidth < 760;
+    SC.k = ((k % n) + n) % n;
+    cards.forEach((c, j) => {
+      let d = j - SC.k;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      const a = Math.abs(d), far = a > 2;
+      c.style.transform = `translateX(${d * (narrow ? 70 : 64)}%) scale(${1 - Math.min(a, 2) * (narrow ? 0.2 : 0.17)}) rotateY(${-Math.sign(d) * Math.min(a, 2) * 14}deg)`;
+      c.style.zIndex = String(10 - a);
+      c.style.opacity = far ? '0' : String(1 - a * 0.18);
+      c.classList.toggle('on', d === 0);
+      c.classList.toggle('far', far);
+      c.tabIndex = far ? -1 : 0;
+    });
+    sc.querySelectorAll('.sc-dots button').forEach((b, j) => b.setAttribute('aria-current', String(j === SC.k)));
+  }
+  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hover && !document.hidden) scSet(SC.k + 1); }, 3800); }
+  function scInit() {
+    if (SC.io) { SC.io.disconnect(); SC.io = null; }
+    clearInterval(SC.timer);
+    const sc = document.querySelector('[data-sc]');
+    if (!sc) return;
+    scSet(0);
+    if (reduce) return;
+    if ('IntersectionObserver' in window) { SC.io = new IntersectionObserver((es) => { SC.seen = es[0].isIntersecting; }, { threshold: 0.3 }); SC.io.observe(sc); } else SC.seen = true;
+    sc.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') SC.hover = true; });
+    sc.addEventListener('pointerleave', () => { SC.hover = false; });
+    let x0 = null;
+    sc.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    sc.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { SC.swiped = Date.now(); scSet(SC.k + (dx < 0 ? 1 : -1)); scTick(); } });
+    addEventListener('resize', () => scSet(SC.k), { passive: true });
+    scTick();
+  }
+  // side cards come to the middle; the middle card opens the photos (the lightbox handler further down)
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-sc-go]'), to = e.target.closest('[data-sc-to]'), card = e.target.closest('.sc-card');
+    if (go) { scSet(SC.k + +go.dataset.scGo); scTick(); return; }
+    if (to) { scSet(+to.dataset.scTo); scTick(); return; }
+    if (card && (!card.classList.contains('on') || Date.now() - (SC.swiped || 0) < 400)) { e.preventDefault(); e.stopImmediatePropagation(); if (!card.classList.contains('on')) { scSet(+card.dataset.k); scTick(); } }
+  }, true);
   function reelGo(reel, dir) {
     const S2 = $$('.reel-s', reel), B = $$('.reel-bars i', reel);
     if (!S2.length) return;
@@ -2147,7 +2192,7 @@
     const vid = S.heroVideo || (S.introBuiltin === false ? '' : matchMedia('(max-width: 760px)').matches ? 'img/intro-house-m.mp4' : 'img/intro-house.mp4');
     return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroVideo ? S.heroImage || out : 'img/intro-house.jpg'))}" muted playsinline preload="auto"></video>`
+        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" ${S.heroVideo ? '' : 'poster="/img/intro-house.jpg" '}muted playsinline preload="auto"></video>`
           : `<img class="hz-bg" src="${esc(src(out))}" alt="">
         <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
@@ -2202,6 +2247,7 @@
     syncPanels();
     reveal($('#app'), renders++ > 0);
     reelInit();
+    scInit();
     hzStart();
     // start the 3D intro once the page has painted and the phone is free, so the first screen shows at once
     if ($('.intro')) { const go = () => { if (!$('.intro')) return; if (layerBusy()) { setTimeout(go, 800); return; } introStart(); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 400); }

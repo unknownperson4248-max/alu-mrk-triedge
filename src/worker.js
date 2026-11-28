@@ -90,9 +90,15 @@ function tone(theme) {
 
 function renderIndex(site, url) {
   const t = (o) => (o && (o.en || '')) || '';
-  const title = `${site.company.name} · ${t(site.text.tagline)}`;
-  const desc = t(site.text.introBody) || t(site.text.introTitle);
-  const ogImg = new URL('/' + String(site.heroImage || (site.hero && site.hero[0] && site.hero[0].img) || 'img/house-windows.jpg').replace(/^\//, ''), url).href;
+  const seo = site.seo || {};
+  const clean = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const title = clean(seo.title, 120) || `${site.company.name} · ${t(site.text.tagline)}`;
+  const desc = clean(seo.description, 320) || t(site.text.introBody) || t(site.text.introTitle);
+  const siteName = clean(seo.siteName, 80) || site.company.name;
+  const keywords = clean(seo.keywords, 400);
+  const asset = (p) => '/' + String(p).replace(/^\//, '');
+  const iconPath = seo.logo && /^(img|media)\//.test(String(seo.logo).replace(/^\//, '')) ? asset(seo.logo) : '/img/icon-dark.png';
+  const ogImg = new URL('/' + String(seo.ogImage || site.heroImage || (site.hero && site.hero[0] && site.hero[0].img) || 'img/house-windows.jpg').replace(/^\//, ''), url).href;
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
@@ -103,7 +109,10 @@ function renderIndex(site, url) {
     telephone: site.company.phone || undefined,
     email: site.company.email || undefined,
     address: t(site.company.address) ? { '@type': 'PostalAddress', streetAddress: t(site.company.address), addressCountry: 'CY' } : { '@type': 'PostalAddress', addressCountry: 'CY' },
+    logo: new URL(iconPath, url).href,
   };
+  // the WebSite entry is where Google takes the site name shown above the link
+  const ldAll = { '@context': 'https://schema.org', '@graph': [{ ...ld, '@context': undefined }, { '@type': 'WebSite', name: siteName, alternateName: site.company.name !== siteName ? site.company.name : undefined, url: url.origin + '/' }] };
   const data = JSON.stringify(site).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const map = {
     '{{TITLE}}': escHtml(title),
@@ -111,7 +120,10 @@ function renderIndex(site, url) {
     '{{OG_IMAGE}}': escHtml(ogImg),
     '{{URL}}': escHtml(url.origin + '/'),
     '{{THEME}}': themeCss(site.theme),
-    '{{LD}}': JSON.stringify(ld).replace(/</g, '\\u003c'),
+    '{{LD}}': JSON.stringify(ldAll).replace(/</g, '\\u003c'),
+    '{{SITE_NAME}}': escHtml(siteName),
+    '{{KEYWORDS}}': escHtml(keywords),
+    '{{ICON}}': escHtml(iconPath),
     '{{DATA}}': data,
     '{{V}}': VERSION,
     '{{TONE}}': tone(site.theme),

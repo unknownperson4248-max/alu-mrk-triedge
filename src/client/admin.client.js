@@ -18,12 +18,13 @@
     ['Overview', [['dash', 'Dashboard', 'dash']]],
     ['Customers', [['inbox', 'Quote requests', 'inbox'], ['reviews', 'Reviews', 'star']]],
     ['Your work', [['works', 'Latest work', 'images'], ['cats', 'Gallery categories', 'tag']]],
-    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
+    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart'], ['seo', 'SEO & Google', 'globe']]],
     ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
     ['Account', [['account', 'Password', 'key']]],
   ];
   const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
   const NI = {
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
@@ -173,6 +174,38 @@
       <div class="colors">${COLORS.map(([k, l]) => `<div class="color"><small>${esc(l)}</small><div class="sw"><input type="color" data-path="theme.${k}" value="${esc(th[k])}" aria-label="${esc(l)}"><input type="text" data-path="theme.${k}" data-color value="${esc(th[k])}" maxlength="7" aria-label="${esc(l)} hex"></div></div>`).join('')}</div>
       <div><button type="button" class="b b-sm" data-act="reset-theme">Reset to default colours</button></div></div>`;
   }
+  /* ---------- SEO: what Google and link previews show ---------- */
+  function seoDefaults() {
+    const t = (o) => (o && o.en) || '';
+    return { siteName: site.company.name || '', title: `${site.company.name} · ${t(site.text.tagline)}`, description: t(site.text.introBody) || t(site.text.introTitle) };
+  }
+  function gprev() {
+    const d = seoDefaults(), s = site.seo || {};
+    const name = (s.siteName || '').trim() || d.siteName, title = (s.title || '').trim() || d.title, desc = (s.description || '').trim() || d.description;
+    const logo = s.logo ? src(s.logo) : '/img/icon-dark.png';
+    return `<div class="gprev" id="gprev"><div class="gp-top"><span class="gp-ic"><img src="${esc(logo)}" alt=""></span><div><b class="gp-name">${esc(name)}</b><small>${esc(location.origin)}</small></div><i>⋮</i></div>
+      <a class="gp-title">${esc(title)}</a><p class="gp-desc">${esc(desc.length > 160 ? desc.slice(0, 157) + '…' : desc)}</p></div>`;
+  }
+  function vSeo() {
+    const d = seoDefaults(), s = site.seo || {};
+    const n = (s.description || '').trim().length;
+    return `<div class="card"><h2>Google preview</h2><p class="hint">How the website looks in Google search. Google updates its copy on its own schedule, usually within a few days after you save.</p>${gprev()}</div>
+      <div class="card"><h2>Search & browser</h2>
+        ${txt('seo.siteName', 'Website name (small line above the link in Google)', 'text', d.siteName)}
+        ${txt('seo.title', 'Page title (browser tab and the big link in Google)', 'text', d.title, 'Best 50 to 60 characters.')}
+        ${fld('Description (the grey text under the title)', `<textarea data-path="seo.description" rows="3" placeholder="${esc(d.description)}">${esc(s.description || '')}</textarea><small class="muted"><span id="seo-n">${n}</span> characters. Best 120 to 160.</small>`)}
+        ${txt('seo.keywords', 'Keywords (comma separated)', 'text', 'aluminium windows Cyprus, sliding doors, glass railings')}
+        <p class="hint">Empty fields use the company name, tagline and About text.</p></div>
+      <div class="card"><h2>Logo & share picture</h2>
+        ${imgPick('seo.logo', 'Website logo / icon (square picture; browser tab and Google)', true)}
+        ${imgPick('seo.ogImage', 'Share picture (shown when the link is sent on WhatsApp or Facebook; 1200×630 is best)', true)}</div>`;
+  }
+  // the Google preview follows the typing
+  document.addEventListener('input', (e) => {
+    const p = e.target.dataset && e.target.dataset.path;
+    if (!p || !/^seo\./.test(p)) return;
+    setTimeout(() => { const g = document.getElementById('gprev'); if (g) g.outerHTML = gprev(); const c = document.getElementById('seo-n'); if (c) c.textContent = String(((site.seo || {}).description || '').trim().length); }, 0);
+  });
   function vCompany() {
     return `<div class="card"><h2>Company details</h2>
         <div class="row">${txt('company.name', 'Company name')}${txt('company.phone', 'Phone (shown on site)', 'tel', '+357 99 000000')}</div>
@@ -181,6 +214,7 @@
         ${pair('company.hours', 'Opening hours', true)}
         ${check('company.chatOff', 'Turn off the AI chat on the website (customers then see your phone, WhatsApp and email instead)')}
         <div class="row">${txt('company.socials.facebook', 'Facebook link', 'url', 'https://facebook.com/…')}${txt('company.socials.instagram', 'Instagram link', 'url', 'https://instagram.com/…')}${txt('company.socials.linkedin', 'LinkedIn link', 'url', 'https://linkedin.com/…')}</div>
+        <div class="row">${txt('company.socials.tiktok', 'TikTok link', 'url', 'https://tiktok.com/@…')}${txt('company.socials.youtube', 'YouTube link', 'url', 'https://youtube.com/@…')}</div>
         <p class="hint">Empty fields are hidden on the website.</p></div>
       <div class="card"><h2>Owner / founder profile</h2><p class="hint">Shown in the About section. Hidden while the name is empty.</p>
         ${imgPick('founder.photo', 'Photo (portrait works best)', true)}
@@ -207,7 +241,7 @@
           ${v ? `<video class="vprev" src="${esc(src(v))}" muted loop autoplay playsinline></video><div class="pick"><button type="button" class="b b-sm" data-act="upload-video">Replace video</button><button type="button" class="b b-sm b-danger" data-act="clear" data-path="heroVideo">Remove video</button></div>`
               : `<div><button type="button" class="b b-sm b-pri" data-act="upload-video">Upload video</button></div>`}
           <small class="muted">MP4, up to 24 MB. Best: 10 to 20 seconds, 1920×1080, no sound.</small></div>
-        ${imgPick('heroImage', 'Photo (shown when there is no video, and while the video loads)')}</div>
+        ${imgPick('heroImage', 'Photo (shown only when there is no video; also used as the About banner)')}</div>
       <div class="card"><h2>Hero text</h2>
         ${check('heroText', 'Show the headline and button on top of the video')}
         ${pair('text.heroTitle', 'Headline (first line)')}
@@ -672,7 +706,7 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     $('#editor').innerHTML = views[tab]();
     $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');
