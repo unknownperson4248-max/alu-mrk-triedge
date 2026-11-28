@@ -7,6 +7,7 @@ import ADMIN_HTML from './client/admin.html';
 import ADMIN_CSS from './client/admin.css';
 import ADMIN_JS from './client/admin.client.js';
 import { IMAGES } from './images.js';
+import { fastStart } from './faststart.js';
 import THREE_JS from './vendor/three.client.js';
 import F_sora_latin from './fonts/sora-latin.bin';
 import F_inter_latin from './fonts/inter-latin.bin';
@@ -738,9 +739,11 @@ async function handleAdminApi(req, env, url, path) {
     const type = (req.headers.get('content-type') || '').split(';')[0].trim();
     const ext = UPLOAD_TYPES[type];
     if (!ext) return json({ ok: false, error: 'Only JPG, PNG, WebP, PDF, MP4 or WebM files' }, 415);
-    const buf = await req.arrayBuffer();
+    let buf = await req.arrayBuffer();
     if (!buf.byteLength) return json({ ok: false, error: 'Empty file' }, 400);
     if (buf.byteLength > MAX_UPLOAD_BYTES) return json({ ok: false, error: 'File is larger than 24 MB' }, 413);
+    // phone exports keep the MP4 index at the end; move it to the front so the video starts at once on phones
+    if (type === 'video/mp4') buf = fastStart(buf);
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16) + ext;
     const name = decodeURIComponent(req.headers.get('x-filename') || '').slice(0, 120);
     const meta = { type, name, size: buf.byteLength, ts: Date.now() };
