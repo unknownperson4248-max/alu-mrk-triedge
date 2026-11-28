@@ -2102,55 +2102,73 @@
       <div class="sc-head rv"><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
       <div class="sc rv" data-sc aria-roledescription="carousel" aria-label="${u('gallery')}">
         <div class="sc-stage">${W.map((w, k) => { const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · '); return `<button type="button" class="sc-card" data-k="${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}"><img src="${esc(src(w.images[0]))}" alt=""${k > 2 ? ' loading="lazy"' : ''}><span class="sc-cap">${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<em>${esc(t(w.place))}</em>` : ''}</span></button>`; }).join('')}</div>
-        ${W.length > 1 ? `<button type="button" class="sc-nav prev" data-sc-go="-1" aria-label="${L2('Previous', 'Προηγούμενο')}">${icon('back')}</button><button type="button" class="sc-nav next" data-sc-go="1" aria-label="${L2('Next', 'Επόμενο')}">${icon('arrow')}</button>
-        <div class="sc-dots">${W.map((w, k) => `<button type="button" data-sc-to="${k}" aria-label="${k + 1}"></button>`).join('')}</div>` : ''}
+        ${W.length > 1 ? `        <div class="sc-dots" aria-hidden="true">${W.map(() => '<i></i>').join('')}</div>` : ''}
       </div>
       <div class="sc-more"><a class="srl-all" href="#gallery">${L2('Open gallery', 'Άνοιγμα συλλογής')}${icon('arrow')}</a></div>
     </div></section>`;
   }
-  const SC = { k: 0, timer: 0, io: null, seen: false, hover: false };
-  function scSet(k) {
+  // Drag with a finger (or the mouse): the cards follow the finger, holding still stops it, letting go snaps to the nearest card.
+  const SC = { k: 0, f: 0, timer: 0, io: null, seen: false, hold: false, moved: 0 };
+  function scPos(f) {
     const sc = document.querySelector('[data-sc]');
     if (!sc) return;
     const cards = Array.from(sc.querySelectorAll('.sc-card')), n = cards.length, narrow = innerWidth < 760;
-    SC.k = ((k % n) + n) % n;
+    SC.f = f;
+    const near = ((Math.round(f) % n) + n) % n;
     cards.forEach((c, j) => {
-      let d = j - SC.k;
+      let d = j - f;
+      d = ((d % n) + n) % n;
       if (d > n / 2) d -= n;
-      if (d < -n / 2) d += n;
-      const a = Math.abs(d), far = a > 2;
+      const a = Math.abs(d), far = a > 2.4;
       c.style.transform = `translateX(${d * (narrow ? 70 : 64)}%) scale(${1 - Math.min(a, 2) * (narrow ? 0.2 : 0.17)}) rotateY(${-Math.sign(d) * Math.min(a, 2) * 14}deg)`;
-      c.style.zIndex = String(10 - a);
-      c.style.opacity = far ? '0' : String(1 - a * 0.18);
-      c.classList.toggle('on', d === 0);
+      c.style.zIndex = String(Math.round(100 - a * 10));
+      c.style.opacity = far ? '0' : String(Math.max(0, 1 - a * 0.18));
+      c.classList.toggle('on', j === near);
       c.classList.toggle('far', far);
-      c.tabIndex = far ? -1 : 0;
+      c.tabIndex = j === near ? 0 : -1;
     });
-    sc.querySelectorAll('.sc-dots button').forEach((b, j) => b.setAttribute('aria-current', String(j === SC.k)));
+    sc.querySelectorAll('.sc-dots i').forEach((b, j) => b.classList.toggle('on', j === near));
   }
-  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hover && !document.hidden) scSet(SC.k + 1); }, 1200); }
+  function scSet(k) { const sc = document.querySelector('[data-sc]'); if (!sc) return; const n = sc.querySelectorAll('.sc-card').length; SC.k = ((k % n) + n) % n; scPos(SC.f + (((SC.k - SC.f) % n) + n + n / 2) % n - n / 2); SC.f = SC.k; }
+  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hold && !document.hidden) scSet(SC.k + 1); }, 1200); }
   function scInit() {
     if (SC.io) { SC.io.disconnect(); SC.io = null; }
     clearInterval(SC.timer);
     const sc = document.querySelector('[data-sc]');
     if (!sc) return;
-    scSet(0);
-    if (reduce) return;
+    SC.k = 0; SC.f = 0; scPos(0);
+    const stage = sc.querySelector('.sc-stage');
+    let x0 = 0, f0 = 0, w = 1, id = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      id = e.pointerId; x0 = e.clientX; f0 = Math.round(SC.f); w = (stage.getBoundingClientRect().width * (innerWidth < 760 ? 0.7 : 0.64)) || 1;
+      SC.hold = true; SC.moved = 0; sc.classList.add('drag');
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (id !== e.pointerId) return;
+      const dx = e.clientX - x0;
+      if (!SC.moved && Math.abs(dx) > 6) { SC.moved = 1; try { stage.setPointerCapture(id); } catch (er) {} }
+      if (SC.moved) scPos(f0 - dx / w);
+    });
+    const up = (e) => {
+      if (id !== e.pointerId) return;
+      id = null; sc.classList.remove('drag');
+      const n = sc.querySelectorAll('.sc-card').length;
+      if (SC.moved) { SC.swiped = Date.now(); const k = Math.round(SC.f); SC.k = ((k % n) + n) % n; scPos(k); SC.f = SC.k; }
+      SC.hold = false; scTick();
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
     if ('IntersectionObserver' in window) { SC.io = new IntersectionObserver((es) => { SC.seen = es[0].isIntersecting; }, { threshold: 0.3 }); SC.io.observe(sc); } else SC.seen = true;
-    sc.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') SC.hover = true; });
-    sc.addEventListener('pointerleave', () => { SC.hover = false; });
-    let x0 = null;
-    sc.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-    sc.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { SC.swiped = Date.now(); scSet(SC.k + (dx < 0 ? 1 : -1)); scTick(); } });
-    addEventListener('resize', () => scSet(SC.k), { passive: true });
-    scTick();
+    addEventListener('resize', () => scPos(SC.f), { passive: true });
+    if (!reduce) scTick();
   }
-  // side cards come to the middle; the middle card opens the photos (the lightbox handler further down)
+  // a tap (no drag) on a side card brings it to the middle; on the middle card it opens the photos
   document.addEventListener('click', (e) => {
-    const go = e.target.closest('[data-sc-go]'), to = e.target.closest('[data-sc-to]'), card = e.target.closest('.sc-card');
-    if (go) { scSet(SC.k + +go.dataset.scGo); scTick(); return; }
-    if (to) { scSet(+to.dataset.scTo); scTick(); return; }
-    if (card && (!card.classList.contains('on') || Date.now() - (SC.swiped || 0) < 400)) { e.preventDefault(); e.stopImmediatePropagation(); if (!card.classList.contains('on')) { scSet(+card.dataset.k); scTick(); } }
+    const card = e.target.closest('.sc-card');
+    if (!card) return;
+    if (Date.now() - (SC.swiped || 0) < 400) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!card.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); scSet(+card.dataset.k); scTick(); }
   }, true);
   function reelGo(reel, dir) {
     const S2 = $$('.reel-s', reel), B = $$('.reel-bars i', reel);
