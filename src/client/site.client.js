@@ -2159,7 +2159,6 @@
         ${sub ? `<p class="hz-sub">${esc(sub)}</p>` : ''}
         <a class="hz-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
       </div>
-      <a class="hz-cue" href="#tz-systems" aria-label="${u('discover')}"><i></i></a>
     </section>`;
   }
   // start the camera move once both photos are ready (or after 2.5 s at the latest)
