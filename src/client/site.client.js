@@ -2218,7 +2218,7 @@
       sec.classList.add('go');
       v.addEventListener('ended', name);
       v.addEventListener('error', name);
-      v.addEventListener('timeupdate', () => { if (isFinite(v.duration) && v.currentTime >= Math.min(16, v.duration - 1.6)) name(); });
+      v.addEventListener('timeupdate', () => { if (isFinite(v.duration) && v.currentTime >= Math.min(16, Math.max(v.duration - 1.6, v.duration * 0.86))) name(); });
       // start only once the browser has enough of the film to play it through without stopping (at the latest after 4 s)
       let started = false;
       const start = () => { if (started) return; started = true; const pl = v.play(); if (pl && pl.catch) pl.catch(name); };
