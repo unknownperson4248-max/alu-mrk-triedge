@@ -473,3 +473,17 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:
 .lk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
 @media (max-width:640px){.lk-grid{grid-template-columns:1fr}}
 .linkbtn{all:unset;cursor:pointer;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* contact card switches, price list, new quotation */
+.sw-list{display:grid;gap:2px}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(27,33,38,.08);font-weight:600}
+.sw-row:last-child{border-bottom:0}
+.pl-list{display:grid}
+.pl-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(27,33,38,.08)}
+.pl-row:last-child{border-bottom:0}
+.pl-row>span:first-child{min-width:0;font-weight:600;font-size:14px}
+.pl-in{display:flex;align-items:center;gap:6px;flex:none}
+.pl-in em{font-style:normal;color:#6b747b;font-weight:600}
+.pl-in input{width:110px;text-align:right}
+.nq .row{margin-bottom:4px}
+.qd-pick{max-width:240px;padding:6px 10px;border-radius:10px;border:1px solid rgba(27,33,38,.2);background:#fff;font:inherit;font-size:13px}
+@media print{.qd-pick{display:none}}

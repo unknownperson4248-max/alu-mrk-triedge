@@ -761,6 +761,20 @@ async function handleAdminApi(req, env, url, path) {
     return json({ items });
   }
 
+  if (path === '/api/admin/quotes' && method === 'POST') {
+    let b;
+    try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request' }, 400); }
+    const c = (b && b.customer) || {};
+    const customer = { name: clip(c.name, 120), phone: clip(c.phone, 40), email: clip(c.email, 160), location: clip(c.location, 120) };
+    if (!customer.name) return json({ ok: false, error: 'Write the customer name' }, 400);
+    if (customer.email && !EMAIL_RE.test(customer.email)) return json({ ok: false, error: 'The email does not look right' }, 400);
+    const ts = Date.now(), ref = quoteRef();
+    const rec = { ref, ts, kind: '', source: 'admin', lang: 'en', customer, items: [] };
+    const key = `q:${String(9e15 - ts).padStart(16, '0')}:${rid(4)}`;
+    await env.KV.put(key, JSON.stringify(rec), { metadata: { name: customer.name, ts }, ...KEEP });
+    return json({ ok: true, key, ref });
+  }
+
   const qdm = /^\/api\/admin\/quotes\/(.+)\/doc$/.exec(path);
   if (qdm && method === 'POST') {
     const key = decodeURIComponent(qdm[1]);

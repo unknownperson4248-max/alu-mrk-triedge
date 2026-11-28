@@ -16,9 +16,9 @@
   // sidebar: every part of the website under its own heading
   const NAV = [
     ['Overview', [['dash', 'Dashboard', 'dash']]],
-    ['Customers', [['inbox', 'Quote requests', 'inbox'], ['reviews', 'Reviews', 'star']]],
-    ['Your work', [['works', 'Latest work', 'images'], ['cats', 'Gallery categories', 'tag']]],
-    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
+    ['Customers', [['inbox', 'Quote requests', 'inbox'], ['prices', 'Price list', 'tag'], ['reviews', 'Reviews', 'star']]],
+    ['Showcase', [['works', 'Showcase photos', 'images'], ['cats', 'Showcase categories', 'tag']]],
+    ['Website', [['hero', 'Front page video', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
     ['Settings', [['links', 'Contact & links', 'link'], ['seo', 'SEO & Google', 'globe']]],
     ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
     ['Account', [['account', 'Password', 'key']]],
@@ -109,12 +109,12 @@
     if (f && previewReady && f.contentWindow) f.contentWindow.postMessage({ type: 'preview', site }, location.origin);
   }
   // Preview follows what you are editing: each tab, and each card inside it, points at its part of the website.
-  const PV_TAB = { dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#projects', cats: '#projects', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
+  const PV_TAB = { dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#tz-gallery', cats: '#tz-gallery', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
   const PV_CARD = [
     [/^Choose product pictures/, '#quote'],
     [/^Company details/, '#quote'], [/^Owner|founder/i, '.founder|#about'], [/^About section image|^Main text/, '#about'],
     [/^Hero/, 'top'], [/^About: key points/, '.about-feats|#about'], [/^Numbers/, '.about-stats|#about'],
-    [/^Gallery categories|^Latest work/, '#projects'], [/^Product categories|^Profile Systems/, '#products'],
+    [/^Showcase/, '#tz-gallery'], [/^Product categories|^Profile Systems/, '#products'],
     [/review/i, '#reviews'], [/^Systems/, '#systems'], [/^Website colours/, 'top'],
   ];
   function cardTarget(card) {
@@ -221,6 +221,8 @@
       <div class="card"><h2>Phone & email</h2>
         <div class="row">${txt('company.phone', 'Phone number (shown on the website)', 'tel', '+357 99 000000')}${txt('company.whatsapp', 'WhatsApp number (digits with country code)', 'tel', '35799000000', 'Example: 35799078280 (no + or spaces).')}</div>
         ${txt('company.email', 'Email (Gmail or any address)', 'email', 'name@gmail.com')}</div>
+      <div class="card"><h2>Contact card: under the icons</h2><p class="hint">Turn on what the Contact card on the website shows under the round icons. Off = hidden (it stays saved here).</p>
+        <div class="sw-list">${[['cardPhone', 'Phone number', false], ['cardEmail', 'Email', true], ['cardAddress', 'Address', true], ['cardHours', 'Opening hours', true]].map(([k, l, def]) => { const v = site.company[k], on = def ? v !== false : v === true; return `<div class="sw-row"><span>${esc(l)}</span><label class="tgl" title="${esc(l)}"><input type="checkbox" data-path="company.${k}" ${on ? 'checked' : ''} aria-label="Show ${esc(l)}"><i></i></label></div>`; }).join('')}</div></div>
       <div class="card"><h2>Social media</h2><p class="hint">Paste the full link of each page (starts with https://). They appear as buttons under “Follow us” in the Contact card and in the footer.</p>
         <div class="lk-grid">${SOCIALS.map(([k, l, ph]) => txt('company.socials.' + k, l + ' link', 'url', ph)).join('')}</div></div>`;
   }
@@ -256,13 +258,13 @@
   }
   function vHero() {
     const v = site.heroVideo;
-    return `<div class="card"><h2>Hero background</h2><p class="hint">The full-screen picture at the top of the website. A video plays on a loop without sound. The photo shows while the video loads.</p>
+    return `<div class="card"><h2>Hero: front page video</h2><p class="hint">The full-screen picture at the top of the website. A video plays on a loop without sound. The photo shows while the video loads.</p>
         <div class="fld"><span class="lbl">Video (live wallpaper)</span>
           ${v ? `<video class="vprev" src="${esc(src(v))}" muted loop autoplay playsinline></video><div class="pick"><button type="button" class="b b-sm" data-act="upload-video">Replace video</button><button type="button" class="b b-sm b-danger" data-act="clear" data-path="heroVideo">Remove video</button></div>`
               : `<div><button type="button" class="b b-sm b-pri" data-act="upload-video">Upload video</button></div>`}
           <small class="muted">MP4, up to 24 MB. Best: 10 to 20 seconds, 1920×1080, no sound.</small></div>
         ${imgPick('heroImage', 'Photo (shown only when there is no video; also used as the About banner)')}</div>
-      <div class="card"><h2>Hero text</h2>
+      <div class="card"><h2>Hero: title on the video</h2>
         ${check('heroText', 'Show the headline and button on top of the video')}
         ${pair('text.heroTitle', 'Headline (first line)')}
         ${pair('text.heroAccent', 'Headline (accent line)')}
@@ -275,18 +277,18 @@
   function vWorks() {
     if (editWork != null && site.works[editWork]) return vWorkEdit(editWork);
     const L = site.works, C = site.galleryCats;
-    return `<div class="card"><div class="item-head"><h2 class="grow">Latest work</h2><button type="button" class="b b-pri" data-act="add-work">+ Add new work</button></div>
-        <p class="hint">Finished a job? Tap “Add new work”, choose the photos, add a title and category, then press Save. It goes first on the website with a NEW label for ${NEW_DAYS} days.</p>
+    return `<div class="card"><div class="item-head"><h2 class="grow">Showcase photos</h2><button type="button" class="b b-pri" data-act="add-work">+ Add new photos</button></div>
+        <p class="hint">Finished a job? Tap “Add new photos”, choose the photos, add a title and category, then press Save. It goes first on the website with a NEW label for ${NEW_DAYS} days.</p>
         <div class="list">${L.map((w, i) => `<div class="sys-row">
           <span class="mono muted">${String(i + 1).padStart(2, '0')}</span>
           ${w.images && w.images[0] ? `<img src="${esc(src(w.images[0]))}" alt="">` : '<span class="noimg" style="width:64px;height:48px">No photo</span>'}
           <div style="min-width:0"><div class="nm">${esc(w.title?.en || w.title?.el || 'Untitled')} ${isNew(w) ? '<em class="tag" style="background:#c98a3c;color:#1a1206">new</em>' : ''}</div><div class="sub">${esc(catLabel(w.cat))}${w.date ? ' · ' + esc(w.date) : ''} · ${(w.images || []).length} photo${(w.images || []).length === 1 ? '' : 's'}</div></div>
           <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-pri" data-act="edit-work" data-i="${i}">Edit</button></div>
-        </div>`).join('') || '<p class="empty">No work yet. The gallery is hidden until you add one.</p>'}</div></div>`;
+        </div>`).join('') || '<p class="empty">No photos yet. The Showcase is hidden until you add some.</p>'}</div></div>`;
   }
   function vCats() {
     const C = site.galleryCats;
-    return `<div class="card" id="cats-card"><h2>Gallery categories</h2><p class="hint">These are the filter buttons above the gallery. First add the name here. Then tap <b>“+ Add photos”</b> under that name to put a finished job in it (you can also do this from <b>Latest work</b> in the menu). A category shows on the website once it has at least one job.</p>
+    return `<div class="card" id="cats-card"><h2>Showcase categories</h2><p class="hint">These are the filter buttons on the Showcase (gallery) page. First add the name here. Then tap <b>“+ Add photos”</b> under that name to put a finished job in it (you can also do this from <b>Latest work</b> in the menu). A category shows on the website once it has at least one job.</p>
         <div class="list">${C.map((c, i) => `<div class="cat-row"><div class="cat-in"><input type="text" data-path="galleryCats.${i}.name.en" value="${esc(c.name?.en || '')}" placeholder="Category name" aria-label="Category ${i + 1}">${grLine(`galleryCats.${i}.name`)}<div class="cat-meta"><span>${(() => { const n = (site.works || []).filter((w) => w.cat === c.id).length; return n ? n + (n === 1 ? ' job' : ' jobs') + ' in this category' : 'No jobs yet'; })()}</span><button type="button" class="b b-sm b-pri" data-act="add-work" data-cat="${esc(c.id)}">+ Add photos</button></div></div>
           <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="1" ${i === C.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-icon b-danger" data-act="del" data-path="galleryCats" data-i="${i}" aria-label="Remove">${ni('trash')}</button></div></div>`).join('') || '<p class="empty">No categories.</p>'}</div>
         ${addBtn('galleryCats', 'cat', 'Add category')}</div>`;
@@ -342,7 +344,7 @@
       <div class="dgrid">
         ${card('inbox', 'inbox', 'Quote requests', quotes ? Q.length : '…', `${week} in the last 7 days`, 'gold')}
         ${card('reviews', 'star', 'Reviews', uRev ? all.length : '…', all.length ? `★ ${avg.toFixed(1)} average${pendCount ? ` · ${pendCount} waiting` : ''}${reported ? ` · ${reported} reported` : ''}` : 'No reviews yet', 'blue')}
-        ${card('works', 'images', 'Latest work', works, 'Projects in the gallery', 'green')}
+        ${card('works', 'images', 'Showcase', works, 'Jobs in the Showcase', 'green')}
         ${card('products', 'layers', 'Profile Systems', prods, 'Models on the website', 'violet')}
       </div>
       <div class="card"><div class="item-head"><h2 class="grow">Latest quote requests</h2><button type="button" class="b b-sm" data-act="goto" data-tab="inbox">View all${ni('right')}</button></div>
@@ -507,16 +509,33 @@
   }
   const fmtD = (ts) => new Date(ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const qCust = (q) => q.customer || { name: q.name, email: q.email, phone: q.phone, location: q.area, message: q.message };
+  /* ---------- price list: the default unit price of each product, used when it is added to a quotation ---------- */
+  function catalogue() {
+    const out = [];
+    (site.aluSystems || []).forEach((s) => { const L = (s.products || []).filter((p) => p && p.id); if (L.length) out.push({ group: (s.name && s.name.en) || 'Aluminium systems', items: L.map((p) => ({ id: p.id, label: [p.model, p.name && p.name.en].filter(Boolean).join(' – ') })) }); });
+    const P = (site.products || []).filter((p) => p && p.id);
+    if (P.length) out.push({ group: 'Profile systems', items: P.map((p) => ({ id: p.id, label: [p.model, p.name && p.name.en].filter(Boolean).join(' – ') })) });
+    return out;
+  }
+  function vPrices() {
+    const C = catalogue(), cur = (site.quoteSettings || {}).currency || '€';
+    return `<div class="card"><h2>Price list</h2><p class="hint">Type your normal price for each product (per piece or per m², as you work). When you add the product to a quotation, this price is filled in; you can still change it on each quotation. Empty = you type the price yourself. Press Save.</p></div>
+      ${C.map((g) => `<div class="card"><h2>${esc(g.group)}</h2><div class="pl-list">${g.items.map((x) => `<label class="pl-row"><span>${esc(x.label)}</span><span class="pl-in"><em>${esc(cur)}</em><input type="number" min="0" step="0.01" inputmode="decimal" data-path="priceList.${esc(x.id)}" value="${esc((site.priceList || {})[x.id] ?? '')}" placeholder="–"></span></label>`).join('')}</div></div>`).join('') || '<div class="card"><p class="empty">No products yet.</p></div>'}`;
+  }
   function vInbox() {
     if (!quotes) { loadQuotes(); return '<div class="card"><p class="muted">Loading…</p></div>'; }
     const mailNote = (q) => !q.email ? '' : q.email === 'sent' ? '<span class="tag" style="background:#e2f3e8;color:#1f7a4a">emailed</span>' : q.email === 'not-configured' ? '<span class="tag">email not set up</span>' : `<span class="tag" style="background:#fbe9e7;color:#b3261e">email ${esc(q.email)}</span>`;
-    return `<div class="card"><div class="item-head"><h2 class="grow">Quotation requests (${quotes.length})</h2><button type="button" class="b b-sm" data-act="reload-q">Refresh</button></div>
+    return `<div class="card nq-card"><h2>New quotation</h2><p class="hint">For a customer who called, wrote on WhatsApp or came to the shop. Fill in who it is for, then add products from your price list.</p>
+        <form class="nq" id="nq-form"><div class="row"><div class="fld"><label>Customer name</label><input name="name" required maxlength="120" placeholder="Name"></div><div class="fld"><label>Phone</label><input name="phone" type="tel" maxlength="40" placeholder="+357 …"></div></div>
+          <div class="row"><div class="fld"><label>Email (optional)</label><input name="email" type="email" maxlength="160"></div><div class="fld"><label>Location (optional)</label><input name="location" maxlength="120" placeholder="e.g. Limassol"></div></div>
+          <button type="submit" class="b b-pri">Create quotation</button></form></div>
+      <div class="card"><div class="item-head"><h2 class="grow">Quotation requests (${quotes.length})</h2><button type="button" class="b b-sm" data-act="reload-q">Refresh</button></div>
       <p class="hint">Requests from the quotation form. Open “Create quotation” to prepare a priced quotation and save it as PDF. Requests are kept for about a year.</p>
-      <div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; return `<div class="q"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
+      <div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; return `<div class="q"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'admin' ? '<span class="tag" style="background:#dbe7f7;color:#173e72">Made by you</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
         <dl><dt>Phone</dt><dd>${esc(c.phone)}</dd>${c.email ? `<dt>Email</dt><dd>${esc(c.email)}</dd>` : ''}${c.company ? `<dt>Company</dt><dd>${esc(c.company)}</dd>` : ''}${c.location ? `<dt>Location</dt><dd>${esc(c.location)}</dd>` : ''}${c.type ? `<dt>Project</dt><dd>${esc(c.type)}</dd>` : ''}${c.message ? `<dt>Message</dt><dd>${esc(c.message)}</dd>` : ''}${q.system ? `<dt>System</dt><dd>${esc(q.system)}</dd>` : ''}</dl>
         ${items.length ? `<table class="qtab"><thead><tr><th>#</th><th>Product</th><th>W × H (mm)</th><th>Qty</th><th>Details</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${k + 1}</td><td><b>${esc(it.model || '—')}</b><br><small>${esc(it.catName)}</small></td><td>${it.measure ? '<span class="tag warn">Measure on site</span>' : `${it.width} × ${it.height}`}</td><td>${it.qty}</td><td><small>${esc([it.colour, it.glass, it.glassThk, it.opening].filter(Boolean).join(' · '))}${it.specs ? '<br>' + esc(it.specs) : ''}${it.notes ? '<br>' + esc(it.notes) : ''}</small>${(it.files || []).map((f) => `<br><a href="/api/admin/file/${esc(f.id)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join('')}</td></tr>`).join('')}</tbody></table>` : ''}
         ${q.doc ? `<p class="q-quoted">Quotation saved · <b>${esc((q.doc.currency || '€') + ' ' + qdFmt(q.doc.total || 0))}</b> · ${esc(fmtD(q.doc.savedAt))}</p>` : ''}
-        <div class="acts">${items.length ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>
+        <div class="acts">${items.length || q.source === 'admin' ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>
       <div class="card"><h2>Quotation document defaults</h2><p class="hint">Filled into every new quotation. Leave empty what you have not decided; you can still type it on each quotation.</p>
         <div class="row">${txt('quoteSettings.currency', 'Currency symbol', 'text', '€')}${txt('quoteSettings.vat', 'VAT rate %', 'text', 'e.g. 19')}${txt('quoteSettings.validity', 'Valid for', 'text', 'e.g. 30 days')}</div>
         ${area('quoteSettings.payment', 'Payment terms')}${area('quoteSettings.delivery', 'Delivery / installation')}${area('quoteSettings.terms', 'Terms and conditions')}</div>`;
@@ -536,7 +555,7 @@
     return qdShell(q, c, co, addr, cur, rows, q.ref || '', today, st.validity || '', st.vat || '', st.payment, st.delivery, st.terms, '');
   }
   function qdShell(q, c, co, addr, cur, rows, no, date, validity, vat, payment, delivery, terms, sign) {
-    return `<div class="qd-tools no-print"><b>Quotation ${esc(q.ref || '')}</b><span class="qd-state" id="qd-state">${q.doc ? 'Saved ' + esc(fmtD(q.doc.savedAt)) : 'Not saved yet'}</span><span class="sp"></span><button type="button" class="b b-sm" data-act="qd-row">+ Add line</button><button type="button" class="b b-sm b-acc" data-act="qd-save" data-key="${esc(q.key)}">Save</button><button type="button" class="b b-sm b-wa" data-act="qd-wa" data-key="${esc(q.key)}">WhatsApp</button><button type="button" class="b b-sm b-pri" data-act="qd-print" data-key="${esc(q.key)}">PDF / Print</button><button type="button" class="b b-sm" data-act="qd-close" data-key="${esc(q.key)}">Close</button></div>
+    return `<div class="qd-tools no-print"><b>Quotation ${esc(q.ref || '')}</b><span class="qd-state" id="qd-state">${q.doc ? 'Saved ' + esc(fmtD(q.doc.savedAt)) : 'Not saved yet'}</span><span class="sp"></span><select class="qd-pick" id="qd-pick" aria-label="Add a product"><option value="">+ Add product…</option>${catalogue().map((g) => `<optgroup label="${esc(g.group)}">${g.items.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}${(site.priceList || {})[x.id] !== undefined && (site.priceList || {})[x.id] !== '' ? ' · ' + esc(((site.quoteSettings || {}).currency || '€') + ' ' + (site.priceList || {})[x.id]) : ''}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="b b-sm" data-act="qd-row">+ Add line</button><button type="button" class="b b-sm b-acc" data-act="qd-save" data-key="${esc(q.key)}">Save</button><button type="button" class="b b-sm b-wa" data-act="qd-wa" data-key="${esc(q.key)}">WhatsApp</button><button type="button" class="b b-sm b-pri" data-act="qd-print" data-key="${esc(q.key)}">PDF / Print</button><button type="button" class="b b-sm" data-act="qd-close" data-key="${esc(q.key)}">Close</button></div>
       <article class="qdoc" id="qdoc" data-key="${esc(q.key)}">
         <header class="qd-head"><img src="/img/logo-dark.png" alt="${esc(co.name)}"><div class="qd-co"><b>${esc(co.name)}</b>${addr ? `<span>${esc(addr)}</span>` : ''}${co.phone ? `<span>${esc(co.phone)}</span>` : ''}${co.email ? `<span>${esc(co.email)}</span>` : ''}</div></header>
         <h1>QUOTATION</h1>
@@ -726,7 +745,7 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, prices: vPrices, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     $('#editor').innerHTML = views[tab]();
     $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');
@@ -1183,6 +1202,20 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'nq-form') {
+      e.preventDefault();
+      const f = e.target, d = Object.fromEntries(new FormData(f).entries()), btn = f.querySelector('button');
+      btn.disabled = true;
+      try {
+        const j = await api('/api/admin/quotes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ customer: d }) });
+        quotes = null; await loadQuotes(); renderEditor();
+        const open = document.querySelector(`[data-act="q-doc"][data-key="${j.key}"]`);
+        if (open) open.click();
+        toast('Quotation ' + j.ref + ' created.', 'ok');
+      } catch (err) { toast(err.message, 'err'); }
+      finally { btn.disabled = false; }
+      return;
+    }
     if (e.target.id === 'login-form') {
       e.preventDefault();
       const msg = $('#login-msg'), btn = e.target.querySelector('button');
@@ -1236,3 +1269,21 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('side-open')) setSide(false); });
   boot();
 })();
+
+// quotation: picking a product adds a line with its name and the price from the price list
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest && e.target.closest('#qd-pick');
+  if (!sel || !sel.value) return;
+  const btn = document.querySelector('[data-act="qd-row"]');
+  if (!btn) return;
+  const label = sel.options[sel.selectedIndex].text.replace(/ · [^·]*$/, '');
+  const price = sel.options[sel.selectedIndex].text.match(/ · \S+ ([\d.]+)$/);
+  btn.click();
+  const tr = document.querySelector('#qd-rows [data-row]:last-child');
+  if (tr) {
+    const ed = tr.querySelector('.qd-ed'); if (ed) ed.textContent = label;
+    const pr = tr.querySelector('.qd-price'); if (pr && price) { pr.value = price[1]; pr.dispatchEvent(new Event('input', { bubbles: true })); }
+    const sz = tr.querySelector('.qd-size'); if (sz) sz.focus();
+  }
+  sel.value = '';
+});

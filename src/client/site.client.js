@@ -1501,9 +1501,12 @@
     Object.keys(SOC).forEach((k) => { const v = String((c.socials || {})[k] || '').trim(); if (/^https?:\/\//i.test(v)) icons.push([k, v, SOC[k], icon(k)]); });
     const cp = (v) => `<button type="button" class="sup2-cp" data-copy="${esc(v)}" aria-label="${L2('Copy', 'Αντιγραφή')} ${esc(v)}" title="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button>`;
     const rows = [];
-    if (c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
-    if (t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
-    if (t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
+    // admin → Contact & links decides what shows under the icons (phone off and email on by default)
+    const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
+    if (c.cardPhone === true && num) rows.push(`<div class="sup2-row"><a href="${telLink()}">${esc(num)}</a>${cp(num)}</div>`);
+    if (c.cardEmail !== false && c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
+    if (c.cardAddress !== false && t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
+    if (c.cardHours !== false && t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
     return `<section class="quote" id="quote"><div class="wrap qb-wrap">
       <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
         <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
@@ -2125,7 +2128,7 @@
     });
     sc.querySelectorAll('.sc-dots button').forEach((b, j) => b.setAttribute('aria-current', String(j === SC.k)));
   }
-  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hover && !document.hidden) scSet(SC.k + 1); }, 3800); }
+  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hover && !document.hidden) scSet(SC.k + 1); }, 1200); }
   function scInit() {
     if (SC.io) { SC.io.disconnect(); SC.io = null; }
     clearInterval(SC.timer);
@@ -2244,7 +2247,7 @@
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + quote() + reviews() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();

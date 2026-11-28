@@ -2591,13 +2591,13 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 .sc-head p{margin:0;max-width:46ch;color:rgba(255,255,255,.62);font-size:15.5px}
 .sc{position:relative}
 .sc-stage{position:relative;width:min(56%,760px);margin:0 auto;aspect-ratio:16/10;perspective:1400px}
-.sc-card{all:unset;box-sizing:border-box;position:absolute;inset:0;border-radius:22px;overflow:hidden;cursor:pointer;background:#16191b;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .6s,filter .6s;filter:brightness(.55) saturate(.85);will-change:transform}
+.sc-card{all:unset;box-sizing:border-box;position:absolute;inset:0;border-radius:22px;overflow:hidden;cursor:pointer;background:#16191b;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);transition:transform .55s cubic-bezier(.2,.75,.2,1),opacity .45s,filter .45s;filter:brightness(.55) saturate(.85);will-change:transform}
 .sc-card.on{filter:none;cursor:zoom-in}
 .sc-card.far{pointer-events:none}
 .sc-card img{width:100%;height:100%;object-fit:cover;display:block}
 .sc-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.8));opacity:0;transition:opacity .5s}
 .sc-card.on::after{opacity:1}
-.sc-cap{position:absolute;left:22px;right:22px;bottom:18px;z-index:1;display:grid;gap:4px;opacity:0;transform:translateY(10px);transition:opacity .5s .15s,transform .5s .15s}
+.sc-cap{position:absolute;left:22px;right:22px;bottom:18px;z-index:1;display:grid;gap:4px;opacity:0;transform:translateY(10px);transition:opacity .35s .1s,transform .35s .1s}
 .sc-card.on .sc-cap{opacity:1;transform:none}
 .sc-cap small{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .sc-cap b{font:500 clamp(18px,1.8vw,24px)/1.2 var(--display);color:#fff}
