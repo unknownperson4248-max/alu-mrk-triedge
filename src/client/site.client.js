@@ -2143,10 +2143,11 @@
     const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
     const sub = t(S.text.tagline) || t(S.text.heroTitle);
     // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
-    const vid = S.heroVideo || (S.introBuiltin === false ? '' : 'img/intro-house.mp4');
+    // phones get a lighter copy of the built-in video (same film, 960×540)
+    const vid = S.heroVideo || (S.introBuiltin === false ? '' : matchMedia('(max-width: 760px)').matches ? 'img/intro-house-m.mp4' : 'img/intro-house.mp4');
     return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroVideo ? S.heroImage || out : 'img/intro-house.jpg'))}" muted playsinline autoplay preload="auto"></video>`
+        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" poster="${esc(src(S.heroVideo ? S.heroImage || out : 'img/intro-house.jpg'))}" muted playsinline preload="auto"></video>`
           : `<img class="hz-bg" src="${esc(src(out))}" alt="">
         <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
@@ -2174,9 +2175,13 @@
       v.addEventListener('ended', name);
       v.addEventListener('error', name);
       v.addEventListener('timeupdate', () => { if (isFinite(v.duration) && v.currentTime >= Math.min(16, v.duration - 1.6)) name(); });
-      if (reduce) { v.pause(); name(); }
-      else { const pl = v.play(); if (pl && pl.catch) pl.catch(name); }
-      setTimeout(name, 16000);
+      // start only once the browser has enough of the film to play it through without stopping (at the latest after 4 s)
+      let started = false;
+      const start = () => { if (started) return; started = true; const pl = v.play(); if (pl && pl.catch) pl.catch(name); };
+      if (reduce) name();
+      else if (v.readyState >= 4) start();
+      else { v.addEventListener('canplaythrough', start, { once: true }); setTimeout(start, 4000); }
+      setTimeout(name, 20000);
       return;
     }
     const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));
