@@ -18,12 +18,14 @@
     ['Overview', [['dash', 'Dashboard', 'dash']]],
     ['Customers', [['inbox', 'Quote requests', 'inbox'], ['reviews', 'Reviews', 'star']]],
     ['Your work', [['works', 'Latest work', 'images'], ['cats', 'Gallery categories', 'tag']]],
-    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart'], ['seo', 'SEO & Google', 'globe']]],
+    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
+    ['Settings', [['links', 'Contact & links', 'link'], ['seo', 'SEO & Google', 'globe']]],
     ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
     ['Account', [['account', 'Password', 'key']]],
   ];
   const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
   const NI = {
+    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
@@ -206,16 +208,34 @@
     if (!p || !/^seo\./.test(p)) return;
     setTimeout(() => { const g = document.getElementById('gprev'); if (g) g.outerHTML = gprev(); const c = document.getElementById('seo-n'); if (c) c.textContent = String(((site.seo || {}).description || '').trim().length); }, 0);
   });
+  /* ---------- Contact & links: every number, address and social link the website shows ---------- */
+  const SOCIALS = [['facebook', 'Facebook', 'https://facebook.com/…'], ['instagram', 'Instagram', 'https://instagram.com/…'], ['tiktok', 'TikTok', 'https://tiktok.com/@…'], ['youtube', 'YouTube', 'https://youtube.com/@…'], ['linkedin', 'LinkedIn', 'https://linkedin.com/company/…']];
+  function linkState() {
+    const c = site.company || {}, so = c.socials || {};
+    const ok = (v) => /^https?:\/\/\S+\.\S+/i.test(String(v || '').trim());
+    return [['Phone', !!String(c.phone || '').trim()], ['WhatsApp', String(c.whatsapp || '').replace(/\D/g, '').length >= 8], ['Email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email || '')], ...SOCIALS.map(([k, l]) => [l, ok(so[k])])];
+  }
+  function linkChips() { return `<div class="lk-chips" id="lk-chips">${linkState().map(([l, on]) => `<span class="lk-chip${on ? ' on' : ''}">${on ? '✓' : '–'} ${esc(l)}</span>`).join('')}</div>`; }
+  function vLinks() {
+    return `<div class="card"><h2>Contact & links</h2><p class="hint">Shown in the header, the Contact card, the chat and the floating help button. Empty fields are hidden on the website. Press Save to put changes live.</p>${linkChips()}</div>
+      <div class="card"><h2>Phone & email</h2>
+        <div class="row">${txt('company.phone', 'Phone number (shown on the website)', 'tel', '+357 99 000000')}${txt('company.whatsapp', 'WhatsApp number (digits with country code)', 'tel', '35799000000', 'Example: 35799078280 (no + or spaces).')}</div>
+        ${txt('company.email', 'Email (Gmail or any address)', 'email', 'name@gmail.com')}</div>
+      <div class="card"><h2>Social media</h2><p class="hint">Paste the full link of each page (starts with https://). They appear as buttons under “Follow us” in the Contact card and in the footer.</p>
+        <div class="lk-grid">${SOCIALS.map(([k, l, ph]) => txt('company.socials.' + k, l + ' link', 'url', ph)).join('')}</div></div>`;
+  }
+  document.addEventListener('input', (e) => {
+    const p = e.target.dataset && e.target.dataset.path;
+    if (!p || !/^company\.(phone|whatsapp|email|socials\.)/.test(p)) return;
+    setTimeout(() => { const el = document.getElementById('lk-chips'); if (el) el.outerHTML = linkChips(); }, 0);
+  });
   function vCompany() {
     return `<div class="card"><h2>Company details</h2>
-        <div class="row">${txt('company.name', 'Company name')}${txt('company.phone', 'Phone (shown on site)', 'tel', '+357 99 000000')}</div>
-        <div class="row">${txt('company.whatsapp', 'WhatsApp number (digits with country code)', 'tel', '35799000000')}${txt('company.email', 'Email', 'email')}</div>
+        ${txt('company.name', 'Company name')}
         ${pair('company.address', 'Address', true)}
         ${pair('company.hours', 'Opening hours', true)}
         ${check('company.chatOff', 'Turn off the AI chat on the website (customers then see your phone, WhatsApp and email instead)')}
-        <div class="row">${txt('company.socials.facebook', 'Facebook link', 'url', 'https://facebook.com/…')}${txt('company.socials.instagram', 'Instagram link', 'url', 'https://instagram.com/…')}${txt('company.socials.linkedin', 'LinkedIn link', 'url', 'https://linkedin.com/…')}</div>
-        <div class="row">${txt('company.socials.tiktok', 'TikTok link', 'url', 'https://tiktok.com/@…')}${txt('company.socials.youtube', 'YouTube link', 'url', 'https://youtube.com/@…')}</div>
-        <p class="hint">Empty fields are hidden on the website.</p></div>
+        <p class="hint">Phone, WhatsApp, email and social media links are under Settings → <button type="button" class="linkbtn" data-act="goto" data-tab="links">Contact & links</button>.</p></div>
       <div class="card"><h2>Owner / founder profile</h2><p class="hint">Shown in the About section. Hidden while the name is empty.</p>
         ${imgPick('founder.photo', 'Photo (portrait works best)', true)}
         ${txt('founder.name', 'Name')}
@@ -706,7 +726,7 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     $('#editor').innerHTML = views[tab]();
     $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');

@@ -465,3 +465,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:
 .gp-top i{font-style:normal;color:#9aa0a6}
 .gp-title{display:block;margin:8px 0 4px;color:#c58af9;font-size:20px;line-height:1.3;text-decoration:none}
 .gp-desc{margin:0;font-size:14px;line-height:1.58;color:#bdc1c6}
+
+/* Contact & links */
+.lk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.lk-chip{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(27,33,38,.06);color:#6b747b}
+.lk-chip.on{background:rgba(31,180,90,.14);color:#167a3e}
+.lk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+@media (max-width:640px){.lk-grid{grid-template-columns:1fr}}
+.linkbtn{all:unset;cursor:pointer;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
