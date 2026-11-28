@@ -1493,23 +1493,28 @@
   function quote() {
     const c = S.company;
     const waSvg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg>`;
-    const rows = [];
+    // one row of round icons (email, WhatsApp, social pages), then the number and the email to copy
     const SOC = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn' };
-    const soc = Object.keys(SOC).map((k) => [k, String((c.socials || {})[k] || '').trim()]).filter(([, v]) => /^https?:\/\//i.test(v));
-    if (waLink()) soc.push(['whatsapp', waLink(u('wa_hello', { c: c.name }))]);
+    const icons = [];
+    if (c.email) icons.push(['mail', 'mailto:' + c.email, 'Email', icon('mail')]);
+    if (waLink()) icons.push(['whatsapp', waLink(u('wa_hello', { c: c.name })), 'WhatsApp', waSvg]);
+    Object.keys(SOC).forEach((k) => { const v = String((c.socials || {})[k] || '').trim(); if (/^https?:\/\//i.test(v)) icons.push([k, v, SOC[k], icon(k)]); });
     const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
-    if (num) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">📞</span><a href="${telLink()}"><small>${waLink() ? L2('Phone & WhatsApp', 'Τηλέφωνο & WhatsApp') : u('phone')}</small><b>${esc(num)}</b></a><button type="button" class="sup-cp" data-copy="${esc(num)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
-    if (c.email) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">✉️</span><a href="mailto:${esc(c.email)}"><small>${u('email')}</small><b>${esc(c.email)}</b></a><button type="button" class="sup-cp" data-copy="${esc(c.email)}" aria-label="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button></div>`);
-    if (t(c.address)) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">📍</span><div><small>${u('address')}</small><b>${esc(t(c.address))}</b></div></div>`);
-    if (t(c.hours)) rows.push(`<div class="sup-row"><span class="sup-em" aria-hidden="true">🕘</span><div><small>${u('hours')}</small><b>${esc(t(c.hours))}</b></div></div>`);
+    const cp = (v) => `<button type="button" class="sup2-cp" data-copy="${esc(v)}" aria-label="${L2('Copy', 'Αντιγραφή')} ${esc(v)}" title="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button>`;
+    const rows = [];
+    if (num) rows.push(`<div class="sup2-row"><a href="${telLink()}">${esc(num)}</a>${cp(num)}</div>`);
+    if (c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
+    if (t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
+    if (t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
     return `<section class="quote" id="quote"><div class="wrap qb-wrap">
       <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
         <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
         <div class="qb" id="qb">${qbBody()}</div></div>
-      <aside class="sup rv">
-        <div class="sup-h"><span class="sup-av"><img src="/img/icon-dark.png" alt="" width="40" height="40"></span><div><p class="eyebrow">${L2('Our support', 'Η υποστήριξή μας')}</p><h3>${L2('Contact us', 'Επικοινωνήστε μαζί μας')}</h3></div></div>
-        ${soc.length ? `<div class="sup-soc"><p class="sup-sl">${L2('Follow us', 'Ακολουθήστε μας')}</p><div class="sup-soc-r">${soc.map(([k, v]) => `<a class="soc-b ${k}" href="${esc(v)}" target="_blank" rel="noopener"><i>${k === 'whatsapp' ? waSvg : icon(k)}</i><span>${SOC[k] || 'WhatsApp'}</span></a>`).join('')}</div></div>` : ''}
-        ${rows.length ? `<div class="sup-rows">${rows.join('')}</div>` : ''}
+      <aside class="sup2 rv">
+        <div class="sup2-h"><h3>${L2('Contact us', 'Επικοινωνία')}</h3><span>${L2('Get connected', 'Συνδεθείτε')}</span></div>
+        ${icons.length ? `<div class="sup2-ic">${icons.map(([k, href, label, svg]) => `<a class="sic ${k}" href="${esc(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${svg}</a>`).join('')}</div>` : ''}
+        <p class="sup2-cap">${L2('Connect with', 'Συνδεθείτε με την')} ${esc(c.name)}</p>
+        ${rows.length ? `<div class="sup2-rows">${rows.join('')}</div>` : ''}
       </aside>
     </div></section>`;
   }
