@@ -1499,10 +1499,8 @@
     if (c.email) icons.push(['mail', 'mailto:' + c.email, 'Email', icon('mail')]);
     if (waLink()) icons.push(['whatsapp', waLink(u('wa_hello', { c: c.name })), 'WhatsApp', waSvg]);
     Object.keys(SOC).forEach((k) => { const v = String((c.socials || {})[k] || '').trim(); if (/^https?:\/\//i.test(v)) icons.push([k, v, SOC[k], icon(k)]); });
-    const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
     const cp = (v) => `<button type="button" class="sup2-cp" data-copy="${esc(v)}" aria-label="${L2('Copy', 'Αντιγραφή')} ${esc(v)}" title="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button>`;
     const rows = [];
-    if (num) rows.push(`<div class="sup2-row"><a href="${telLink()}">${esc(num)}</a>${cp(num)}</div>`);
     if (c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
     if (t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
     if (t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
