@@ -2212,6 +2212,9 @@
     if (!sec) return;
     const v = sec.querySelector('.hz-v');
     if (v) {
+      // never any sound, whatever the uploaded file has (some phone browsers ignore the muted attribute from HTML)
+      v.muted = true; v.defaultMuted = true; v.volume = 0; v.setAttribute('muted', '');
+      v.addEventListener('volumechange', () => { if (!v.muted || v.volume) { v.muted = true; v.volume = 0; } });
       // the name comes in over the last wide shot (1.6 s before the end, at the latest after 16 s); the last frame stays on screen
       let named = false;
       const name = () => { if (named) return; named = true; sec.classList.add('named'); };
