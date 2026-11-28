@@ -2671,3 +2671,10 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 .sc-nav{display:none!important}
 .sc-dots i{display:block;width:7px;height:7px;border-radius:7px;background:rgba(255,255,255,.28);transition:width .3s var(--ease-out),background .3s}
 .sc-dots i.on{width:22px;background:#fff}
+
+/* quotation builder alone on its row; the contact card has its own section after the ratings */
+.quote .qb-wrap.solo{grid-template-columns:minmax(0,1fr);max-width:1040px}
+@media (min-width:1001px){.quote .qb-wrap.solo{grid-template-columns:minmax(0,1fr)}}
+.ct2{padding-block:0 clamp(56px,7vw,96px)}
+.ct2-in{display:grid;justify-items:center}
+.ct2 .sup2{width:100%;max-width:520px;position:static}

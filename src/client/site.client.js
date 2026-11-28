@@ -278,7 +278,7 @@
         <nav class="links" aria-label="Main">
           <a href="#top" class="is-home">${u('home')}</a>
           <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('m_systems')}${icon('chev')}</button>
-          ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#quote">${u('contact')}</a>
+          ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#contact">${u('contact')}</a>
         </nav>
         <button type="button" class="icon-btn srch-btn" aria-expanded="false" aria-controls="srch" aria-label="${u('search')}">${icon('search')}</button>
         <button type="button" class="icon-btn hb-acct" data-acct="open" aria-label="${u('acct')}">${icon('user')}</button>
@@ -310,7 +310,7 @@
           <li><a href="#gallery"><span><i class="mi">${icon('images')}</i>${u('m_projects')}</span>${icon('right')}</a></li>
           <li><a href="#reviews"><span><i class="mi">${icon('star')}</i>${u('reviews')}</span>${icon('right')}</a></li>
           <li><a href="#about-us"><span><i class="mi">${icon('users')}</i>${u('m_about')}</span>${icon('right')}</a></li>
-          <li><a href="#quote"><span><i class="mi">${icon('mail')}</i>${u('m_contact')}</span>${icon('right')}</a></li>
+          <li><a href="#contact"><span><i class="mi">${icon('mail')}</i>${u('m_contact')}</span>${icon('right')}</a></li>
         </ul>
         <div class="mnav-short">
           ${c.phone ? `<a href="${telLink()}">${icon('phone')}<span>${u('call')}</span></a>` : ''}
@@ -1490,7 +1490,8 @@
     } else if (a === 'new') { QB = { step: 'items', items: [], edit: -1, draft: blankItem(), cust: QB.cust, sid: newSid(), ref: '', err: '' }; qbRender(); }
   }
 
-  function quote() {
+  // contact card: its own section after the ratings
+  function contact() {
     const c = S.company;
     const waSvg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg>`;
     // one row of round icons (email, WhatsApp, social pages), then the number and the email to copy
@@ -1507,16 +1508,22 @@
     if (c.cardEmail !== false && c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
     if (c.cardAddress !== false && t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
     if (c.cardHours !== false && t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
-    return `<section class="quote" id="quote"><div class="wrap qb-wrap">
-      <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
-        <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
-        <div class="qb" id="qb">${qbBody()}</div></div>
+    return `<section class="ct2" id="contact"><div class="wrap ct2-in">
       <aside class="sup2 rv">
         <div class="sup2-h"><h3>${L2('Contact us', 'Επικοινωνία')}</h3><span>${L2('Get connected', 'Συνδεθείτε')}</span></div>
         ${icons.length ? `<div class="sup2-ic">${icons.map(([k, href, label, svg]) => `<a class="sic ${k}" href="${esc(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${svg}</a>`).join('')}</div>` : ''}
         <p class="sup2-cap">${L2('Connect with', 'Συνδεθείτε με την')} ${esc(c.name)}</p>
         ${rows.length ? `<div class="sup2-rows">${rows.join('')}</div>` : ''}
       </aside>
+    </div></section>`;
+  }
+
+  function quote() {
+    const c = S.company;
+    return `<section class="quote" id="quote"><div class="wrap qb-wrap solo">
+      <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
+        <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
+        <div class="qb" id="qb">${qbBody()}</div></div>
     </div></section>`;
   }
 
@@ -2265,7 +2272,7 @@
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + quote() + reviews() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + quote() + reviews() + contact() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
