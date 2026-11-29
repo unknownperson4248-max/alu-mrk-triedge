@@ -2681,3 +2681,21 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 
 /* phones get a portrait cut of the hero video, so it is centred as it is */
 @media (max-width:760px){.hz.vid .hz-v.alt{object-position:50% 50%}}
+
+/* family page: photo grid like the manufacturer's catalogue (big picture, small white label at the bottom left) */
+.alp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.alp-tile{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#e9eeec;text-decoration:none;color:var(--ink);isolation:isolate}
+.alp-im{position:absolute;inset:0;z-index:-1}
+.alp-im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease-out)}
+.alp-tile:hover .alp-im img{transform:scale(1.05)}
+.alp-tile.no-img .alp-im{display:grid;place-items:center;background:linear-gradient(160deg,#f3f6f5,#e2e8e6)}
+.alp-tile.no-img .alp-im .art{width:62%;height:auto}
+.alp-lab{position:absolute;left:clamp(14px,6%,28px);bottom:0;width:min(78%,340px);display:grid;gap:3px;padding:14px 16px 12px;background:#fff;box-shadow:0 -10px 30px -24px rgba(0,0,0,.5)}
+.alp-lab b{font:600 15px/1.25 var(--display);letter-spacing:-.005em}
+.alp-lab small{font-size:12.5px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alp-go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--accent-ink)}
+.alp-go .ic{width:14px;height:14px;transition:transform .3s var(--ease-out)}
+.alp-tile:hover .alp-go .ic{transform:translateX(3px)}
+.alp-tile:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (max-width:1000px){.alp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.alp-grid{grid-template-columns:1fr;gap:8px}.alp-tile{aspect-ratio:4/3.4}.alp-lab{width:82%}}

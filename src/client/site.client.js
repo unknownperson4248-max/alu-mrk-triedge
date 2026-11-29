@@ -480,7 +480,11 @@
         <div><p class="eyebrow">${pad(i + 1)} · ${u('al_tag')} · ${nAl(s.products.length)}</p><h1>${esc(t(s.name))}</h1><p>${esc(t(s.intro))}</p></div>
       </div></section>
       <div class="wrap">${alSwitch(s.id)}</div>
-      <section class="pg-body"><div class="wrap"><div class="alp-list rv-kids">${s.products.map((p, k) => `<a class="alp-card" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
+      <section class="pg-body"><div class="wrap"><div class="alp-grid rv-kids">${s.products.filter((p) => p.visible !== false).map((p, k) => `<a class="alp-tile${p.image ? '' : ' no-img'}" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
+        <span class="alp-im">${p.image ? `<img src="${esc(src(p.image))}" alt="${esc(p.model)}" loading="lazy" decoding="async">` : alArt(s.art)}</span>
+        <span class="alp-lab"><b>${esc(p.model)}</b><small>${esc(t(p.name))}</small><span class="alp-go">${u('details')}${icon('arrow')}</span></span>
+      </a>`).join('')}</div></div></section>
+      <section class="pg-body alp-more" hidden><div class="wrap"><div class="alp-list">${s.products.map((p, k) => `<a class="alp-card" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
         <span class="alp-top"><span class="alp-model">${esc(p.model)}</span><span class="alp-n">${pad(k + 1)}</span></span>
         <b>${esc(t(p.name))}</b>
         <p>${esc(t(p.desc))}</p>
