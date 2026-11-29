@@ -2678,3 +2678,6 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 .ct2{padding-block:0 clamp(56px,7vw,96px)}
 .ct2-in{display:grid;justify-items:center}
 .ct2 .sup2{width:100%;max-width:520px;position:static}
+
+/* phones get a portrait cut of the hero video, so it is centred as it is */
+@media (max-width:760px){.hz.vid .hz-v.alt{object-position:50% 50%}}

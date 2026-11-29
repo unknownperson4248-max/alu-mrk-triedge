@@ -2223,10 +2223,13 @@
     const sub = t(S.text.tagline) || t(S.text.heroTitle);
     // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
     // phones get a lighter copy of the built-in video (same film, 960×540)
+    // a light WebM (and a small MP4 for browsers without WebM) made for the uploaded hero video; phones get a portrait cut
+    const HA = S.heroVideoAlt, phone = matchMedia('(max-width: 760px)').matches;
+    const alt = S.heroVideo && HA && HA.for === S.heroVideo ? (phone ? [[HA.webmM, 'video/webm; codecs=vp9'], [HA.mp4M, 'video/mp4']] : [[HA.webm, 'video/webm; codecs=vp9'], [HA.mp4, 'video/mp4']]).filter(([f]) => f) : null;
     const vid = S.heroVideo || (S.introBuiltin === false ? '' : matchMedia('(max-width: 760px)').matches ? 'img/intro-house-m.mp4' : 'img/intro-house.mp4');
     return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        ${vid ? `<video class="hz-v" src="${esc(src(vid))}" ${S.heroVideo ? '' : 'poster="/img/intro-house.jpg" '}muted playsinline preload="auto"></video>`
+        ${vid ? `<video class="hz-v${alt ? ' alt' : ''}" ${alt ? '' : `src="${esc(src(vid))}" `}${S.heroVideo ? '' : 'poster="/img/intro-house.jpg" '}muted playsinline autoplay preload="auto">${alt ? alt.map(([f, ty]) => `<source src="${esc(src(f))}" type="${ty}">`).join('') : ''}</video>`
           : `<img class="hz-bg" src="${esc(src(out))}" alt="">
         <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
