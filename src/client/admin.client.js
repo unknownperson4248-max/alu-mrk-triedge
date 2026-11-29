@@ -26,6 +26,7 @@
   const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
   const NI = {
     link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
@@ -658,6 +659,7 @@
           <button type="button" class="b b-icon side-btn" data-act="side-open" aria-label="Open menu" aria-controls="side" aria-expanded="false">${ni('menu')}</button>
           <div class="top-t"><h1 id="page-title">${esc(NAV_NAME[tab] || '')}</h1><span class="state" id="state">All changes saved</span></div>
           <span class="sp"></span>
+          <button type="button" class="srch-open" data-act="srch-open" aria-label="Search the admin panel" title="Search (Ctrl+K)">${ni('search')}<span>Search everything…</span><kbd>Ctrl K</kbd></button>
           <a class="b b-sm hide-m" href="/" target="_blank" rel="noopener">${ni('ext')}View site</a>
           <button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">${ni('eye')}<span class="hide-s">Preview</span></button>
           <button type="button" class="b b-acc" data-act="save" id="save">Save</button>
@@ -949,6 +951,7 @@
         break;
       case 'side-open': setSide(true); break;
       case 'side-close': setSide(false); break;
+      case 'srch-open': srchOpen(); break;
       case 'edit-prod': editProd = +b.dataset.i; renderEditor(); pgIn(); scrollTo(0, 0); previewGo(site.products[editProd].id); break;
       case 'back-prod': editProd = null; renderEditor(); pgIn(); previewGo('#products'); break;
       case 'pc-toggle': { const id = b.dataset.id; if (pcClosed.has(id)) pcClosed.delete(id); else pcClosed.add(id); renderEditor(); break; }
@@ -1265,6 +1268,134 @@
     clearInterval(pollT);
     pollT = setInterval(() => { if (!document.hidden && site && tab !== 'inbox') loadQuotes(true); }, 60000);
   }
+
+  /* ---------- search the whole admin panel (pages, cards, settings, products, photos, showcase, quotes) ---------- */
+  const SRCH_VIEWS = () => ({ hero: vHero, company: vCompany, links: vLinks, seo: vSeo, prices: vPrices, alu: vAlu, products: vProducts, systems: vSystems, content: vContent, works: vWorks, cats: vCats, design: vDesign });
+  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function srchIndex() {
+    const out = [], seen = new Set();
+    const add = (o) => { const k = o.kind + '|' + o.title + '|' + o.sub; if (!o.title || seen.has(k)) return; seen.add(k); o.hay = norm([o.title, o.sub, o.keys].join(' ')); out.push(o); };
+    // 1. pages of the menu
+    NAV.forEach(([head, items]) => items.forEach(([k, l, ic]) => add({ kind: 'Pages', title: l, sub: head, ic, go: { tab: k } })));
+    // 2. every card title and field label on the settings pages
+    const box = document.createElement('div');
+    const keep = { editAlu, editIdx, editWork, editProd };
+    editAlu = editIdx = editWork = editProd = null;
+    Object.entries(SRCH_VIEWS()).forEach(([k, fn]) => {
+      try { box.innerHTML = fn(); } catch (e) { return; }
+      const page = NAV_NAME[k] || k;
+      box.querySelectorAll('.card').forEach((card) => {
+        const h = card.querySelector('h2'); const ht = h ? h.textContent.trim() : '';
+        if (ht) add({ kind: 'Settings', title: ht, sub: page, ic: 'right', go: { tab: k, find: ht } });
+        card.querySelectorAll('.fld > label, .fld > .lbl, .sw-row > span, label.check').forEach((l) => {
+          const t = l.textContent.replace(/\s+/g, ' ').trim();
+          if (t && t.length < 120) add({ kind: 'Settings', title: t, sub: page + (ht ? ' › ' + ht : ''), ic: 'right', go: { tab: k, find: t } });
+        });
+      });
+    });
+    editAlu = keep.editAlu; editIdx = keep.editIdx; editWork = keep.editWork; editProd = keep.editProd;
+    // 3. products, systems, showcase photos
+    (site.aluSystems || []).forEach((f, ci) => (f.products || []).forEach((x, pi) => add({ kind: 'Products', title: x.model || '(no name)', sub: [(x.name && x.name.en) || '', (f.name && f.name.en) || ''].filter(Boolean).join(' · '), keys: x.id, thumb: x.image, art: !x.image, go: { tab: 'alu', alu: [ci, pi], fam: f.id } })));
+    (site.products || []).forEach((x, i) => add({ kind: 'Products', title: x.model || '(no name)', sub: 'Profile Systems · ' + ((x.name && x.name.en) || ''), keys: x.id, thumb: x.image, go: { tab: 'products', prod: i } }));
+    (site.systems || []).forEach((x, i) => add({ kind: 'Products', title: (x.name && x.name.en) || x.slug, sub: 'Aluminium Systems page', keys: x.slug, thumb: x.image, go: { tab: 'systems', sys: i } }));
+    (site.works || []).forEach((w, i) => add({ kind: 'Showcase', title: (w.title && (w.title.en || w.title.el)) || 'Untitled', sub: ['Showcase photos', (w.place && w.place.en) || '', w.date || ''].filter(Boolean).join(' · '), thumb: (w.images || [])[0], go: { tab: 'works', work: i } }));
+    (site.galleryCats || []).forEach((c) => add({ kind: 'Showcase', title: (c.name && c.name.en) || c.id, sub: 'Showcase categories', ic: 'tag', go: { tab: 'cats', find: (c.name && c.name.en) || '' } }));
+    // 4. photos and files
+    [...media, ...builtin].forEach((m) => add({ kind: 'Photos & files', title: m.name || m.path, sub: (m.builtin ? 'Built-in · ' : 'Uploaded · ') + m.path, keys: m.path, thumb: /\.(jpe?g|png|webp)$/i.test(m.path) ? m.path : '', ic: 'folder', go: { tab: 'media', find: m.name || m.path } }));
+    // 5. quote requests (when they are loaded)
+    (quotes || []).forEach((q) => { const c = qCust(q); add({ kind: 'Quotes', title: c.name || q.ref || 'Customer', sub: [q.ref, c.phone, c.email].filter(Boolean).join(' · '), keys: (q.items || []).map((it) => it.model).join(' '), ic: 'inbox', go: { tab: 'inbox', find: c.name || '' } }); });
+    return out;
+  }
+  let srchIdx = null, srchSel = 0, srchRes = [];
+  function srchOpen() {
+    srchIdx = srchIndex();
+    let m = document.getElementById('srch');
+    if (!m) { m = document.createElement('div'); m.id = 'srch'; m.className = 'srch-m'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Search'); document.body.appendChild(m); }
+    m.innerHTML = `<div class="srch-box"><div class="srch-bar"><button type="button" class="srch-back" data-srch="close" aria-label="Close search">‹</button>
+        <label class="srch-in">${ni('search')}<input id="srch-q" type="search" autocomplete="off" placeholder="Search pages, settings, products, photos…" aria-label="Search"></label>
+        <button type="button" class="srch-x" data-srch="clear" aria-label="Clear">${ni('x')}</button></div>
+      <div class="srch-list" id="srch-list" role="listbox"></div></div>`;
+    m.hidden = false;
+    document.documentElement.classList.add('srch-on');
+    srchShow('');
+    setTimeout(() => { const i = document.getElementById('srch-q'); if (i) i.focus(); }, 30);
+  }
+  function srchClose() { const m = document.getElementById('srch'); if (m) { m.hidden = true; m.innerHTML = ''; } document.documentElement.classList.remove('srch-on'); }
+  function srchHi(text, q) {
+    const t = esc(text); if (!q) return t;
+    const words = norm(q).split(/\s+/).filter(Boolean); const n = norm(text);
+    const marks = [];
+    words.forEach((w) => { let i = n.indexOf(w); if (i >= 0) marks.push([i, i + w.length]); });
+    if (!marks.length) return t;
+    marks.sort((a, b) => a[0] - b[0]);
+    let out = '', p = 0;
+    marks.forEach(([a, b]) => { if (a < p) return; out += esc(text.slice(p, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; p = b; });
+    return out + esc(text.slice(p));
+  }
+  function srchShow(q) {
+    const L = document.getElementById('srch-list'); if (!L) return;
+    const words = norm(q).trim().split(/\s+/).filter(Boolean);
+    let res;
+    if (!words.length) res = srchIdx.filter((x) => x.kind === 'Pages');
+    else {
+      res = srchIdx.filter((x) => words.every((w) => x.hay.includes(w))).map((x) => { const tn = norm(x.title); const sc = (tn === norm(q).trim() ? -1 : tn.startsWith(words[0]) ? 0 : tn.includes(words[0]) ? 1 : 2) + (x.kind === 'Pages' ? -0.5 : 0) + (x.kind === 'Photos & files' ? 0.3 : 0); return [sc, x]; }).sort((a, b) => a[0] - b[0]).map((a) => a[1]).slice(0, 80);
+    }
+    srchRes = res; srchSel = 0;
+    if (!res.length) { L.innerHTML = `<p class="srch-none">Nothing found for “${esc(q)}”. Try another word, e.g. phone, video, MU2600, price.</p>`; return; }
+    // groups follow their best match (a product search shows Products first)
+    const order = [...new Set(res.map((x) => x.kind))];
+    let k = 0;
+    L.innerHTML = order.map((g) => { const G = res.filter((x) => x.kind === g); if (!G.length) return ''; return `<section class="srch-g"><p>${esc(g)} <small>${G.length}</small></p>${G.map((x) => { const i = res.indexOf(x); k++; return `<button type="button" class="srch-r${i === 0 ? ' on' : ''}" data-srch="go" data-i="${i}" role="option"><span class="srch-ic">${x.thumb ? `<img src="${esc(src(x.thumb))}" alt="" loading="lazy">` : ni(x.ic || 'right')}</span><span class="srch-t"><b>${srchHi(x.title, q)}</b>${x.sub ? `<small>${srchHi(x.sub, q)}</small>` : ''}</span>${ni('right')}</button>`; }).join('')}</section>`; }).join('');
+  }
+  function srchGo(x) {
+    srchClose();
+    const g = x.go || {};
+    tabTok++;
+    editAlu = null; editIdx = null; editWork = null; editProd = null;
+    tab = g.tab;
+    if (g.alu) { editAlu = g.alu; if (g.fam) aluOpen.add(g.fam); }
+    if (g.prod != null) editProd = g.prod;
+    if (g.sys != null) editIdx = g.sys;
+    if (g.work != null) editWork = g.work;
+    setSide(false);
+    renderTabs();
+    const pt = $('#page-title'); if (pt) pt.textContent = NAV_NAME[tab] || '';
+    const ed = $('#editor'); if (ed) ed.classList.remove('pg-out');
+    renderEditor();
+    scrollTo(0, 0);
+    if (tab === 'inbox' && !quotes) return;
+    if (g.find) {
+      const want = norm(g.find);
+      const el = $$('#editor h2, #editor .fld > label, #editor .fld > .lbl, #editor .sw-row > span, #editor label.check, #editor .pl-row > span:first-child, #editor .meta span, #editor .q-top b, #editor input[type=text]').find((n) => norm(n.value != null && n.tagName === 'INPUT' ? n.value : n.textContent).trim() === want) ||
+        $$('#editor h2, #editor label, #editor .lbl, #editor .meta span, #editor .q-top b').find((n) => norm(n.textContent).includes(want));
+      const box = el && (el.closest('.fld, .sw-row, .pl-row, .m, .q, .cat-row') || el.closest('.card'));
+      if (box) { setTimeout(() => { box.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); box.classList.remove('srch-hit'); void box.offsetWidth; box.classList.add('srch-hit'); const inp = box.querySelector('input:not([type=checkbox]), textarea'); if (inp && !/^(media)$/.test(tab)) inp.focus({ preventScroll: true }); }, 60); }
+    }
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'srch-q') srchShow(e.target.value); });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-srch]'); if (!b) { if (e.target.id === 'srch') srchClose(); return; }
+    const a = b.dataset.srch;
+    if (a === 'close') srchClose();
+    else if (a === 'clear') { const i = document.getElementById('srch-q'); i.value = ''; srchShow(''); i.focus(); }
+    else if (a === 'go') { const x = srchRes[+b.dataset.i]; if (x) srchGo(x); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const open = document.getElementById('srch') && !document.getElementById('srch').hidden;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (site) (open ? srchClose : srchOpen)(); return; }
+    if (!open && e.key === '/' && site && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !document.activeElement.isContentEditable) { e.preventDefault(); srchOpen(); return; }
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); srchClose(); return; }
+    const rows = $$('#srch-list .srch-r');
+    if (!rows.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const cur = rows.findIndex((r) => r.classList.contains('on'));
+      const nx = Math.max(0, Math.min(rows.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+      rows.forEach((r, i) => r.classList.toggle('on', i === nx)); rows[nx].scrollIntoView({ block: 'nearest' });
+    }
+    if (e.key === 'Enter' && e.target.id === 'srch-q') { e.preventDefault(); const on = rows.find((r) => r.classList.contains('on')) || rows[0]; on.click(); }
+  });
   let pollT = null;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('side-open')) setSide(false); });
   boot();
