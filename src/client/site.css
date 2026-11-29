@@ -2699,3 +2699,8 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 .alp-tile:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (max-width:1000px){.alp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.alp-grid{grid-template-columns:1fr;gap:8px}.alp-tile{aspect-ratio:4/3.4}.alp-lab{width:82%}}
+
+/* product shots on a white background are shown whole */
+.alp-tile.fit{background:#fff}
+.alp-tile.fit .alp-im img{object-fit:contain;padding:8% 10% 24%}
+.alp-tile.fit:hover .alp-im img{transform:scale(1.03)}
