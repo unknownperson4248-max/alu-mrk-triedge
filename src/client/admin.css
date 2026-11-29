@@ -526,3 +526,55 @@ html.srch-on{overflow:hidden}
 @media (max-width:640px){.srch-m{padding:env(safe-area-inset-top,0px) 0 0;background:#14181a}.srch-box{width:100%;max-height:none;height:100%;border-radius:0;background:#14181a}.srch-g{margin-top:12px}}
 @keyframes srchHit{0%,60%{box-shadow:0 0 0 3px #e0a062,0 0 0 9px rgba(224,160,98,.25)}100%{box-shadow:0 0 0 0 transparent}}
 .srch-hit{animation:srchHit 2.4s ease-out;border-radius:12px}
+
+/* Catalogue tree */
+.ct-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ct-tabs button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:rgba(255,255,255,.55);border:1px solid rgba(27,33,38,.1)}
+.ct-tabs button[aria-selected="true"]{background:#1f2b33;color:#fff;border-color:#1f2b33}
+.ct-tabs button:focus-visible{outline:2px solid #c98a3c;outline-offset:2px}
+.ct-q{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(27,33,38,.15);background:#fff;margin:4px 0 12px}
+.ct-q svg{width:17px;height:17px;opacity:.6;flex:none}
+.ct-q input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;outline:none;font:inherit}
+.ct-tree{display:grid;gap:10px}
+.ct-c{border:1px solid rgba(27,33,38,.1);border-radius:16px;background:rgba(255,255,255,.7);overflow:hidden}
+.ct-c.off{opacity:.75}
+.ct-c.ct-warn{border-color:#e6b25c;background:#fff8ea}
+.ct-ch{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px}
+.ct-tog{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:4px}
+.ct-tog>svg{width:16px;height:16px;flex:none;transition:transform .2s;opacity:.6}
+.ct-c.open .ct-tog>svg{transform:rotate(90deg)}
+.ct-tog img{width:48px;height:36px;border-radius:8px;object-fit:cover;flex:none}
+.ct-tog>span{display:grid;min-width:0}
+.ct-tog b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-tog small{color:#6b747b;font-size:12.5px}
+.ct-tog:focus-visible{outline:2px solid #c98a3c;outline-offset:2px;border-radius:10px}
+.ct-acts{display:flex;align-items:center;gap:4px;flex:none}
+.ct-body{padding:2px 10px 12px 28px;display:grid;gap:10px;border-top:1px solid rgba(27,33,38,.07)}
+.ct-f{display:grid;gap:4px;padding-top:8px}
+.ct-fh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 4px}
+.ct-fh>span{display:flex;align-items:center;gap:7px;min-width:0}
+.ct-fh>span svg{width:15px;height:15px;opacity:.55;flex:none}
+.ct-fh b{font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:#4c565c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-fh small{font-size:12px;color:#8a949a}
+.ct-p{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;background:#fff;border:1px solid rgba(27,33,38,.07)}
+.ct-p.off{opacity:.6}
+.ct-pm{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.ct-pm img,.ct-noimg{width:56px;height:42px;border-radius:8px;object-fit:cover;flex:none}
+.ct-noimg{display:grid;place-items:center;background:#eef1f0;color:#8a949a;font-size:10.5px;text-align:center;line-height:1.1}
+.ct-pm>span{display:grid;min-width:0}
+.ct-pm b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-pm small{font-size:12.5px;color:#6b747b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-also{font-style:normal;font-size:11.5px;color:#9a6a1a}
+.ct-pm:focus-visible{outline:2px solid #c98a3c;outline-offset:2px;border-radius:8px}
+.ct-addrow label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#4c565c}
+.ct-addrow svg{width:15px;height:15px}
+.ct-addrow select{max-width:240px;padding:6px 10px;border-radius:10px;border:1px solid rgba(27,33,38,.2);background:#fff;font:inherit;font-size:13px}
+@media (max-width:640px){.ct-body{padding-left:10px}.ct-tog img{display:none}.ct-acts .ib[data-act="move"]{display:none}}
+/* catalogue: names wrap instead of being cut; rows never wider than the card */
+.ct-tree,.ct-c,.ct-body,.ct-f{min-width:0}
+.ct-body,.ct-f{grid-template-columns:minmax(0,1fr)}
+.ct-tog b,.ct-pm b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.ct-pm small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ct-p{min-width:0}
+.ct-fh .b{flex:none}
+@media (max-width:640px){.ct-body{padding:2px 8px 10px}.ct-p{padding:6px 4px 6px 6px}.ct-pm img,.ct-pm .ct-noimg{width:46px;height:36px}.ct-fh .b{padding-inline:8px}}

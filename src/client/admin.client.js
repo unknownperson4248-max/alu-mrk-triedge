@@ -18,12 +18,12 @@
     ['Overview', [['dash', 'Dashboard', 'dash']]],
     ['Customers', [['inbox', 'Quote requests', 'inbox'], ['prices', 'Price list', 'tag'], ['reviews', 'Reviews', 'star']]],
     ['Showcase', [['works', 'Showcase photos', 'images'], ['cats', 'Showcase categories', 'tag']]],
-    ['Website', [['hero', 'Front page video', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
+    ['Website', [['hero', 'Front page video', 'home'], ['catalog', 'Catalogue', 'grid'], ['company', 'Company & About', 'building'], ['content', 'Key points & numbers', 'chart']]],
     ['Settings', [['links', 'Contact & links', 'link'], ['seo', 'SEO & Google', 'globe']]],
     ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
     ['Account', [['account', 'Password', 'key']]],
   ];
-  const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
+  const NAV_NAME = { alu: 'Catalogue', products: 'Catalogue', systems: 'Catalogue', ...Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))) };
   const NI = {
     link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
@@ -110,7 +110,7 @@
     if (f && previewReady && f.contentWindow) f.contentWindow.postMessage({ type: 'preview', site }, location.origin);
   }
   // Preview follows what you are editing: each tab, and each card inside it, points at its part of the website.
-  const PV_TAB = { dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#tz-gallery', cats: '#tz-gallery', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
+  const PV_TAB = { catalog: '#systems', dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#tz-gallery', cats: '#tz-gallery', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
   const PV_CARD = [
     [/^Choose product pictures/, '#quote'],
     [/^Company details/, '#quote'], [/^Owner|founder/i, '.founder|#about'], [/^About section image|^Main text/, '#about'],
@@ -346,7 +346,7 @@
         ${card('inbox', 'inbox', 'Quote requests', quotes ? Q.length : '…', `${week} in the last 7 days`, 'gold')}
         ${card('reviews', 'star', 'Reviews', uRev ? all.length : '…', all.length ? `★ ${avg.toFixed(1)} average${pendCount ? ` · ${pendCount} waiting` : ''}${reported ? ` · ${reported} reported` : ''}` : 'No reviews yet', 'blue')}
         ${card('works', 'images', 'Showcase', works, 'Jobs in the Showcase', 'green')}
-        ${card('products', 'layers', 'Profile Systems', prods, 'Models on the website', 'violet')}
+        ${card('catalog', 'layers', 'Catalogue', (site.aluSystems || []).reduce((a, f) => a + (f.products || []).length, 0), 'Products on the website', 'violet')}
       </div>
       <div class="card"><div class="item-head"><h2 class="grow">Latest quote requests</h2><button type="button" class="b b-sm" data-act="goto" data-tab="inbox">View all${ni('right')}</button></div>
         ${Q.length ? `<div class="dlist">${Q.slice(0, 5).map((q) => { const c = qCust(q); return `<button type="button" class="drow" data-act="goto" data-tab="inbox"><span class="drow-av">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="drow-b"><b>${esc(c.name || 'Customer')}</b><small>${esc(q.ref || '')} · ${(q.items || []).length} product${(q.items || []).length === 1 ? '' : 's'}${c.location ? ' · ' + esc(c.location) : ''}</small></span><time>${esc(when(q.ts))}</time></button>`; }).join('')}</div>` : `<p class="empty">${quotes ? 'No quote requests yet. They appear here as soon as a customer sends one.' : 'Loading…'}</p>`}</div>
@@ -397,6 +397,93 @@
   /* ---------- Products: the catalogue shown inside the Aluminium Systems pages ---------- */
   let editAlu = null, aluName = null;
   const aluOpen = new Set();
+  /* ---------- Catalogue: Category (website menu) → Sub-category (family) → Product, all in one tree ---------- */
+  const catOpen = new Set();
+  let catView = 'tree', catQ = '';
+  function catTree() {
+    const S2 = site.systems || [], F = site.aluSystems || [];
+    const q = norm(catQ).trim(), words = q.split(/\s+/).filter(Boolean);
+    const hit = (...t) => !words.length || words.every((w) => norm(t.join(' ')).includes(w));
+    const sw = (path, on, label) => `<label class="tgl" title="${label}"><input type="checkbox" data-path="${path}" ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
+    const sysName = (slug) => { const x = S2.find((y) => y.slug === slug); return x ? (x.name && x.name.en) || slug : ''; };
+    const prow = (x, ci, pi, here) => {
+      const other = (x.sys || []).filter((k) => k !== here).map(sysName).filter(Boolean);
+      return `<div class="ct-p${x.visible === false ? ' off' : ''}">
+        <button type="button" class="ct-pm" data-act="alu-edit" data-c="${ci}" data-i="${pi}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New product')}</b><small>${esc((x.name && x.name.en) || '')}</small>${other.length ? `<em class="ct-also">Also in: ${esc(other.join(', '))}</em>` : ''}</span></button>
+        <div class="ct-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit ${esc(x.model)}">${ni('pen')}</button></div>
+      </div>`;
+    };
+    const famBlock = (here, list) => {
+      // list: [{ f, ci, items: [[x, pi]] }]
+      return list.map(({ f, ci, items }) => `<div class="ct-f"><div class="ct-fh"><span>${ni('layers')}<b>${esc((f.name && f.name.en) || 'Sub-category')}</b><small>${items.length}</small></span>
+          <button type="button" class="b b-sm" data-act="cat-add" data-c="${ci}" data-slug="${esc(here || '')}">${ni('plus')}Product</button></div>
+          ${items.map(([x, pi]) => prow(x, ci, pi, here)).join('')}</div>`).join('');
+    };
+    let total = 0;
+    const blocks = S2.map((sy, si) => {
+      const fams = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => (x.sys || []).includes(sy.slug) && hit(x.model, x.name && x.name.en, f.name && f.name.en, sy.name && sy.name.en)) })).filter((g) => g.items.length);
+      const n = fams.reduce((a, g) => a + g.items.length, 0);
+      if (words.length && !n && !hit(sy.name && sy.name.en)) return '';
+      total += n;
+      const open = catOpen.has(sy.slug) || (words.length && n);
+      return `<section class="ct-c${open ? ' open' : ''}${sy.visible === false ? ' off' : ''}">
+        <div class="ct-ch">
+          <button type="button" class="ct-tog" data-act="cat-tog" data-slug="${esc(sy.slug)}" aria-expanded="${!!open}">${ni('right')}${sy.image ? `<img src="${esc(src(sy.image))}" alt="" loading="lazy">` : ''}<span><b>${esc((sy.name && sy.name.en) || sy.slug)}</b><small>${n} product${n === 1 ? '' : 's'} · ${fams.length} sub-categor${fams.length === 1 ? 'y' : 'ies'}${sy.visible === false ? ' · hidden' : ''}</small></span></button>
+          <div class="ct-acts">${sw(`systems.${si}.visible`, sy.visible !== false, 'Show on website')}
+            <button type="button" class="ib" data-act="edit-sys" data-i="${si}" aria-label="Edit category ${esc((sy.name && sy.name.en) || '')}" title="Edit category (photo, text)">${ni('pen')}</button>
+            <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="-1" ${si === 0 ? 'disabled' : ''} aria-label="Move up">${ni('up')}</button>
+            <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="1" ${si === S2.length - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
+        </div>
+        ${open ? `<div class="ct-body">${famBlock(sy.slug, fams) || '<p class="empty">No products here yet.</p>'}
+          <div class="ct-addrow"><label>${ni('plus')}<span>Add a product to this category, in sub-category</span><select data-act-change="cat-add" data-slug="${esc(sy.slug)}"><option value="">Choose…</option>${F.map((f, ci) => `<option value="${ci}">${esc((f.name && f.name.en) || 'Sub-category')}</option>`).join('')}</select></label></div></div>` : ''}
+      </section>`;
+    }).join('');
+    // products that are in no category yet (not on any website page)
+    const loose = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => !(x.sys || []).some((k) => S2.some((y) => y.slug === k)) && hit(x.model, x.name && x.name.en, f.name && f.name.en)) })).filter((g) => g.items.length);
+    const looseN = loose.reduce((a, g) => a + g.items.length, 0);
+    // Profile Systems (MUSKITA profile models) keep their own list
+    const P = (site.products || []).map((x, i) => [x, i]).filter(([x]) => hit(x.model, x.name && x.name.en, 'profile systems'));
+    const profOpen = catOpen.has('__profiles') || (words.length && P.length);
+    return `${looseN ? `<section class="ct-c open ct-warn"><div class="ct-ch"><span class="ct-tog"><span><b>Not in any category</b><small>${looseN} product${looseN === 1 ? '' : 's'} · not shown on the website until you tick a category in the product</small></span></span></div><div class="ct-body">${famBlock('', loose)}</div></section>` : ''}
+      ${blocks || (words.length ? '' : '<p class="empty">No categories yet.</p>')}
+      <section class="ct-c${profOpen ? ' open' : ''}">
+        <div class="ct-ch"><button type="button" class="ct-tog" data-act="cat-tog" data-slug="__profiles" aria-expanded="${!!profOpen}">${ni('right')}<span><b>Profile Systems</b><small>${P.length} MUSKITA profile model${P.length === 1 ? '' : 's'} · own page on the website</small></span></button>
+          <div class="ct-acts"><button type="button" class="b b-sm" data-act="add-prod">${ni('plus')}Profile</button></div></div>
+        ${profOpen ? `<div class="ct-body"><div class="ct-f">${P.map(([x, i]) => `<div class="ct-p${x.visible === false ? ' off' : ''}"><button type="button" class="ct-pm" data-act="edit-prod" data-i="${i}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New profile')}</b><small>${esc((x.name && x.name.en) || '')}</small></span></button><div class="ct-acts">${sw(`products.${i}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="edit-prod" data-i="${i}" aria-label="Edit">${ni('pen')}</button></div></div>`).join('') || '<p class="empty">Nothing found.</p>'}</div></div>` : ''}
+      </section>
+      ${words.length && !total && !looseN && !P.length ? `<p class="empty">Nothing found for “${esc(catQ)}”.</p>` : ''}`;
+  }
+  function vCatalog() {
+    if (editIdx != null && site.systems[editIdx]) return vSystemEdit(editIdx);
+    if (editAlu && site.aluSystems?.[editAlu[0]]?.products?.[editAlu[1]]) return vAluEdit(editAlu[0], editAlu[1]);
+    editAlu = null;
+    if (editProd != null && site.products[editProd]) return vProductEdit(editProd);
+    const nP = (site.aluSystems || []).reduce((a, f) => a + (f.products || []).length, 0);
+    const tabs = `<div class="ct-tabs" role="tablist"><button type="button" role="tab" data-act="cat-view" data-v="tree" aria-selected="${catView === 'tree'}">Categories & products</button><button type="button" role="tab" data-act="cat-view" data-v="fams" aria-selected="${catView === 'fams'}">Sub-categories</button></div>`;
+    if (catView === 'fams') return tabs + vAlu().replace('<h2>Products</h2>', '<h2>Sub-categories</h2>');
+    return `${tabs}<div class="card"><div class="item-head"><h2 class="grow">Catalogue</h2><button type="button" class="b b-sm" data-act="cat-all">${catOpen.size ? 'Close all' : 'Open all'}</button><button type="button" class="b b-sm b-pri" data-act="add-sys">${ni('plus')}Category</button></div>
+        <p class="hint"><b>Category</b> = a page in the website menu (Aluminium Windows, Doors…). <b>Sub-category</b> = the system family (Hinged, Sliding…). Tap a category to see its products. ${ni('pen')} edits (name, photo, text, technical data), the switch hides or shows. ${(site.systems || []).length} categories · ${(site.aluSystems || []).length} sub-categories · ${nP} products. Press <b>Save</b> when you are done.</p>
+        <label class="ct-q">${ni('search')}<input id="cat-q" type="search" value="${esc(catQ)}" placeholder="Find a product, e.g. MU2600, fence, pallet" autocomplete="off" aria-label="Find in catalogue"></label>
+        <div class="ct-tree" id="ct-tree">${catTree()}</div></div>`;
+  }
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'cat-q') return;
+    catQ = e.target.value;
+    const t = document.getElementById('ct-tree'); if (t) t.innerHTML = catTree();
+  });
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest && e.target.closest('[data-act-change="cat-add"]');
+    if (!sel || sel.value === '') return;
+    catAdd(+sel.value, sel.dataset.slug);
+  });
+  function catAdd(ci, slug) {
+    const f = site.aluSystems[ci];
+    if (!f) return;
+    f.products.unshift({ id: 'p' + Date.now().toString(36), model: 'New product', name: T(), desc: T(), specs: [], sys: slug ? [slug] : [], visible: true, source: '' });
+    aluOpen.add(f.id); if (slug) catOpen.add(slug);
+    editAlu = [ci, 0]; markDirty(); renderEditor(); scrollTo(0, 0);
+    toast('New product added. Fill in the name and photo, then press Save.', 'ok');
+  }
   function vAlu() {
     if (editAlu && site.aluSystems?.[editAlu[0]]?.products?.[editAlu[1]]) return vAluEdit(editAlu[0], editAlu[1]);
     editAlu = null;
@@ -747,7 +834,7 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, prices: vPrices, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, prices: vPrices, catalog: vCatalog, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     $('#editor').innerHTML = views[tab]();
     $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');
@@ -1033,6 +1120,10 @@
         toast(b.dataset.cat ? 'Photos added to this category. Add a title, then press Save.' : 'Photos added. Add a title and category, then press Save.', 'ok');
         break;
       }
+      case 'cat-tog': { const k = b.dataset.slug; if (catOpen.has(k)) catOpen.delete(k); else catOpen.add(k); renderEditor(); break; }
+      case 'cat-all': { if (catOpen.size) catOpen.clear(); else { (site.systems || []).forEach((x) => catOpen.add(x.slug)); catOpen.add('__profiles'); } renderEditor(); break; }
+      case 'cat-view': catView = b.dataset.v; editAlu = null; renderEditor(); break;
+      case 'cat-add': catAdd(+b.dataset.c, b.dataset.slug); break;
       case 'alu-tog': { const id = b.dataset.id; if (aluOpen.has(id)) aluOpen.delete(id); else aluOpen.add(id); renderEditor(); break; }
       case 'alu-cname': aluName = aluName === b.dataset.id ? null : b.dataset.id; renderEditor(); break;
       case 'alu-edit': editAlu = [+b.dataset.c, +b.dataset.i]; renderEditor(); pgIn(); scrollTo(0, 0); break;
@@ -1270,7 +1361,7 @@
   }
 
   /* ---------- search the whole admin panel (pages, cards, settings, products, photos, showcase, quotes) ---------- */
-  const SRCH_VIEWS = () => ({ hero: vHero, company: vCompany, links: vLinks, seo: vSeo, prices: vPrices, alu: vAlu, products: vProducts, systems: vSystems, content: vContent, works: vWorks, cats: vCats, design: vDesign });
+  const SRCH_VIEWS = () => ({ hero: vHero, company: vCompany, links: vLinks, seo: vSeo, prices: vPrices, catalog: vCatalog, content: vContent, works: vWorks, cats: vCats, design: vDesign });
   const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function srchIndex() {
     const out = [], seen = new Set();
@@ -1295,9 +1386,9 @@
     });
     editAlu = keep.editAlu; editIdx = keep.editIdx; editWork = keep.editWork; editProd = keep.editProd;
     // 3. products, systems, showcase photos
-    (site.aluSystems || []).forEach((f, ci) => (f.products || []).forEach((x, pi) => add({ kind: 'Products', title: x.model || '(no name)', sub: [(x.name && x.name.en) || '', (f.name && f.name.en) || ''].filter(Boolean).join(' · '), keys: x.id, thumb: x.image, art: !x.image, go: { tab: 'alu', alu: [ci, pi], fam: f.id } })));
-    (site.products || []).forEach((x, i) => add({ kind: 'Products', title: x.model || '(no name)', sub: 'Profile Systems · ' + ((x.name && x.name.en) || ''), keys: x.id, thumb: x.image, go: { tab: 'products', prod: i } }));
-    (site.systems || []).forEach((x, i) => add({ kind: 'Products', title: (x.name && x.name.en) || x.slug, sub: 'Aluminium Systems page', keys: x.slug, thumb: x.image, go: { tab: 'systems', sys: i } }));
+    (site.aluSystems || []).forEach((f, ci) => (f.products || []).forEach((x, pi) => add({ kind: 'Products', title: x.model || '(no name)', sub: [(x.name && x.name.en) || '', (f.name && f.name.en) || ''].filter(Boolean).join(' · '), keys: x.id, thumb: x.image, art: !x.image, go: { tab: 'catalog', alu: [ci, pi], fam: f.id } })));
+    (site.products || []).forEach((x, i) => add({ kind: 'Products', title: x.model || '(no name)', sub: 'Profile Systems · ' + ((x.name && x.name.en) || ''), keys: x.id, thumb: x.image, go: { tab: 'catalog', prod: i } }));
+    (site.systems || []).forEach((x, i) => add({ kind: 'Products', title: (x.name && x.name.en) || x.slug, sub: 'Category (website menu page)', keys: x.slug, thumb: x.image, go: { tab: 'catalog', sys: i } }));
     (site.works || []).forEach((w, i) => add({ kind: 'Showcase', title: (w.title && (w.title.en || w.title.el)) || 'Untitled', sub: ['Showcase photos', (w.place && w.place.en) || '', w.date || ''].filter(Boolean).join(' · '), thumb: (w.images || [])[0], go: { tab: 'works', work: i } }));
     (site.galleryCats || []).forEach((c) => add({ kind: 'Showcase', title: (c.name && c.name.en) || c.id, sub: 'Showcase categories', ic: 'tag', go: { tab: 'cats', find: (c.name && c.name.en) || '' } }));
     // 4. photos and files
