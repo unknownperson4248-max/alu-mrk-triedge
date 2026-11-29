@@ -410,18 +410,20 @@
       const other = (x.sys || []).filter((k) => k !== here).map(sysName).filter(Boolean);
       return `<div class="ct-p${x.visible === false ? ' off' : ''}">
         <button type="button" class="ct-pm" data-act="alu-edit" data-c="${ci}" data-i="${pi}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New product')}</b><small>${esc((x.name && x.name.en) || '')}</small>${other.length ? `<em class="ct-also">Also in: ${esc(other.join(', '))}</em>` : ''}</span></button>
-        <div class="ct-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit ${esc(x.model)}">${ni('pen')}</button></div>
+        <div class="ct-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit ${esc(x.model)}" title="Edit">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="prod" data-c="${ci}" data-i="${pi}" aria-label="Delete ${esc(x.model)}" title="Delete">${ni('trash')}</button></div>
       </div>`;
     };
     const famBlock = (here, list) => {
       // list: [{ f, ci, items: [[x, pi]] }]
-      return list.map(({ f, ci, items }) => `<div class="ct-f"><div class="ct-fh"><span>${ni('layers')}<b>${esc((f.name && f.name.en) || 'Sub-category')}</b><small>${items.length}</small></span>
-          <button type="button" class="b b-sm" data-act="cat-add" data-c="${ci}" data-slug="${esc(here || '')}">${ni('plus')}Product</button></div>
-          ${items.map(([x, pi]) => prow(x, ci, pi, here)).join('')}</div>`).join('');
+      return list.map(({ f, ci, items }) => { const fn = esc((f.name && f.name.en) || 'Sub-category'); return `<div class="ct-f"><div class="ct-fh"><span>${ni('layers')}<b>${fn}</b><small>${items.length}</small></span>
+          <span class="ct-acts"><button type="button" class="ib${aluName === f.id ? ' on' : ''}" data-act="alu-cname" data-id="${esc(f.id)}" aria-label="Rename ${fn}" title="Rename">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="fam" data-c="${ci}" aria-label="Delete ${fn}" title="Delete">${ni('trash')}</button></span></div>
+          ${aluName === f.id ? `<div class="ct-ren">${pair(`aluSystems.${ci}.name`, 'Sub-category name')}${pair(`aluSystems.${ci}.intro`, 'Short text', true)}<button type="button" class="b b-sm b-pri" data-act="alu-cname" data-id="${esc(f.id)}">Done</button></div>` : ''}
+          ${items.map(([x, pi]) => prow(x, ci, pi, here)).join('') || '<p class="ct-empty">No products yet.</p>'}
+          <button type="button" class="ct-addp" data-act="cat-add" data-c="${ci}" data-slug="${esc(here || '')}">${ni('plus')}Add product to ${fn}</button></div>`; }).join('');
     };
     let total = 0;
     const blocks = S2.map((sy, si) => {
-      const fams = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => (x.sys || []).includes(sy.slug) && hit(x.model, x.name && x.name.en, f.name && f.name.en, sy.name && sy.name.en)) })).filter((g) => g.items.length);
+      const fams = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => (x.sys || []).includes(sy.slug) && hit(x.model, x.name && x.name.en, f.name && f.name.en, sy.name && sy.name.en)) })).filter((g) => g.items.length || (!words.length && (g.f.homes || []).includes(sy.slug)));
       const n = fams.reduce((a, g) => a + g.items.length, 0);
       if (words.length && !n && !hit(sy.name && sy.name.en)) return '';
       total += n;
@@ -430,12 +432,12 @@
         <div class="ct-ch">
           <button type="button" class="ct-tog" data-act="cat-tog" data-slug="${esc(sy.slug)}" aria-expanded="${!!open}">${ni('right')}${sy.image ? `<img src="${esc(src(sy.image))}" alt="" loading="lazy">` : ''}<span><b>${esc((sy.name && sy.name.en) || sy.slug)}</b><small>${n} product${n === 1 ? '' : 's'} · ${fams.length} sub-categor${fams.length === 1 ? 'y' : 'ies'}${sy.visible === false ? ' · hidden' : ''}</small></span></button>
           <div class="ct-acts">${sw(`systems.${si}.visible`, sy.visible !== false, 'Show on website')}
-            <button type="button" class="ib" data-act="edit-sys" data-i="${si}" aria-label="Edit category ${esc((sy.name && sy.name.en) || '')}" title="Edit category (photo, text)">${ni('pen')}</button>
+            <button type="button" class="ib" data-act="edit-sys" data-i="${si}" aria-label="Edit category ${esc((sy.name && sy.name.en) || '')}" title="Edit category (photo, text)">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="cat" data-i="${si}" aria-label="Delete category ${esc((sy.name && sy.name.en) || '')}" title="Delete">${ni('trash')}</button>
             <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="-1" ${si === 0 ? 'disabled' : ''} aria-label="Move up">${ni('up')}</button>
             <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="1" ${si === S2.length - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
         </div>
         ${open ? `<div class="ct-body">${famBlock(sy.slug, fams) || '<p class="empty">No products here yet.</p>'}
-          <div class="ct-addrow"><label>${ni('plus')}<span>Add a product to this category, in sub-category</span><select data-act-change="cat-add" data-slug="${esc(sy.slug)}"><option value="">Choose…</option>${F.map((f, ci) => `<option value="${ci}">${esc((f.name && f.name.en) || 'Sub-category')}</option>`).join('')}</select></label></div></div>` : ''}
+          <div class="ct-addrow"><button type="button" class="b b-sm" data-act="cat-fadd" data-slug="${esc(sy.slug)}">${ni('plus')}New sub-category here</button><label><span>or add a product to an existing sub-category:</span><select data-act-change="cat-add" data-slug="${esc(sy.slug)}"><option value="">Choose…</option>${F.map((f, ci) => `<option value="${ci}">${esc((f.name && f.name.en) || 'Sub-category')}</option>`).join('')}</select></label></div></div>` : ''}
       </section>`;
     }).join('');
     // products that are in no category yet (not on any website page)
@@ -449,7 +451,7 @@
       <section class="ct-c${profOpen ? ' open' : ''}">
         <div class="ct-ch"><button type="button" class="ct-tog" data-act="cat-tog" data-slug="__profiles" aria-expanded="${!!profOpen}">${ni('right')}<span><b>Profile Systems</b><small>${P.length} MUSKITA profile model${P.length === 1 ? '' : 's'} · own page on the website</small></span></button>
           <div class="ct-acts"><button type="button" class="b b-sm" data-act="add-prod">${ni('plus')}Profile</button></div></div>
-        ${profOpen ? `<div class="ct-body"><div class="ct-f">${P.map(([x, i]) => `<div class="ct-p${x.visible === false ? ' off' : ''}"><button type="button" class="ct-pm" data-act="edit-prod" data-i="${i}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New profile')}</b><small>${esc((x.name && x.name.en) || '')}</small></span></button><div class="ct-acts">${sw(`products.${i}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="edit-prod" data-i="${i}" aria-label="Edit">${ni('pen')}</button></div></div>`).join('') || '<p class="empty">Nothing found.</p>'}</div></div>` : ''}
+        ${profOpen ? `<div class="ct-body"><div class="ct-f">${P.map(([x, i]) => `<div class="ct-p${x.visible === false ? ' off' : ''}"><button type="button" class="ct-pm" data-act="edit-prod" data-i="${i}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New profile')}</b><small>${esc((x.name && x.name.en) || '')}</small></span></button><div class="ct-acts">${sw(`products.${i}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="edit-prod" data-i="${i}" aria-label="Edit" title="Edit">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="profile" data-i="${i}" aria-label="Delete ${esc(x.model || 'profile')}" title="Delete">${ni('trash')}</button></div></div>`).join('') || '<p class="empty">Nothing found.</p>'}</div></div>` : ''}
       </section>
       ${words.length && !total && !looseN && !P.length ? `<p class="empty">Nothing found for “${esc(catQ)}”.</p>` : ''}`;
   }
@@ -1124,6 +1126,37 @@
       case 'cat-all': { if (catOpen.size) catOpen.clear(); else { (site.systems || []).forEach((x) => catOpen.add(x.slug)); catOpen.add('__profiles'); } renderEditor(); break; }
       case 'cat-view': catView = b.dataset.v; editAlu = null; renderEditor(); break;
       case 'cat-add': catAdd(+b.dataset.c, b.dataset.slug); break;
+      case 'cat-fadd': {
+        const id = 'c' + Date.now().toString(36);
+        site.aluSystems.push({ id, art: 'sliding', name: { en: 'New sub-category', el: '' }, intro: T(), products: [], homes: [b.dataset.slug] });
+        catOpen.add(b.dataset.slug); aluName = id; markDirty(); renderEditor();
+        toast('Sub-category added. Type its name, then add products to it.', 'ok'); break;
+      }
+      case 'cat-del': {
+        const k = b.dataset.kind;
+        const what = k === 'prod' ? (site.aluSystems[+b.dataset.c].products[+b.dataset.i] || {}).model
+          : k === 'fam' ? ((site.aluSystems[+b.dataset.c] || {}).name || {}).en
+          : k === 'cat' ? ((site.systems[+b.dataset.i] || {}).name || {}).en
+          : (site.products[+b.dataset.i] || {}).model;
+        if (!b.dataset.armed) {
+          b.dataset.armed = '1'; b.classList.add('armed');
+          const more = k === 'fam' ? ` and its ${(site.aluSystems[+b.dataset.c].products || []).length} products (in every category)` : k === 'cat' ? '. Its products are kept and move to “Not in any category” if they are in no other category' : '';
+          toast(`Tap the red bin again to delete “${what || 'this'}”${more}.`);
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('armed'); } }, 3500);
+          break;
+        }
+        if (k === 'prod') site.aluSystems[+b.dataset.c].products.splice(+b.dataset.i, 1);
+        else if (k === 'fam') site.aluSystems.splice(+b.dataset.c, 1);
+        else if (k === 'profile') site.products.splice(+b.dataset.i, 1);
+        else if (k === 'cat') {
+          const slug = site.systems[+b.dataset.i].slug;
+          site.systems.splice(+b.dataset.i, 1);
+          (site.aluSystems || []).forEach((f) => { (f.products || []).forEach((x) => { if (x.sys) x.sys = x.sys.filter((y) => y !== slug); }); if (f.homes) f.homes = f.homes.filter((y) => y !== slug); });
+          catOpen.delete(slug);
+        }
+        editAlu = null; editProd = null; editIdx = null;
+        markDirty(); renderEditor(); toast(`“${what || 'Item'}” deleted. Press Save to put it live.`, 'ok'); break;
+      }
       case 'alu-tog': { const id = b.dataset.id; if (aluOpen.has(id)) aluOpen.delete(id); else aluOpen.add(id); renderEditor(); break; }
       case 'alu-cname': aluName = aluName === b.dataset.id ? null : b.dataset.id; renderEditor(); break;
       case 'alu-edit': editAlu = [+b.dataset.c, +b.dataset.i]; renderEditor(); pgIn(); scrollTo(0, 0); break;

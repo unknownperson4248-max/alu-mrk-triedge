@@ -416,7 +416,7 @@
   }
 
   /* ---------- Aluminium Systems: MUSKITA catalogue (10 systems, their models, technical data) ---------- */
-  const ALS = () => S.aluSystems || [];
+  const ALS = () => (S.aluSystems || []).filter((f) => (f.products || []).length);
   const alSys = (id) => ALS().find((x) => x.id === id);
   const alProd = (id) => { for (const s of ALS()) { const p = s.products.find((x) => x.id === id); if (p) return { s, p }; } return null; };
   const AL_ART = {

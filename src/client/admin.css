@@ -578,3 +578,16 @@ html.srch-on{overflow:hidden}
 .ct-p{min-width:0}
 .ct-fh .b{flex:none}
 @media (max-width:640px){.ct-body{padding:2px 8px 10px}.ct-p{padding:6px 4px 6px 6px}.ct-pm img,.ct-pm .ct-noimg{width:46px;height:36px}.ct-fh .b{padding-inline:8px}}
+
+/* catalogue: delete, rename, add at every level */
+.ct-acts .ib.del:hover{color:#b3261e}
+.ib.del.armed{background:#d93025!important;color:#fff!important}
+.ct-fh .ct-acts{gap:2px}
+.ct-ren{display:grid;gap:6px;padding:8px;border-radius:12px;background:#fff;border:1px dashed rgba(27,33,38,.2)}
+.ct-ren .b{justify-self:start}
+.ct-empty{margin:0;padding:8px 10px;font-size:13px;color:#8a949a}
+.ct-addp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:1.5px dashed rgba(27,33,38,.22);color:#3b4a52;font-weight:600;font-size:13.5px}
+.ct-addp svg{width:16px;height:16px;flex:none}
+.ct-addp:hover{border-color:#c98a3c;color:#8a5a1c;background:#fff8ee}
+.ct-addp:focus-visible{outline:2px solid #c98a3c;outline-offset:2px}
+.ct-addrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:4px}
