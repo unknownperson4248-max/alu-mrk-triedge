@@ -731,6 +731,12 @@ async function handleAdminApi(req, env, url, path) {
     if (err) return json({ ok: false, error: err }, 400);
     s.updatedAt = Date.now();
     delete s.aluSpecLabels;
+    // the light WebM copies of the hero video are made outside the admin panel; an admin page opened before they
+    // were added does not know them, so they are kept as long as the hero video is still the same one
+    if (!s.heroVideoAlt) {
+      const old = await env.KV.get('site', 'json');
+      if (old && old.heroVideoAlt && old.heroVideoAlt.for && old.heroVideoAlt.for === s.heroVideo) s.heroVideoAlt = old.heroVideoAlt;
+    }
     await env.KV.put('site', JSON.stringify(s));
     return json({ ok: true, updatedAt: s.updatedAt });
   }
