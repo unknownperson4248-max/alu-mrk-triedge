@@ -2704,3 +2704,43 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 .alp-tile.fit{background:#fff}
 .alp-tile.fit .alp-im img{object-fit:contain;padding:8% 10% 24%}
 .alp-tile.fit:hover .alp-im img{transform:scale(1.03)}
+
+/* ===== readability & density pass: darker, bolder small text; calmer heading sizes; less empty space ===== */
+:root,html.skin-glass{--muted:#3e474d;--accent-ink:#8a5a1c}
+/* small labels */
+.eyebrow{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.srl-t small,.reel-s figcaption small,.sc-cap small{font-weight:600;font-size:12px;color:rgba(255,255,255,.92)}
+.pcat-n{font-weight:700}
+.pcat-m,.prods-sub,.qb-lead,.rev-sub,.rv-rate-s,.ab2-lead p,.ab2-steps p,.sup2-cap,.alp-lab small,.hz-sub{font-weight:500}
+.link-sm,.rv2-r .srl-all,.qb-pill{color:var(--accent-ink);font-weight:600}
+.qb-brand{color:var(--ink)}
+.hz-eb{font-weight:700;color:#fff}
+.hz-sub{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.srl-all{font-weight:700}
+/* heading sizes */
+.srl-head h2,.ab2-lead h3,.rv2-l h2{font-size:clamp(26px,2.8vw,40px);font-weight:600}
+.sc-head h2{font-size:clamp(30px,3.4vw,46px);font-weight:600}
+.ab2-in h2{font-size:clamp(34px,4.4vw,60px)}
+.qb-shell h2,.prods h2,.proj-head h2{font-size:clamp(26px,2.8vw,40px)}
+.hz .hz-t h1,.hz.vid .hz-t h1{font-size:clamp(38px,5vw,74px)}
+@media (max-width:760px){.hz .hz-t h1,.hz.vid .hz-t h1{font-size:clamp(36px,10.5vw,46px)}}
+/* systems row: smaller pictures, five across on wide screens */
+.srl-rail{grid-auto-columns:calc((100% - 64px) / 5)}
+.srl-card{aspect-ratio:1/1.05;border-radius:18px}
+.srl-t b{font-size:17px}
+@media (max-width:1100px){.srl-rail{grid-auto-columns:calc((100% - 32px) / 3.3)}}
+@media (max-width:760px){.srl-rail{grid-auto-columns:58%}.srl-card{aspect-ratio:1/1.1}.srl-t b{font-size:16px}}
+/* less empty space between sections */
+:is(.srl,.ab2,.reel-sec,.rv2){padding-block:clamp(36px,4.5vw,64px)}
+.sc-sec{padding-block:clamp(44px,5vw,72px)}
+.prods{padding-block:clamp(36px,4.5vw,64px)}
+.quote{padding-block:clamp(40px,5vw,72px)}
+.ct2{padding-block:0 clamp(40px,5vw,64px)}
+.srl-head{margin-bottom:clamp(16px,2vw,24px)}
+.sc-head{margin-bottom:clamp(20px,2.6vw,32px)}
+.ab2-body{margin-top:clamp(24px,3vw,40px)}
+.ab2-banner{min-height:clamp(300px,32vw,440px)}
+/* two neighbouring sections share one gap, not two */
+:is(.srl,.ab2,.reel-sec,.rv2,.prods){padding-block:clamp(26px,3.2vw,46px)}
+.quote{padding-block:clamp(30px,3.6vw,52px)}
+.sc-sec{padding-block:clamp(40px,4.4vw,64px)}
