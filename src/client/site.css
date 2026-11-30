@@ -2744,3 +2744,18 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
 :is(.srl,.ab2,.reel-sec,.rv2,.prods){padding-block:clamp(26px,3.2vw,46px)}
 .quote{padding-block:clamp(30px,3.6vw,52px)}
 .sc-sec{padding-block:clamp(40px,4.4vw,64px)}
+/* one title per section: the small label above repeated the heading, so it is not shown */
+#tz-systems .srl-head .eyebrow,#products .proj-head .eyebrow,#tz-gallery .sc-head .eyebrow,#reviews .rv2-l .eyebrow,#quote .qb-pill,#contact .sup2-h span{display:none}
+.sc-head h2,.srl-head h2{margin-top:0}
+.rv2-l h2{margin-top:0}
+/* phones: calmer heading sizes */
+@media (max-width:760px){
+  .srl-head h2,.prods h2,.proj-head h2,.rv2-l h2,.qb-shell h2{font-size:22px;line-height:1.15}
+  .sc-head h2{font-size:24px}
+  .ab2-in h2{font-size:28px}
+  .ab2-lead h3{font-size:20px;line-height:1.25}
+  .qb-sec h3,.qb-sec-h h3{font-size:18px}
+  .sup2-h h3{font-size:21px}
+  .hz .hz-t h1,.hz.vid .hz-t h1{font-size:36px}
+  .sc-head p,.prods-sub{font-size:14.5px}
+}
