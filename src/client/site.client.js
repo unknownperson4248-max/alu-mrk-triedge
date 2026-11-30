@@ -2222,8 +2222,8 @@
   function houseIntro() {
     const c = S.company, out = S.introOuter || 'img/house-windows.jpg', inn = S.introInner || 'img/folding-interior.jpg';
     const name = String(c.name || '').replace(/\s+Ltd\.?$/i, ''), ltd = /\sLtd\.?$/i.test(c.name || '');
-    let k = 0;
-    const letters = name.split(' ').map((w) => `<span class="hz-w">${[...w].map((ch) => `<i style="--i:${k++}">${esc(ch)}</i>`).join('')}</span>`).join(' ');
+    // the last word is the big one (TriEdge); the words before it sit above in small caps
+    const words = name.split(/\s+/).filter(Boolean), last = words.pop() || name, first = words.join(' ');
     const sub = t(S.text.tagline) || t(S.text.heroTitle);
     // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
     // phones get a lighter copy of the built-in video (same film, 960×540)
@@ -2239,11 +2239,14 @@
         <img class="hz-b" src="${esc(src(inn))}" alt="">`}
       </div>
       <div class="hz-shade" aria-hidden="true"></div>
-      <div class="hz-t">
-        <p class="hz-eb">${L2('Aluminium & glass systems · Cyprus', 'Συστήματα αλουμινίου & γυαλιού · Κύπρος')}</p>
-        <h1><span class="hz-sr">${esc(c.name)}</span><span aria-hidden="true">${letters}${ltd ? ` <span class="hz-ltd" style="--i:${k}">Ltd</span>` : ''}</span></h1>
-        ${sub ? `<p class="hz-sub">${esc(sub)}</p>` : ''}
-        <a class="hz-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
+      <div class="hz-t hz2">
+        <div class="hz2-frame">
+          <i class="hz2-c tl" aria-hidden="true"></i><i class="hz2-c tr" aria-hidden="true"></i><i class="hz2-c bl" aria-hidden="true"></i><i class="hz2-c br" aria-hidden="true"></i>
+          <h1><span class="hz-sr">${esc(c.name)}</span><span class="hz2-name" aria-hidden="true"><span class="hz2-l1"><span>${esc(first)}</span></span><span class="hz2-l2"><span>${esc(last)}${ltd ? '<sup>Ltd</sup>' : ''}</span></span></span></h1>
+        </div>
+        <ul class="hz2-tags"><li>${L2('Windows', 'Παράθυρα')}</li><li>${L2('Doors', 'Πόρτες')}</li><li>${L2('Glass façades', 'Γυάλινες προσόψεις')}</li><li>${L2('Cyprus', 'Κύπρος')}</li></ul>
+        ${sub ? `<p class="hz2-sub">${esc(sub)}</p>` : ''}
+        <div class="hz2-cta"><a class="hz2-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a><a class="hz2-ghost" href="#aluminium-systems">${L2('Explore systems', 'Δείτε τα συστήματα')}</a></div>
       </div>
     </section>`;
   }
