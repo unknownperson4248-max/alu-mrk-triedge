@@ -619,12 +619,16 @@
   function products() {
     const G = prodGroups();
     if (!G.length) return '';
-    return `<section class="prods" id="products"><div class="wrap">
-      <div class="proj-head rv"><div><p class="eyebrow">${u('prod_eyebrow')}</p><h2>${u('prod_title')}</h2><p class="prods-sub">${u('prod_sub')}</p></div></div>
-      <div class="pcat-grid rv-kids">${G.map((g, k) => `<a class="pcat" style="--i:${k}" href="#models-${esc(g.id)}">
-        <span class="pcat-art">${catArt(g.id)}<span class="pcat-n">${nModels(g.list.length)}</span></span>
-        <span class="pcat-b"><b class="pcat-h">${esc(g.name)}</b><span class="pcat-m">${g.list.map((x) => esc(x.model)).join(' · ')}</span><span class="link-sm">${u('view_models')}${icon('arrow')}</span></span>
-      </a>`).join('')}</div>
+    const img = S.productsImage || 'img/folding-interior.jpg';
+    return `<section class="prods ex" id="products"><div class="wrap ex-in">
+      <figure class="ex-img rv"><img src="${esc(src(img))}" alt="" loading="lazy" decoding="async"></figure>
+      <div class="ex-t rv">
+        <p class="ex-eb">${L2('MUSKITA profiles', 'Προφίλ MUSKITA')}</p>
+        <h2>${u('prod_title')}</h2>
+        <p class="ex-p">${u('prod_sub')}</p>
+        <ul class="ex-cats">${G.map((g) => `<li><a href="#models-${esc(g.id)}"><b>${esc(g.name)}</b><small>${esc(g.list.map((x) => x.model).join(' · '))}</small>${icon('arrow')}</a></li>`).join('')}</ul>
+        <a class="ex-more" href="#aluminium-systems"><i>${icon('right')}</i><span>${L2('Find out more', 'Μάθετε περισσότερα')}</span></a>
+      </div>
     </div></section>`;
   }
   function productPage(x) {
