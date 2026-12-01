@@ -28,7 +28,7 @@ const UPLOAD_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': 
 const VERSION = (() => {
   let h = 2166136261;
   const s = SITE_JS + SITE_CSS + ADMIN_JS + ADMIN_CSS;
-  for (let i = 0; i < s.length; i += 7) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36);
 })();
 
