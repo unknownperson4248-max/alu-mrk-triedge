@@ -2942,3 +2942,11 @@ html .qb-shell .qs .f :is(label,.lbl){color:rgba(241,238,229,.82)}
 .qs-colsel i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .qs-colsel select{flex:1;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid rgba(241,238,229,.28);background:#1f312a;color:#f1eee5;font:500 14.5px var(--body)}
 .qs-colsel select:focus{outline:2px solid #c9a96e;outline-offset:1px}
+/* Process + why: darker, bolder text so it reads easily */
+.pw .pw-head>p{color:color-mix(in srgb,var(--ink) 82%,transparent);font-weight:500}
+.pw .pw-steps h3,.pw .pw-why b{font-weight:700;color:var(--ink)}
+.pw .pw-steps p,.pw .pw-why span{color:color-mix(in srgb,var(--ink) 84%,transparent);font-weight:500}
+.pw .pw-steps small{color:#8a6a33;font-weight:700}
+.pw .pw-why-h{color:var(--ink);font-weight:600}
+.pw .pw-why i{color:#8a6a33}
+.pw .pw-why i .ic{stroke-width:2}
