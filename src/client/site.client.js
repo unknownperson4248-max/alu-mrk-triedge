@@ -230,8 +230,9 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
     facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
-    tiktok: '<path d="M14 3v11.5a4 4 0 1 1-4-4"/><path d="M14 3c.4 2.7 2.4 4.7 5 5"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+    tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.7 2.2 4.5 5 4.7"/>',
+    youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
   };
   const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.sparkle}</svg>`;
   const WA_PATH = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z';
@@ -277,7 +278,7 @@
         <nav class="links" aria-label="Main">
           <a href="#top" class="is-home">${u('home')}</a>
           <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('m_systems')}${icon('chev')}</button>
-          ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#quote">${u('contact')}</a>
+          ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#contact">${u('contact')}</a>
         </nav>
         <button type="button" class="icon-btn srch-btn" aria-expanded="false" aria-controls="srch" aria-label="${u('search')}">${icon('search')}</button>
         <button type="button" class="icon-btn hb-acct" data-acct="open" aria-label="${u('acct')}">${icon('user')}</button>
@@ -309,7 +310,7 @@
           <li><a href="#gallery"><span><i class="mi">${icon('images')}</i>${u('m_projects')}</span>${icon('right')}</a></li>
           <li><a href="#reviews"><span><i class="mi">${icon('star')}</i>${u('reviews')}</span>${icon('right')}</a></li>
           <li><a href="#about-us"><span><i class="mi">${icon('users')}</i>${u('m_about')}</span>${icon('right')}</a></li>
-          <li><a href="#quote"><span><i class="mi">${icon('mail')}</i>${u('m_contact')}</span>${icon('right')}</a></li>
+          <li><a href="#contact"><span><i class="mi">${icon('mail')}</i>${u('m_contact')}</span>${icon('right')}</a></li>
         </ul>
         <div class="mnav-short">
           ${c.phone ? `<a href="${telLink()}">${icon('phone')}<span>${u('call')}</span></a>` : ''}
@@ -415,10 +416,13 @@
   }
 
   /* ---------- Aluminium Systems: MUSKITA catalogue (10 systems, their models, technical data) ---------- */
-  const ALS = () => S.aluSystems || [];
+  const ALS = () => (S.aluSystems || []).filter((f) => (f.products || []).length);
   const alSys = (id) => ALS().find((x) => x.id === id);
   const alProd = (id) => { for (const s of ALS()) { const p = s.products.find((x) => x.id === id); if (p) return { s, p }; } return null; };
   const AL_ART = {
+    pallet: [['fill', 'M60 106H340V126H60Z'], ['s', 'M60 106H340V126H60Z'], ['s', 'M60 134H340V154H60Z'], ['s', 'M72 154H112V196H72Z'], ['s', 'M180 154H220V196H180Z'], ['s', 'M288 154H328V196H288Z'], ['s', 'M60 196H340V212H60Z'], ['g', 'M40 236H360']],
+    ladder: [['s', 'M150 40L120 270'], ['s', 'M250 40L280 270'], ['g', 'M145 80H255'], ['g', 'M140 120H260'], ['g', 'M134 160H266'], ['g', 'M129 200H271'], ['g', 'M124 240H276'], ['s', 'M60 272H340']],
+    solar: [['fill', 'M70 200L150 90H350L270 200Z'], ['s', 'M70 200L150 90H350L270 200Z'], ['s', 'M110 145H310'], ['s', 'M137 200L217 90'], ['s', 'M203 200L283 90'], ['s', 'M120 200V244'], ['s', 'M250 200V244'], ['s', 'M60 246H340'], ['g', 'M352 40A16 16 0 1 0 352.1 40']],
     thea: [['s', 'M50 60H350V250H50Z'], ['fill', 'M56 66H200V244H56Z'], ['s', 'M200 62V248'], ['f', 'M86 222L150 98'], ['f', 'M228 222L292 98'], ['g', 'M160 270H240M228 262L240 270L228 278']],
     curtain: [['s', 'M80 30H320V270H80Z'], ['fill', 'M80 30H320V270H80Z'], ['s', 'M160 30V270'], ['s', 'M240 30V270'], ['g', 'M80 110H320'], ['g', 'M80 190H320'], ['f', 'M100 170L140 130'], ['f', 'M260 250L300 210'], ['s', 'M60 282H340']],
     fence: [['s', 'M70 80V262'], ['s', 'M200 80V262'], ['s', 'M330 80V262'], ['fill', 'M70 100H330V122H70Z'], ['s', 'M70 100H330V122H70Z'], ['s', 'M70 140H330V162H70Z'], ['s', 'M70 180H330V202H70Z'], ['s', 'M70 220H330V242H70Z'], ['g', 'M40 264H360']],
@@ -476,7 +480,11 @@
         <div><p class="eyebrow">${pad(i + 1)} · ${u('al_tag')} · ${nAl(s.products.length)}</p><h1>${esc(t(s.name))}</h1><p>${esc(t(s.intro))}</p></div>
       </div></section>
       <div class="wrap">${alSwitch(s.id)}</div>
-      <section class="pg-body"><div class="wrap"><div class="alp-list rv-kids">${s.products.map((p, k) => `<a class="alp-card" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
+      <section class="pg-body"><div class="wrap"><div class="alp-grid rv-kids">${s.products.filter((p) => p.visible !== false).map((p, k) => `<a class="alp-tile${p.image ? (p.fit === 'contain' ? ' fit' : '') : ' no-img'}" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
+        <span class="alp-im">${p.image ? `<img src="${esc(src(p.image))}" alt="${esc(p.model)}" loading="lazy" decoding="async">` : alArt(s.art)}</span>
+        <span class="alp-lab"><b>${esc(p.model)}</b><small>${esc(t(p.name))}</small><span class="alp-go">${u('details')}${icon('arrow')}</span></span>
+      </a>`).join('')}</div></div></section>
+      <section class="pg-body alp-more" hidden><div class="wrap"><div class="alp-list">${s.products.map((p, k) => `<a class="alp-card" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
         <span class="alp-top"><span class="alp-model">${esc(p.model)}</span><span class="alp-n">${pad(k + 1)}</span></span>
         <b>${esc(t(p.name))}</b>
         <p>${esc(t(p.desc))}</p>
@@ -895,11 +903,23 @@
       <button type="button" class="link-sm" data-review>${u('rev_write')}</button></div>`;
   }
   function reviews() {
-    const L = allRevs().sort(byRelevance);
-    return `<section class="reviews" id="reviews"><div class="wrap">
-      <div class="rev-head rv"><div><p class="eyebrow">${u('reviews')}</p><h2>${u('rv_h')}</h2>${L.length ? '' : `<p class="rev-sub">${u(googleOn() ? 'rv_empty_g' : 'rev_empty')}</p>`}</div>${L.length ? `<a class="rv-arrow" href="#all-reviews" aria-label="${u('rv_see_all')}">${icon('arrow')}</a>` : ''}</div>
-      <div class="rv-top rv${L.length ? '' : ' solo'}">${L.length ? revSummary(L) : ''}${rateBox()}</div>
-      ${L.length ? `<a class="btn btn-ghost rv-seeall" href="#all-reviews">${u('rv_see_all')} (${L.length})${icon('arrow')}</a>` : ''}
+    const L = allRevs().sort(byRelevance), n = L.length, el = lang === 'el';
+    const who = n
+      ? `<ul class="rv2-list">${L.slice(0, 5).map((r, i) => `<li style="--i:${i}">${avatar(r)}<div><div class="rv2-nm"><b>${esc(r.name)}</b>${stars(rate5(r))}</div><p>${esc(r.text)}</p><small>${esc([r.verified ? u('rv_verified') : '', rvDay(r.uts || r.ts) || r.place || ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>
+         ${n > 5 ? `<a class="srl-all" href="#all-reviews">${u('rv_see_all')} (${n})${icon('arrow')}</a>` : ''}`
+      : `<div class="rv2-empty"><ul aria-hidden="true">${[0, 1, 2].map(() => '<li><i></i><span><em></em><em></em></span></li>').join('')}</ul><b>${el ? 'Δεν υπάρχουν ακόμη κριτικές' : 'No reviews yet'}</b><p>${el ? 'Γράψτε πρώτοι τη γνώμη σας.' : 'Be the first to share your experience.'}</p></div>`;
+    return `<section class="reviews rv2" id="reviews"><div class="wrap">
+      <div class="rv2-box rv">
+        <div class="rv2-l">
+          <p class="eyebrow">${u('reviews')}</p><h2>${u('rv_h')}</h2>
+          ${n ? revSummary(L) : `<p class="rev-sub">${u(googleOn() ? 'rv_empty_g' : 'rev_empty')}</p>`}
+          ${rateBox()}
+        </div>
+        <div class="rv2-r">
+          <div class="rv2-rh"><b>${el ? 'Ποιοι μας αξιολόγησαν' : 'Who reviewed us'}</b><span>${n}</span></div>
+          ${who}
+        </div>
+      </div>
     </div></section>`;
   }
   let rvSort = 'rel', rvStar = 0;
@@ -1250,105 +1270,6 @@
     { id: 'glass', cats: ['glass'], img: 'img/glass-stairs.jpg', k: 'qg_glass' },
     { id: 'custom', cats: ['custom'], img: 'img/alu-profiles.jpg', k: 'qg_custom' },
   ];
-  /* ---------- quotation studio: a drawing of the chosen product, then design, colour, model, size and glass ----------
-     Designs are the common aluminium door and window types in Cyprus. Colours and glass are the options the
-     quotation already offered; screen colours are approximate. */
-  const QS_DESIGN = {
-    doors: [['flush', 'Flush panel, horizontal lines', 'Επίπεδο πάνελ, οριζόντιες γραμμές'], ['glazed', 'Glazed door', 'Πόρτα με τζάμι'], ['double', 'Double door', 'Δίφυλλη πόρτα'], ['pivot', 'Pivot door', 'Πόρτα pivot']],
-    windows: [['c1', 'One sash', 'Μονόφυλλο'], ['c2', 'Two sashes', 'Δίφυλλο'], ['tilt', 'Tilt & turn', 'Ανακλινόμενο'], ['fixed', 'Fixed', 'Σταθερό'], ['top', 'Top-hung', 'Προβαλλόμενο']],
-    sliding: [['s2', '2 panels', '2 φύλλα'], ['s3', '3 panels', '3 φύλλα'], ['s4', '4 panels', '4 φύλλα'], ['lift', 'Lift & slide', 'Ανυψούμενο-συρόμενο']],
-    glass: [['rail', 'Frameless glass railing', 'Γυάλινο κάγκελο χωρίς πλαίσιο'], ['railh', 'Glass railing with handrail', 'Γυάλινο κάγκελο με κουπαστή'], ['part', 'Glass partition', 'Γυάλινο χώρισμα'], ['gdoor', 'Glass door', 'Γυάλινη πόρτα']],
-  };
-  const QS_SIZE = { doors: [1000, 2200], windows: [1200, 1400], sliding: [2400, 2200], glass: [3000, 1000] };
-  const QS_COL = ['#f1f0ec', '#1f2022', '#3b4045', '#c3c6c9', '#6b5640', 'wood'];
-  // [tint, opacity, frosted] by the index in glass_opts
-  const QS_GL = [['#bfe0ea', 0.16, 0], ['#a9d6c8', 0.3, 0], ['#d4e6ec', 0.08, 0], ['#e8dcc0', 0.14, 0], ['#cfe6ee', 0.1, 0], ['#f4f5f3', 0.86, 1], null, ['#bfe0ea', 0.16, 0]];
-  const qsT = (o) => (lang === 'el' ? o[2] : o[1]);
-  const qsDesign = (d) => { const L = QS_DESIGN[d.grp] || []; return L.find((x) => x[0] === d.design) || L[0]; };
-  function qsSvg(d) {
-    const g = d.grp, L = QS_DESIGN[g];
-    if (!L) return '';
-    const des = qsDesign(d)[0];
-    const ci = u('colour_opts').indexOf(d.colour), c = QS_COL[ci] || QS_COL[2];
-    const wood = c === 'wood', fill = wood ? 'url(#qs-wood)' : c, light = c === '#f1f0ec' || c === '#c3c6c9';
-    const edge = wood ? '#4e3420' : light ? '#9a9d9e' : '#0c0d0e', steel = light ? '#3b4045' : '#c9cdcf';
-    const gi = u('glass_opts').indexOf(d.glass), gl = QS_GL[gi] || QS_GL[0], noGlass = gi === 6;
-    const [dw, dh] = QS_SIZE[g];
-    const W = +d.width > 0 ? +d.width : dw, H = +d.height > 0 ? +d.height : dh;
-    const s = Math.min(250 / W, 220 / H), bw = W * s, bh = H * s, x0 = 170 - bw / 2;
-    const floor = 262, y0 = g === 'windows' ? 140 - bh / 2 : floor - bh;
-    const ft = Math.max(5, Math.min(bw, bh) * 0.045);
-    const glass = (x, y, w, h) => noGlass ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-opacity=".3"/>`
-      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#qs-view)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${gl[0]}" fill-opacity="${gl[1]}"/>${gl[2] ? '' : `<path d="M${x + w * 0.14} ${y + h * 0.22}l${w * 0.3} ${-h * 0.12}M${x + w * 0.14} ${y + h * 0.36}l${w * 0.55} ${-h * 0.22}" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>`}`;
-    const box = (x, y, w, h, t) => `<path d="M${x} ${y}h${w}v${h}h${-w}zM${x + t} ${y + t}v${h - 2 * t}h${w - 2 * t}v${-(h - 2 * t)}z" fill="${fill}" fill-rule="evenodd" stroke="${edge}" stroke-opacity=".45" stroke-width=".8"/>`;
-    const dash = (p) => `<path d="${p}" fill="none" stroke="${light ? '#555' : '#fff'}" stroke-opacity=".7" stroke-width="1" stroke-dasharray="5 4"/>`;
-    const lever = (x, y) => `<rect x="${x - 2}" y="${y - 3}" width="4" height="${Math.max(14, bh * 0.07)}" rx="2" fill="${steel}"/>`;
-    let art = '';
-    if (g === 'doors') {
-      const leaf = (x, y, w, h, kind, hx) => {
-        let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-opacity=".5"/>`;
-        if (kind === 'glazed') o += glass(x + w * 0.2, y + h * 0.1, w * 0.6, h * 0.8) + `<rect x="${x + w * 0.2}" y="${y + h * 0.1}" width="${w * 0.6}" height="${h * 0.8}" fill="none" stroke="${edge}" stroke-opacity=".4"/>`;
-        else for (let i = 1; i <= 5; i++) o += `<rect x="${x + w * 0.12}" y="${y + h * (0.12 + i * 0.13)}" width="${w * 0.62}" height="${Math.max(2, h * 0.012)}" fill="${light ? '#8d8f8f' : '#e8e3d6'}"/>`;
-        const hl = kind === 'pivot' ? h * 0.6 : h * 0.32;
-        o += `<rect x="${hx - 2.5}" y="${y + h / 2 - hl / 2}" width="5" height="${hl}" rx="2.5" fill="${steel}"/>`;
-        return o;
-      };
-      art += box(x0, y0, bw, bh, ft);
-      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - ft;
-      if (des === 'double') art += leaf(ix, iy, iw / 2, ih, 'flush', ix + iw / 2 - iw * 0.08) + leaf(ix + iw / 2, iy, iw / 2, ih, 'flush', ix + iw / 2 + iw * 0.08);
-      else art += leaf(ix, iy, iw, ih, des, ix + iw * (des === 'pivot' ? 0.86 : 0.88));
-      if (des === 'pivot') art += `<circle cx="${ix + iw * 0.25}" cy="${iy + 4}" r="2.5" fill="${steel}"/><circle cx="${ix + iw * 0.25}" cy="${iy + ih - 4}" r="2.5" fill="${steel}"/>`;
-    } else if (g === 'windows') {
-      art += box(x0, y0, bw, bh, ft);
-      const sash = (x, y, w, h, hinge) => {
-        const t = ft * 0.9; let o = glass(x + t, y + t, w - 2 * t, h - 2 * t) + box(x, y, w, h, t);
-        const X = x + t, Y = y + t, Wd = w - 2 * t, Hd = h - 2 * t;
-        if (hinge === 'L') o += dash(`M${X + Wd} ${Y}L${X} ${Y + Hd / 2}L${X + Wd} ${Y + Hd}`) + lever(X + Wd - 6, Y + Hd / 2);
-        if (hinge === 'R') o += dash(`M${X} ${Y}L${X + Wd} ${Y + Hd / 2}L${X} ${Y + Hd}`) + lever(X + 6, Y + Hd / 2);
-        if (hinge === 'T') o += dash(`M${X} ${Y + Hd}L${X + Wd / 2} ${Y}L${X + Wd} ${Y + Hd}`) + lever(X + Wd / 2, Y + Hd - 18);
-        if (hinge === 'LT') o += dash(`M${X + Wd} ${Y}L${X} ${Y + Hd / 2}L${X + Wd} ${Y + Hd}`) + dash(`M${X} ${Y}L${X + Wd / 2} ${Y + Hd}L${X + Wd} ${Y}`) + lever(X + Wd - 6, Y + Hd / 2);
-        return o;
-      };
-      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - 2 * ft;
-      if (des === 'fixed') art += glass(ix, iy, iw, ih);
-      else if (des === 'c2') art += sash(ix, iy, iw / 2, ih, 'L') + sash(ix + iw / 2, iy, iw / 2, ih, 'R');
-      else art += sash(ix, iy, iw, ih, des === 'top' ? 'T' : des === 'tilt' ? 'LT' : 'L');
-    } else if (g === 'sliding') {
-      const n = des === 's3' ? 3 : des === 's4' ? 4 : 2, t = des === 'lift' ? ft * 1.25 : ft * 0.85;
-      art += box(x0, y0, bw, bh, ft);
-      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - 2 * ft, pw = iw / n + t / 2;
-      for (let i = 0; i < n; i++) {
-        const px = Math.min(ix + i * (iw / n) - (i ? t / 2 : 0), ix + iw - pw);
-        art += glass(px + t, iy + t, pw - 2 * t, ih - 2 * t) + box(px, iy, pw, ih, t);
-        const ay = iy + ih * 0.5, dir = n === 2 ? (i ? -1 : 1) : i < n / 2 ? -1 : 1;
-        if (!(n === 3 && i === 1)) art += `<path d="M${px + pw / 2 - dir * 14} ${ay}h${dir * 26}m${-dir * 6} -5l${dir * 6} 5l${-dir * 6} 5" fill="none" stroke="${light ? '#444' : '#fff'}" stroke-opacity=".75" stroke-width="1.4"/>`;
-      }
-      if (des === 'lift') art += `<path d="M${x0 + bw / 2} ${iy + ih * 0.72}v-18m-5 5l5-5l5 5" fill="none" stroke="${light ? '#444' : '#fff'}" stroke-width="1.4"/>`;
-    } else if (g === 'glass') {
-      if (des === 'part' || des === 'gdoor') {
-        const top = y0, n = des === 'gdoor' ? 1 : Math.max(2, Math.round(bw / 70));
-        art += `<rect x="${x0}" y="${top}" width="${bw}" height="4" fill="${fill}"/><rect x="${x0}" y="${floor - 4}" width="${bw}" height="4" fill="${fill}"/>`;
-        for (let i = 0; i < n; i++) art += glass(x0 + i * (bw / n) + 1, top + 4, bw / n - 2, bh - 8) + `<rect x="${x0 + i * (bw / n) + 1}" y="${top + 4}" width="${bw / n - 2}" height="${bh - 8}" fill="none" stroke="#7d9aa3" stroke-opacity=".6"/>`;
-        if (des === 'gdoor') art += `<rect x="${x0 + bw * 0.08}" y="${top + 6}" width="${bw * 0.12}" height="8" fill="${fill}"/><rect x="${x0 + bw * 0.08}" y="${floor - 14}" width="${bw * 0.12}" height="8" fill="${fill}"/><rect x="${x0 + bw * 0.82}" y="${top + bh * 0.35}" width="5" height="${bh * 0.3}" rx="2.5" fill="${steel}"/>`;
-      } else {
-        const n = Math.max(1, Math.round(bw / 80)), base = Math.max(8, bh * 0.1);
-        for (let i = 0; i < n; i++) art += glass(x0 + i * (bw / n) + 2, y0, bw / n - 4, bh - base) + `<rect x="${x0 + i * (bw / n) + 2}" y="${y0}" width="${bw / n - 4}" height="${bh - base}" fill="none" stroke="#7d9aa3" stroke-opacity=".7"/>`;
-        art += `<rect x="${x0 - 4}" y="${floor - base}" width="${bw + 8}" height="${base}" fill="${fill}" stroke="${edge}" stroke-opacity=".4"/>`;
-        if (des === 'railh') art += `<rect x="${x0 - 6}" y="${y0 - 9}" width="${bw + 12}" height="8" rx="4" fill="${fill}" stroke="${edge}" stroke-opacity=".4"/>`;
-      }
-    }
-    const size = +d.width > 0 && +d.height > 0 ? `${+d.width} × ${+d.height} mm` : `${lang === 'el' ? 'Μέγεθος' : 'Size'}: ${lang === 'el' ? 'μετράμε στον χώρο' : 'measured on site'}`;
-    return `<svg viewBox="0 0 340 300" role="img" aria-label="${esc(qsT(qsDesign(d)))}">
-      <defs>
-        <linearGradient id="qs-wood" x1="0" x2="1" y1="0" y2=".15"><stop offset="0" stop-color="#7a5636"/><stop offset=".35" stop-color="#9b7149"/><stop offset=".6" stop-color="#84603d"/><stop offset="1" stop-color="#6c4a2d"/></linearGradient>
-        <linearGradient id="qs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fc4dc"/><stop offset=".6" stop-color="#e3eef2"/><stop offset=".61" stop-color="#9db08f"/><stop offset="1" stop-color="#7f9670"/></linearGradient>
-        <pattern id="qs-view" patternUnits="userSpaceOnUse" width="340" height="300"><rect width="340" height="300" fill="url(#qs-sky)"/><path d="M0 182 Q70 160 130 176 T250 170 T340 178 V186 H0Z" fill="#8aa07d"/><rect x="40" y="160" width="34" height="22" fill="#e6e2d8"/><rect x="200" y="156" width="44" height="26" fill="#ece8de"/></pattern>
-      </defs>
-      <rect width="340" height="300" fill="#e9e5da"/>${g === 'windows' ? '' : `<rect x="0" y="${floor}" width="340" height="${300 - floor}" fill="#d8d1c2"/>`}
-      ${art}
-      <text x="170" y="288" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" fill="#575e5a">${esc(size)}</text>
-    </svg>`;
-  }
   const CC = [['+357', 'CY'], ['+30', 'GR'], ['+44', 'UK'], ['+49', 'DE'], ['+40', 'RO'], ['+359', 'BG'], ['+7', 'RU'], ['+380', 'UA'], ['+972', 'IL'], ['+961', 'LB'], ['+880', 'BD'], ['+91', 'IN'], ['+63', 'PH'], ['+1', 'US/CA']];
   const qgImg = (g) => (S.quoteTiles && S.quoteTiles[g.id]) || g.img;
   const grpOf = (cat) => QG.find((g) => g.cats.includes(cat)) || null;
@@ -1372,53 +1293,23 @@
       ${mode === 'list' ? `<div class="qb-item-a"><button type="button" data-qb="edit" data-k="${k}">${icon('pen')}${u('qb_edit')}</button><button type="button" data-qb="dup" data-k="${k}">${icon('copy')}${u('qb_dup')}</button><button type="button" class="del" data-qb="del" data-k="${k}">${icon('trash')}${u('qb_remove')}</button></div>` : ''}
     </article>`;
   }
-  function qsBlock(d, g, ms) {
-    const des = qsDesign(d), cols = u('colour_opts'), gls = u('glass_opts'), el = lang === 'el';
-    let n = 0;
-    const step = (title, body) => `<div class="qs-step"><h4><i>${++n}</i>${title}</h4>${body}</div>`;
-    const chip = (a, v, on, label, cls = '') => `<button type="button" class="${cls}" data-qb="${a}" data-v="${esc(v)}" aria-pressed="${on}">${label}</button>`;
-    const sizes = d.measure ? `<div class="qb-g3 qb-qonly"><div class="f"><label for="qi-q">${u('qb_qty_s')} *</label><input id="qi-q" data-qi="qty" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(d.qty)}"></div></div>`
-      : `<div class="qb-g3"><div class="f"><label for="qi-w">${u('qb_width_s')} (mm) *</label><input id="qi-w" data-qi="width" type="number" inputmode="numeric" min="1" max="30000" step="1" placeholder="mm" value="${esc(d.width)}"></div>
-        <div class="f"><label for="qi-h">${u('qb_height_s')} (mm) *</label><input id="qi-h" data-qi="height" type="number" inputmode="numeric" min="1" max="30000" step="1" placeholder="mm" value="${esc(d.height)}"></div>
-        <div class="f"><label for="qi-q">${u('qb_qty_s')} *</label><input id="qi-q" data-qi="qty" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(d.qty)}"></div></div>`;
-    const showGlass = !(g.id === 'doors' && des[0] !== 'glazed');
-    return `<div class="qs" id="qb-spec"><div class="qs-prev"><div id="qs-prev">${qsSvg(d)}</div><small>${el ? 'Τα χρώματα στην οθόνη είναι ενδεικτικά.' : 'Screen colours are approximate.'}</small></div><div class="qs-ctl">
-      ${step(el ? 'Σχέδιο' : 'Design', `<div class="qs-chips">${QS_DESIGN[g.id].map((x) => chip('design', x[0], des[0] === x[0], esc(qsT(x)))).join('')}</div>`)}
-      ${step(u('qb_colour'), `<div class="qs-sw">${cols.slice(0, 6).map((c, i) => chip('qcol', c, d.colour === c, `<i style="background:${QS_COL[i] === 'wood' ? 'linear-gradient(90deg,#7a5636,#9a7048,#6c4a2d)' : QS_COL[i]}"></i><span>${esc(c)}</span>`)).join('')}${cols.slice(6).map((c) => chip('qcol', c, d.colour === c, esc(c), 'qs-txt')).join('')}</div>`)}
-      ${ms.length ? step(u('qb_model'), `<div class="qs-chips">${ms.map((x) => chip('model', x.id, !!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model)), `<b>${esc(x.model)}</b> <small>${esc(t(x.name))}</small>`)).join('')}${chip('model', '', !!(d.mp && !d.model), esc(u('qb_not_sure')))}</div>
-        ${g.id === 'sliding' && d.mp && !d.model ? `<div class="qs-chips qs-sub">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" data-qb="stype" data-c="${c}" aria-pressed="${d.cat === c}">${esc(pcat(c))}</button>`).join('')}</div>` : ''}`) : ''}
-      ${step(el ? 'Διαστάσεις (mm)' : 'Size (mm)', `<label class="qb-measure${d.measure ? ' on' : ''}"><input type="checkbox" id="qi-ms" data-qb-measure ${d.measure ? 'checked' : ''}><span class="qb-sw" aria-hidden="true"><i></i></span><span><b>${el ? 'Δεν ξέρω ακόμη τις διαστάσεις' : 'I don’t know the size yet'}</b><small>${el ? 'Ερχόμαστε και μετράμε.' : 'We come and measure.'}</small></span></label>${sizes}`)}
-      ${showGlass ? step(u('qb_glass'), `<div class="qs-chips">${gls.filter((x, i) => i !== 7 && !(g.id === 'glass' && i === 6)).map((x) => chip('qgl', x, d.glass === x, esc(x))).join('')}</div>`) : ''}
-    </div></div>`;
-  }
   function qbItemForm() {
     const d = QB.draft || (QB.draft = blankItem());
     const g = grpById(d.grp), ms = grpModels(g), n = QB.edit >= 0 ? QB.edit + 1 : QB.items.length + 1;
     const ready = g && (!ms.length || d.mp);
     let h = `<div class="qb-sec" id="qb-edit"><div class="qb-sec-h"><h3>${QB.edit >= 0 ? u('qb_edit_product', { n }) : g ? u('qb_product', { n }) : u('qb_choose_prod')}</h3>${QB.items.length ? `<button type="button" class="qb-link" data-qb="cancel-item">${u('qb_cancel')}</button>` : ''}</div>`;
     if (!g) {
-      h += `<div class="qb-cats">${QG.slice(0, 4).map((x) => `<button type="button" class="qb-cat" style="--i:${QG.indexOf(x)}" data-qb="grp" data-g="${x.id}"><span class="qb-cat-im"><img src="${esc(src(qgImg(x)))}" alt="" loading="lazy"><span class="pcat-ic">${catArt(x.id === 'windows' ? 'windows' : x.cats[0])}</span></span><b>${u(x.k)}</b><small>${esc(grpModels(x).length ? [...new Set(grpModels(x).map((m) => m.model))].join(' · ') : u('qb_tile_sub'))}</small></button>`).join('')}</div>
-        <button type="button" class="qb-cat-more" data-qb="grp" data-g="custom"><span>${icon('sparkle')}</span><div><b>${u('qg_custom')}</b><small>${u('qb_other_cat')}</small></div>${icon('right')}</button>`;
+      h += `<div class="qb-cats">${QG.slice(0, 4).map((x) => `<button type="button" class="qb-cat" style="--i:${QG.indexOf(x)}" data-qb="grp" data-g="${x.id}"><span class="qb-cat-im"><img src="${esc(src(qgImg(x)))}" alt="" loading="lazy"></span><b>${u(x.k)}</b><span class="qb-cat-go">${icon('arrow')}</span></button>`).join('')}</div>
+        <button type="button" class="qb-cat-more slim" data-qb="grp" data-g="custom"><span>${icon('sparkle')}</span><div><b>${u('qg_custom')}</b></div>${icon('right')}</button>`;
     } else {
       h += `<div class="qb-picked"><img src="${esc(src(qgImg(g)))}" alt=""><div><small>${u('qb_cat')}</small><b>${u(g.k)}</b></div><button type="button" class="qb-link" data-qb="grp" data-g="">${u('qb_change')}</button></div>`;
-      if (QS_DESIGN[g.id]) h += qsBlock(d, g, ms);
-      else if (ms.length) {
+      if (ms.length) {
         h += `<div class="qb-sub-h">${u('qb_choose_model')}</div><div class="qb-models">${ms.map((x) => `<button type="button" class="qb-model${d.mp && (d.pid ? d.pid === x.id : d.model === x.model) ? ' on' : ''}" aria-pressed="${!!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model))}" data-qb="model" data-m="${esc(x.id)}"><span class="qb-model-im"><img src="${esc(src(x.image))}" alt="" loading="lazy"></span><span class="qb-model-t"><b>${esc(x.model)}</b><span>${esc(t(x.name))}</span><small>${esc(pcat(x.cat))}</small></span><span class="qb-radio"></span></button>`).join('')}
           <button type="button" class="qb-model${d.mp && !d.model ? ' on' : ''}" aria-pressed="${!!(d.mp && !d.model)}" data-qb="model" data-m=""><span class="qb-model-im qb-ns">?</span><span class="qb-model-t"><b>${u('qb_not_sure')}</b><span>${u('qb_not_sure_sub')}</span></span><span class="qb-radio"></span></button></div>`;
         if (g.id === 'sliding' && d.mp && !d.model) h += `<div class="qb-chips qb-stype">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" class="qb-chip${d.cat === c ? ' on' : ''}" aria-pressed="${d.cat === c}" data-qb="stype" data-c="${c}">${esc(pcat(c))}</button>`).join('')}</div>`;
       }
     }
-    const studio = g && QS_DESIGN[g.id];
-    if (studio) {
-      const more = QB.more || d.specs || d.notes || (d.files || []).length;
-      h += `<div class="qb-box qs-more"><details class="qb-more" id="qb-more"${more ? ' open' : ''}><summary>${icon('plus')}<span>${u('qb_more')}</span><small>${u('optional')}</small></summary><div class="qb-more-b">
-            <div class="f"><label for="qi-sp">${u('qb_specs')}</label><textarea id="qi-sp" data-qi="specs" maxlength="500" rows="2" placeholder="${esc(u('qb_specs_ph'))}">${esc(d.specs)}</textarea></div>
-            <div class="f"><label for="qi-no">${u('qb_notes')}</label><textarea id="qi-no" data-qi="notes" maxlength="1000" rows="2" placeholder="${esc(u('qb_notes_ph'))}">${esc(d.notes)}</textarea></div>
-            <div class="f"><span class="lbl">${u('qb_files')}</span>
-              <div class="qb-files">${(d.files || []).map((f, k) => `<span class="qb-file">${icon(f.type === 'application/pdf' ? 'file' : 'images')}<b>${esc(f.name)}</b><button type="button" data-qf-del="${k}" aria-label="${u('qb_remove')}">&times;</button></span>`).join('')}
-                ${(d.files || []).length < 3 ? `<label class="qb-up">${icon('download')}<span id="qb-up-t">${u('qb_add_file')}</span><input type="file" id="qb-file" accept="image/jpeg,image/png,image/webp,application/pdf,image/heic"></label>` : ''}</div>
-              <small class="qb-hint">${u('qb_files_hint')}</small></div></div></details></div>`;
-    } else if (ready) {
+    if (ready) {
       const sel = (f, id, lbl, vals) => `<div class="f"><label for="${id}">${u(lbl)}</label><select id="${id}" data-qi="${f}">${optList(vals, d[f], u('qb_choose'))}</select></div>`;
       const more = QB.more || d.specs || d.notes || (d.files || []).length;
       h += `<div class="qb-box" id="qb-spec">
@@ -1439,7 +1330,7 @@
               <small class="qb-hint">${u('qb_files_hint')}</small></div></div></details></div>`;
     }
     h += `<p class="q-status err" id="qb-ierr" role="alert"></p>`;
-    if (ready || studio) h += `<button type="button" class="btn btn-accent qb-go" data-qb="save-item">${icon(QB.edit >= 0 ? 'check' : 'plus')}${u(QB.edit >= 0 ? 'qb_save' : 'qb_add')}</button>`;
+    if (ready) h += `<button type="button" class="btn btn-accent qb-go" data-qb="save-item">${icon(QB.edit >= 0 ? 'check' : 'plus')}${u(QB.edit >= 0 ? 'qb_save' : 'qb_add')}</button>`;
     return h + '</div>';
   }
   function qbSteps() {
@@ -1550,22 +1441,13 @@
       const d = qbReadItem(), g = grpById(el.dataset.g);
       d.grp = g ? g.id : ''; d.model = ''; d.pid = ''; d.mp = g && !grpModels(g).length ? 1 : 0; d.cat = g ? g.cats[0] : '';
       if (g && g.id === 'custom') d.measure = 0;
-      if (g && QS_DESIGN[g.id]) { d.design = QS_DESIGN[g.id][0][0]; d.opening = qsT(QS_DESIGN[g.id][0]); }
       qbRender(); qbGo('#qb-edit');
     } else if (a === 'model') {
-      const d = qbReadItem(), g = grpById(d.grp), p = byProd(el.dataset.m != null ? el.dataset.m : el.dataset.v);
+      const d = qbReadItem(), g = grpById(d.grp), p = byProd(el.dataset.m);
       const first = !d.mp;
       d.model = p ? modelLabel(p) : ''; d.pid = p ? p.id : ''; d.mp = 1; d.cat = p ? p.cat : g ? g.cats[0] : 'custom';
       qbRender(); if (first) qbGo('#qb-spec');
     } else if (a === 'stype') { const d = qbReadItem(); d.cat = el.dataset.c; qbRender(); }
-    else if (a === 'design' || a === 'qcol' || a === 'qgl') {
-      const d = qbReadItem(), v = el.dataset.v;
-      if (a === 'design') { const was = d.design; d.design = v; d.opening = qsT(qsDesign(d)); if (d.grp === 'doors' && (was === 'glazed') !== (v === 'glazed')) { qbRender(); return; } }
-      else if (a === 'qcol') d.colour = v; else d.glass = v;
-      $$(`[data-qb="${a}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-      const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d);
-      qbSave();
-    }
     else if (a === 'qty-' || a === 'qty+') { const d = qbReadItem(); d.qty = Math.min(999, Math.max(1, (Math.round(+d.qty) || 1) + (a === 'qty+' ? 1 : -1))); const q = $('#qi-q'); if (q) q.value = d.qty; qbSave(); }
     else if (a === 'save-item') {
       const d = qbReadItem(), g = grpById(d.grp);
@@ -1575,8 +1457,7 @@
       if (grpModels(g).length && !d.mp) { if (er) er.textContent = u('qb_need_model'); return; }
       if (g.id === 'custom') { d.model = String(d.model || '').trim(); if (!d.model) { if (er) er.textContent = u('qb_need_pname'); const f = $('#qi-name'); if (f) f.focus(); return; } }
       if (g.id === 'custom') d.measure = d.width > 0 && d.height > 0 ? 0 : 1;
-      if (QS_DESIGN[d.grp]) d.opening = qsT(qsDesign(d));
-      if (d.measure) { d.width = ''; d.height = ''; if (!QS_DESIGN[d.grp]) { d.colour = ''; d.opening = ''; d.glass = ''; } d.glassThk = ''; if (!d.cat || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need_qty'); const f = $('#qi-q'); if (f) f.focus(); return; } }
+      if (d.measure) { d.width = ''; d.height = ''; d.colour = ''; d.opening = ''; d.glass = ''; d.glassThk = ''; if (!d.cat || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need_qty'); const f = $('#qi-q'); if (f) f.focus(); return; } }
       else if (!d.cat || !(d.width > 0) || !(d.height > 0) || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need'); const f = !(d.width > 0) ? '#qi-w' : !(d.height > 0) ? '#qi-h' : '#qi-q'; if ($(f)) $(f).focus(); return; }
       d.catName = pcat(d.cat);
       if (QB.edit >= 0) QB.items[QB.edit] = d; else QB.items.push(d);
@@ -1616,37 +1497,50 @@
     } else if (a === 'new') { QB = { step: 'items', items: [], edit: -1, draft: blankItem(), cust: QB.cust, sid: newSid(), ref: '', err: '' }; qbRender(); }
   }
 
+  // contact card: its own section after the ratings
+  function contact() {
+    const c = S.company;
+    const waSvg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg>`;
+    // one row of round icons (email, WhatsApp, social pages), then the number and the email to copy
+    const SOC = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn' };
+    const icons = [];
+    if (c.email) icons.push(['mail', 'mailto:' + c.email, 'Email', icon('mail')]);
+    if (waLink()) icons.push(['whatsapp', waLink(u('wa_hello', { c: c.name })), 'WhatsApp', waSvg]);
+    Object.keys(SOC).forEach((k) => { const v = String((c.socials || {})[k] || '').trim(); if (/^https?:\/\//i.test(v)) icons.push([k, v, SOC[k], icon(k)]); });
+    const cp = (v) => `<button type="button" class="sup2-cp" data-copy="${esc(v)}" aria-label="${L2('Copy', 'Αντιγραφή')} ${esc(v)}" title="${L2('Copy', 'Αντιγραφή')}">${icon('copy')}</button>`;
+    const rows = [];
+    // admin → Contact & links decides what shows under the icons (phone off and email on by default)
+    const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
+    if (c.cardPhone === true && num) rows.push(`<div class="sup2-row"><a href="${telLink()}">${esc(num)}</a>${cp(num)}</div>`);
+    if (c.cardEmail !== false && c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
+    if (c.cardAddress !== false && t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
+    if (c.cardHours !== false && t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
+    return `<section class="ct2" id="contact"><div class="wrap ct2-in">
+      <aside class="sup2 rv">
+        <div class="sup2-h"><h3>${L2('Contact us', 'Επικοινωνία')}</h3><span>${L2('Get connected', 'Συνδεθείτε')}</span></div>
+        ${icons.length ? `<div class="sup2-ic">${icons.map(([k, href, label, svg]) => `<a class="sic ${k}" href="${esc(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${svg}</a>`).join('')}</div>` : ''}
+        <p class="sup2-cap">${L2('Connect with', 'Συνδεθείτε με την')} ${esc(c.name)}</p>
+        ${rows.length ? `<div class="sup2-rows">${rows.join('')}</div>` : ''}
+      </aside>
+    </div></section>`;
+  }
+
   function quote() {
     const c = S.company;
-    const lines = [];
-    if (c.phone) lines.push(`<a class="q-line" href="${telLink()}">${icon('phone')}<div><small>${u('phone')}</small><span>${esc(c.phone)}</span></div></a>`);
-    if (waLink()) lines.push(`<a class="q-line" href="${esc(waLink(u('wa_hello', { c: c.name })))}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">${WA_SVG.match(/<path[^>]*>/)[0]}</svg><div><small>WhatsApp</small><span>${esc(c.phone || '+' + digits(c.whatsapp))}</span></div></a>`);
-    if (c.email) lines.push(`<a class="q-line" href="mailto:${esc(c.email)}">${icon('mail')}<div><small>${u('email')}</small><span>${esc(c.email)}</span></div></a>`);
-    if (t(c.address)) lines.push(`<div class="q-line">${icon('pin')}<div><small>${u('address')}</small><span>${esc(t(c.address))}</span></div></div>`);
-    if (t(c.hours)) lines.push(`<div class="q-line">${icon('clock')}<div><small>${u('hours')}</small><span>${esc(t(c.hours))}</span></div></div>`);
-    return `<section class="quote" id="quote"><div class="wrap qb-wrap">
+    return `<section class="quote" id="quote"><div class="wrap qb-wrap solo">
       <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
         <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
         <div class="qb" id="qb">${qbBody()}</div></div>
-      <aside class="qb-contact rv"><p class="eyebrow">${u('quote_eyebrow')}</p><h3>${u('qb_talk')}</h3><div class="q-lines">${lines.join('')}</div></aside>
     </div></section>`;
   }
 
   function footer() {
-    const c = S.company, list = sys();
-    const soc = socialLinks('socials');
-    return `<footer class="foot"><div class="wrap foot-top${soc ? ' has-soc' : ''}">
-      <div class="foot-brand"><img src="/img/logo-light.png" alt="${esc(c.name)}" width="111" height="52"><p>${esc(t(S.text.tagline))}</p></div>
-      <div><h4>${u('quick_links')}</h4><ul><li><a href="#top">${u('home')}</a></li><li><a href="#about-us">${u('about')}</a></li><li><a href="#systems">${u('systems')}</a></li>${prods().length ? `<li><a href="#products">${u('products')}</a></li>` : ''}<li><a href="#gallery">${u('gallery')}</a></li><li><a href="#reviews">${u('reviews')}</a></li><li><a href="#quote">${u('contact')}</a></li></ul></div>
-      <div><h4>${u('systems')}</h4><ul>${list.slice(0, 6).map((s) => `<li><a href="#${esc(s.slug)}">${esc(t(s.name))}</a></li>`).join('')}</ul></div>
-      <div><h4>${u('contact_info')}</h4><ul class="foot-contact">
-        ${t(c.address) ? `<li>${icon('pin')}<span>${esc(t(c.address))}</span></li>` : ''}
-        ${c.phone ? `<li>${icon('phone')}<a href="${telLink()}">${esc(c.phone)}</a></li>` : ''}
-        ${c.email ? `<li>${icon('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
-        ${t(c.hours) ? `<li>${icon('clock')}<span>${esc(t(c.hours))}</span></li>` : ''}
-      </ul></div>
-      ${soc ? `<div><h4>${u('follow')}</h4>${soc}</div>` : ''}
-    </div><div class="wrap foot-bottom"><span>© ${new Date().getFullYear()} ${esc(c.name)}. ${u('rights')}</span><a href="#privacy">${u('privacy_l')}</a></div></footer>
+    const c = S.company, soc = socialLinks('socials');
+    return `<footer class="foot foot2"><div class="wrap foot2-in">
+      ${soc ? `<div class="foot2-soc">${soc}</div>` : ''}
+      <p>© ${new Date().getFullYear()} ${esc(c.name)}</p>
+      <p>${u('rights')} <span aria-hidden="true">·</span> <a href="#privacy">${u('privacy_l')}</a></p>
+    </div></footer>
     ${helpButton()}`;
   }
 
@@ -1968,7 +1862,6 @@
   const THREE_URL = '/vendor/three-0.170.0.js'; // served by this site (MIT), no third-party CDN
   let intro = null;
   function introHero() {
-    const d = prods().find((x) => x.cat === 'doors') || prods()[0];
     const sub = t(S.text.heroSub);
     return `<section class="intro" id="top" aria-label="${esc(S.company.name)}">
       <div class="intro-stage">
@@ -1982,8 +1875,6 @@
           <a class="intro-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
           <a class="intro-cue" href="#tz-systems" aria-label="${u('discover')}"><i></i><i></i></a>
         </div>
-        <a class="intro-side l" href="#systems">${u('qg_windows')}</a>
-        <a class="intro-side r" href="${d ? '#' + esc(d.id) : '#products'}">${u('qg_doors')}</a>
       </div>
     </section>`;
   }
@@ -2061,6 +1952,10 @@
     function makeDoor() {
       const g = new THREE.Group(), W = 1.0, H = 2.2;
       const outer = ring(W, H, 0.075, 0.12, M.frame, 0), inner = ring(W - 0.15, H - 0.15, 0.05, 0.09, M.sash, 0.01);
+      // the leaf (sash, panel, handle) turns on a hinge at the left jamb, so the door can open
+      const leaf = new THREE.Group(), hx = -W / 2 + 0.075;
+      leaf.position.x = hx;
+      inner.forEach((p) => { p.position.x -= hx; });
       const panel = new THREE.Group();
       const pw = W - 0.25, ph = H - 0.25;
       panel.add(box(pw, ph, 0.035, M.panel, 0, 0, 0));
@@ -2074,19 +1969,26 @@
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.82, 20), M.steel); bar.position.set(0, 0, 0.075); handle.add(bar);
       [-0.33, 0.33].forEach((y) => { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 12), M.steel); st.rotation.x = Math.PI / 2; st.position.set(0, y, 0.045); handle.add(st); });
       const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 16), M.steel); lock.rotation.x = Math.PI / 2; lock.position.set(0, -0.5, 0.03); handle.add(lock);
-      handle.position.set(W / 2 - 0.2, -0.08, 0);
-      [...outer, ...inner].forEach((p) => g.add(p)); g.add(panel); g.add(handle);
-      return { g, outer, inner, panel, stripes, handle };
+      handle.position.set(W / 2 - 0.2 - hx, -0.08, 0);
+      panel.position.x = -hx;
+      outer.forEach((p) => g.add(p)); inner.forEach((p) => leaf.add(p)); leaf.add(panel); leaf.add(handle); g.add(leaf);
+      // warm light behind the leaf and the light it throws on the floor (seen as the door opens)
+      const cv1 = document.createElement('canvas'); cv1.width = 64; cv1.height = 128;
+      const c1 = cv1.getContext('2d'), g1 = c1.createRadialGradient(32, 70, 4, 32, 70, 90);
+      g1.addColorStop(0, '#fff6e2'); g1.addColorStop(0.3, '#f9cf8f'); g1.addColorStop(0.75, '#e08f3f'); g1.addColorStop(1, '#a95a1f');
+      c1.fillStyle = g1; c1.fillRect(0, 0, 64, 128);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.15, H - 0.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv1), transparent: true, opacity: 0, depthWrite: false }));
+      glow.position.z = -0.05; g.add(glow);
+      const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128;
+      const c2 = cv2.getContext('2d'), gr = c2.createRadialGradient(64, 0, 4, 64, 0, 128);
+      gr.addColorStop(0, 'rgba(255,214,160,1)'); gr.addColorStop(0.45, 'rgba(255,190,120,.45)'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+      c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128);
+      const spill = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.9, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv2), transparent: true, opacity: 0, depthWrite: false }));
+      spill.rotation.x = -Math.PI / 2; spill.position.set(0, -H / 2 + 0.005, 0.8); g.add(spill);
+      return { g, outer, inner, panel, stripes, handle, leaf, glow, spill };
     }
-    function makeWindow() {
-      const g = new THREE.Group(), W = 1.5, H = 1.1;
-      ring(W, H, 0.07, 0.11, M.frame, 0).forEach((p) => g.add(p));
-      g.add(box(0.06, H - 0.1, 0.1, M.frame, 0, 0, 0.01));
-      [-1, 1].forEach((s) => { ring(W / 2 - 0.1, H - 0.16, 0.045, 0.07, M.sash, 0.02).forEach((p) => { p.position.x += s * (W / 4 - 0.01); g.add(p); }); g.add(box(W / 2 - 0.18, H - 0.24, 0.01, M.glass, s * (W / 4 - 0.01), 0, 0.02)); });
-      return g;
-    }
-    const door = makeDoor(), win = makeWindow(), mini = makeDoor();
-    scene.add(door.g, win, mini.g);
+    const door = makeDoor();
+    scene.add(door.g);
     // rest positions of the parts (for the build)
     const parts = [...door.outer, ...door.inner];
     parts.forEach((p, k) => { p.userData.home = p.position.clone(); const dir = [[0, 1], [1, 0], [0, -1], [-1, 0]][k % 4]; p.userData.from = new THREE.Vector3(dir[0] * 2.4, dir[1] * 2.4, 0.8); });
@@ -2105,14 +2007,9 @@
       renderer.setSize(vw, vh, false); cam.aspect = aspect; cam.updateProjectionMatrix();
     }
     function progress() {
-      const r = sec.getBoundingClientRect(), span = Math.max(1, sec.offsetHeight * 0.85);
+      // the stage is pinned (sticky) while the section scrolls by, so the whole door story plays on one screen
+      const r = sec.getBoundingClientRect(), span = Math.max(1, sec.offsetHeight - innerHeight);
       return Math.min(1, Math.max(0, -r.top / span));
-    }
-    const lA = $('.intro-side.l', sec), lB = $('.intro-side.r', sec), v3 = new THREE.Vector3();
-    function label(el, obj, dy) {
-      v3.set(obj.position.x, obj.position.y + dy, obj.position.z).project(cam);
-      const w2 = (el.offsetWidth || 60) / 2 + 10, x = Math.min(vw - w2, Math.max(w2, ((v3.x + 1) / 2) * vw));
-      el.style.transform = `translate(${x}px, ${((1 - v3.y) / 2) * vh}px) translate(-50%, -50%)`;
     }
     let lastF = 0, drawnProg = -1;
     const slowDev = innerWidth < 760;
@@ -2140,24 +2037,22 @@
       const idle = reduce ? 0 : Math.sin(tt * 0.6) * 0.05;
       const sA = narrow ? 1.05 : 1.3, hA = 2.2 * sA;
       const ayA = -VH / 2 - hA / 2 + hA * (narrow ? 0.48 : 0.4);
-      const bx = 0, by = ayA + VH * 0.28, sB = sA * 1.08;
+      const sB = Math.min(sA * 1.05, (VH * (narrow ? 0.6 : 0.68)) / 2.2), bx = 0, by = -VH * 0.04;
       const buildPose = { x: 0, y: 0, s: narrow ? 0.62 : 0.95, ry: 0.35 * (1 - ez(seg(b, 0, 2.6))) };
       const ax = lerp(buildPose.x, 0, settle), ay = lerp(buildPose.y, ayA, settle), as = lerp(buildPose.s, sA, settle), ary = buildPose.ry;
       door.g.position.set(lerp(ax, bx, p), lerp(ay, by, p), 0);
       door.g.scale.setScalar(lerp(as, sB, p));
-      door.g.rotation.y = lerp(ary, -0.55, p) + idle * (0.4 + p);
+      door.g.rotation.y = lerp(ary, 0.12, p) + idle * (0.4 + p);
       door.g.rotation.x = lerp(0, 0.04, p);
-      // side pieces: in from the edges after the build, out again with the scroll
-      const side = ez(seg(b, 2.9, BUILD + 0.5)) * (1 - p);
-      const sx = VW / 2 - (narrow ? 0.12 : 0.35);
-      win.position.set(-sx - (1 - side) * 1.2, narrow ? -VH * 0.08 : -0.05, -0.4); win.scale.setScalar(narrow ? 0.32 : 0.48); win.rotation.y = 0.5 + idle; win.visible = side > 0.01;
-      mini.g.position.set(sx + (1 - side) * 1.2, narrow ? -VH * 0.08 : -0.05, -0.4); mini.g.scale.setScalar(narrow ? 0.22 : 0.3); mini.g.rotation.y = -0.5 - idle; mini.g.visible = side > 0.01;
-      mini.stripes.forEach((s) => (s.material.emissiveIntensity = 0.25));
-      label(lA, win, narrow ? -0.32 : -0.5); label(lB, mini.g, narrow ? -0.4 : -0.55);
+      // the scroll opens the door into warm light
+      const op = io(seg(p, 0.3, 0.92));
+      door.leaf.rotation.y = -1.3 * op;
+      door.glow.material.opacity = op;
+      door.spill.material.opacity = 0.85 * op;
+      rim.intensity = 18 + 26 * op;
       rim.position.set(door.g.position.x + 1.6, door.g.position.y + 0.6, 1.4);
       sec.style.setProperty('--p', p.toFixed(4));
       sec.classList.toggle('a-off', p > 0.35); sec.classList.toggle('moved', p > 0.02);
-      sec.style.setProperty('--side', side.toFixed(3));
       if (!shown && b > 3.15) { shown = true; sec.classList.add('ready'); }
       renderer.render(scene, cam);
     }
@@ -2179,29 +2074,214 @@
     };
   }
 
-  /* ---------- project process and why work with us, one section ---------- */
-  const PW = {
-    en: { eb: 'Project management', h: 'From consultation to handover', sub: 'One coordinated journey. Every project is different, so we only include the stages your project needs.', why: 'Why work with us',
-      steps: [['Consultation', 'We listen to what you want to achieve, look at photos or plans and advise on suitable systems.'], ['Planning', 'We visit, measure and agree the scope, options and budget with you.'], ['Technical confirmation', 'Systems, sizes, finishes and glass are confirmed in writing before anything is ordered.'], ['Sourcing / fabrication', 'Profiles, glass and hardware are sourced and fabricated to measure, by our team or specialist partners.'], ['Installation', 'Installation is planned and coordinated with you and, where needed, your builder or architect.'], ['Handover', 'We check the finished work with you and hand over the project.']],
-      pts: [['users', 'One point of contact', 'One person who knows your project and answers your questions.'], ['layers', 'Coordinated project management', 'Measurements, orders, partners and installation planned as one project.'], ['handshake', 'Our team and a specialist network', 'Our own capabilities, plus specialist partners where the work needs them.'], ['chat', 'Clear communication', 'English or Greek, by phone, WhatsApp or email, with written quotations.'], ['building', 'Residential and commercial', 'Homes and apartments as well as offices, shops and developments.']] },
-    el: { eb: 'Διαχείριση έργου', h: 'Από τη συνάντηση μέχρι την παράδοση', sub: 'Μία συντονισμένη διαδρομή. Κάθε έργο είναι διαφορετικό, γι’ αυτό περιλαμβάνουμε μόνο τα στάδια που χρειάζεται το δικό σας.', why: 'Γιατί να συνεργαστείτε μαζί μας',
-      steps: [['Συνάντηση', 'Ακούμε τι θέλετε να πετύχετε, βλέπουμε φωτογραφίες ή σχέδια και προτείνουμε κατάλληλα συστήματα.'], ['Σχεδιασμός', 'Επισκεπτόμαστε τον χώρο, μετράμε και συμφωνούμε μαζί σας το εύρος, τις επιλογές και τον προϋπολογισμό.'], ['Τεχνική επιβεβαίωση', 'Συστήματα, διαστάσεις, φινιρίσματα και γυαλιά επιβεβαιώνονται γραπτώς πριν από κάθε παραγγελία.'], ['Προμήθεια / κατασκευή', 'Προφίλ, γυαλιά και μηχανισμοί προμηθεύονται και κατασκευάζονται στα μέτρα σας, από την ομάδα μας ή εξειδικευμένους συνεργάτες.'], ['Τοποθέτηση', 'Η τοποθέτηση προγραμματίζεται και συντονίζεται μαζί σας και, όπου χρειάζεται, με τον εργολάβο ή τον αρχιτέκτονά σας.'], ['Παράδοση', 'Ελέγχουμε μαζί σας το τελικό αποτέλεσμα και παραδίδουμε το έργο.']],
-      pts: [['users', 'Ένα σημείο επαφής', 'Ένας άνθρωπος που γνωρίζει το έργο σας και απαντά στις ερωτήσεις σας.'], ['layers', 'Συντονισμένη διαχείριση έργου', 'Μετρήσεις, παραγγελίες, συνεργάτες και τοποθέτηση σχεδιασμένα ως ένα έργο.'], ['handshake', 'Η ομάδα μας και εξειδικευμένοι συνεργάτες', 'Οι δικές μας δυνατότητες, και εξειδικευμένοι συνεργάτες όπου τους χρειάζεται η εργασία.'], ['chat', 'Ξεκάθαρη επικοινωνία', 'Ελληνικά ή αγγλικά, τηλεφωνικά, μέσω WhatsApp ή email, με γραπτές προσφορές.'], ['building', 'Κατοικίες και επαγγελματικοί χώροι', 'Σπίτια και διαμερίσματα, αλλά και γραφεία, καταστήματα και αναπτύξεις.']] },
-  };
-  function processWhy() {
-    const L = PW[lang] || PW.en;
-    return `<section class="pw" id="process"><div class="wrap">
-      <div class="pw-head rv"><div><p class="eyebrow">${esc(L.eb)}</p><h2>${esc(L.h)}</h2></div><p>${esc(L.sub)}</p></div>
-      <ol class="pw-steps rv-kids">${L.steps.map(([h, p], i) => `<li style="--i:${i}"><small>${pad(i + 1)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
-      <h3 class="pw-why-h">${esc(L.why)}</h3>
-      <ul class="pw-why rv-kids">${L.pts.map(([ic, h, p], i) => `<li style="--i:${i}"><i>${icon(ic)}</i><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('')}</ul>
+  /* ---------- front page sections (2026 refresh): one headline, one button, room to breathe ---------- */
+  const L2 = (en, el) => (lang === 'el' ? el : en);
+  // systems: one swipeable row of photos (replaces the old "What are you looking for?" tiles)
+  function sysRail() {
+    const list = sys();
+    if (!list.length) return '';
+    return `<section class="srl" id="tz-systems"><div class="wrap">
+      <div class="srl-head rv"><div><p class="eyebrow">${u('systems_eyebrow')}</p><h2>${u('m_systems')}</h2></div><a class="srl-all" href="#systems">${u('view_all')}${icon('arrow')}</a></div>
+      <div class="srl-rail rv-kids">${list.map((x, i) => { const n = sysList(x.slug).length; return `<a class="srl-card" style="--i:${Math.min(i, 8)}" href="#${esc(x.slug)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span class="srl-t"><b>${esc(t(x.name))}</b>${n ? `<small>${n} ${u('al_products')}</small>` : ''}</span><i class="srl-go">${icon('arrow')}</i></a>`; }).join('')}</div>
     </div></section>`;
+  }
+  // about: company banner, then a short explanation in four steps
+  function aboutBanner() {
+    const c = S.company, banner = S.heroImage || 'img/glass-room.jpg';
+    const stats = (S.stats || []).filter((x) => String(x.value || '').trim()).slice(0, 3);
+    const steps = [['ab_s1', 'ab_s1b', 'ruler'], ['ab_s2', 'ab_s2b', 'palette'], ['ab_s3', 'ab_s3b', 'layers'], ['ab_s4', 'ab_s4b', 'check']];
+    return `<section class="ab2" id="tz-about"><div class="wrap">
+      <div class="ab2-banner rv"><img class="ab2-bg" src="${esc(src(banner))}" alt="" loading="lazy">
+        <div class="ab2-in">
+          <img class="ab2-logo" src="/img/logo-light.png" alt="" width="111" height="52">
+          <p class="ab2-eb">${u('m_about')}</p>
+          <h2>${esc(c.name)}</h2>
+          <p class="ab2-tag">${esc(t(S.text.tagline) || t(S.text.introTitle))}</p>
+          <ul class="ab2-chips"><li>${L2('Aluminium & glass systems', 'Συστήματα αλουμινίου & γυαλιού')}</li><li>${L2('Made to measure', 'Στα μέτρα σας')}</li><li>${L2('Cyprus', 'Κύπρος')}</li></ul>
+        </div>
+      </div>
+      <div class="ab2-body">
+        <div class="ab2-lead rv"><h3>${esc(t(S.text.introTitle))}</h3><p>${esc(t(S.text.introBody))}</p>
+          ${stats.length ? `<ul class="ab2-stats">${stats.map((x) => `<li><b data-count="${esc(x.value)}">${esc(x.value)}</b><span>${esc(t(x.label))}</span></li>`).join('')}</ul>` : ''}
+          <a class="srl-all" href="#about-us">${u('ab_more')}${icon('arrow')}</a></div>
+        <ol class="ab2-steps rv-kids">${steps.map(([h, b, ic], k) => `<li style="--i:${k}"><span class="ab2-ic">${icon(ic)}</span><div><small>${pad(k + 1)}</small><b>${u(h)}</b><p>${u(b)}</p></div></li>`).join('')}</ol>
+      </div>
+    </div></section>`;
+  }
+  // gallery: showcase (cover flow). The middle card is big, the others step back at the sides; it moves on by itself
+  function galReel() {
+    const W = works();
+    if (!W.length) return '';
+    const six = W.slice(0, 6);
+    return `<section class="sc-sec sg-sec" id="tz-gallery"><div class="wrap">
+      <div class="sc-head rv"><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
+      <div class="sg-grid rv-kids">${six.map((w, k) => { const sub = [catName(w.cat), t(w.place)].filter(Boolean).join(' · '); return `<button type="button" class="sg-t" style="--i:${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}${sub ? ', ' + esc(sub) : ''}"><img src="${esc(src(w.images[0]))}" alt="" loading="lazy" decoding="async"><span class="sg-cap"><b>${esc(t(w.title))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('')}</div>
+      <div class="sg-more"><a class="sg-btn" href="#gallery"><i>${icon('images')}</i><span>${W.length > 6 ? L2(`View all ${W.length} projects`, `Όλα τα ${W.length} έργα`) : L2('Open full showcase', 'Δείτε όλα τα έργα')}</span>${icon('arrow')}</a></div>
+    </div></section>`;
+  }
+  // Drag with a finger (or the mouse): the cards follow the finger, holding still stops it, letting go snaps to the nearest card.
+  const SC = { k: 0, f: 0, timer: 0, io: null, seen: false, hold: false, moved: 0 };
+  function scPos(f) {
+    const sc = document.querySelector('[data-sc]');
+    if (!sc) return;
+    const cards = Array.from(sc.querySelectorAll('.sc-card')), n = cards.length, narrow = innerWidth < 760;
+    SC.f = f;
+    const near = ((Math.round(f) % n) + n) % n;
+    cards.forEach((c, j) => {
+      let d = j - f;
+      d = ((d % n) + n) % n;
+      if (d > n / 2) d -= n;
+      const a = Math.abs(d), far = a > 2.4;
+      c.style.transform = `translateX(${d * (narrow ? 70 : 64)}%) scale(${1 - Math.min(a, 2) * (narrow ? 0.2 : 0.17)}) rotateY(${-Math.sign(d) * Math.min(a, 2) * 14}deg)`;
+      c.style.zIndex = String(Math.round(100 - a * 10));
+      c.style.opacity = far ? '0' : String(Math.max(0, 1 - a * 0.18));
+      c.classList.toggle('on', j === near);
+      c.classList.toggle('far', far);
+      c.tabIndex = j === near ? 0 : -1;
+    });
+    sc.querySelectorAll('.sc-dots i').forEach((b, j) => b.classList.toggle('on', j === near));
+  }
+  function scSet(k) { const sc = document.querySelector('[data-sc]'); if (!sc) return; const n = sc.querySelectorAll('.sc-card').length; SC.k = ((k % n) + n) % n; scPos(SC.f + (((SC.k - SC.f) % n) + n + n / 2) % n - n / 2); SC.f = SC.k; }
+  function scTick() { clearInterval(SC.timer); SC.timer = setInterval(() => { if (SC.seen && !SC.hold && !document.hidden) scSet(SC.k + 1); }, 1200); }
+  function scInit() {
+    if (SC.io) { SC.io.disconnect(); SC.io = null; }
+    clearInterval(SC.timer);
+    const sc = document.querySelector('[data-sc]');
+    if (!sc) return;
+    SC.k = 0; SC.f = 0; scPos(0);
+    const stage = sc.querySelector('.sc-stage');
+    let x0 = 0, f0 = 0, w = 1, id = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      id = e.pointerId; x0 = e.clientX; f0 = Math.round(SC.f); w = (stage.getBoundingClientRect().width * (innerWidth < 760 ? 0.7 : 0.64)) || 1;
+      SC.hold = true; SC.moved = 0; sc.classList.add('drag');
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (id !== e.pointerId) return;
+      const dx = e.clientX - x0;
+      if (!SC.moved && Math.abs(dx) > 6) { SC.moved = 1; try { stage.setPointerCapture(id); } catch (er) {} }
+      if (SC.moved) scPos(f0 - dx / w);
+    });
+    const up = (e) => {
+      if (id !== e.pointerId) return;
+      id = null; sc.classList.remove('drag');
+      const n = sc.querySelectorAll('.sc-card').length;
+      if (SC.moved) { SC.swiped = Date.now(); const k = Math.round(SC.f); SC.k = ((k % n) + n) % n; scPos(k); SC.f = SC.k; }
+      SC.hold = false; scTick();
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    if ('IntersectionObserver' in window) { SC.io = new IntersectionObserver((es) => { SC.seen = es[0].isIntersecting; }, { threshold: 0.3 }); SC.io.observe(sc); } else SC.seen = true;
+    addEventListener('resize', () => scPos(SC.f), { passive: true });
+    if (!reduce) scTick();
+  }
+  // a tap (no drag) on a side card brings it to the middle; on the middle card it opens the photos
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.sc-card');
+    if (!card) return;
+    if (Date.now() - (SC.swiped || 0) < 400) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!card.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); scSet(+card.dataset.k); scTick(); }
+  }, true);
+  function reelGo(reel, dir) {
+    const S2 = $$('.reel-s', reel), B = $$('.reel-bars i', reel);
+    if (!S2.length) return;
+    const cur = S2.findIndex((x) => x.classList.contains('on'));
+    const k = (cur + dir + S2.length) % S2.length;
+    S2.forEach((x, j) => x.classList.toggle('on', j === k));
+    B.forEach((x, j) => { x.classList.remove('on'); x.classList.toggle('done', j < k); });
+    void B[k].offsetWidth; B[k].classList.add('on');
+    const n = $('.reel-n b', reel); if (n) n.textContent = pad(k + 1);
+  }
+  let reelIO = null;
+  function reelInit() {
+    if (reelIO) { reelIO.disconnect(); reelIO = null; }
+    const r = $('[data-reel]');
+    if (!r) return;
+    r.classList.add('off');
+    if (!('IntersectionObserver' in window)) { r.classList.remove('off'); return; }
+    reelIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)), { threshold: 0.35 });
+    reelIO.observe(r);
+  }
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName !== 'reelbar') return;
+    const r = e.target.closest('[data-reel]');
+    if (r) reelGo(r, 1);
+  });
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-reel-go]');
+    if (g) { reelGo(g.closest('[data-reel]'), +g.dataset.reelGo); return; }
+    const pp = e.target.closest('[data-reel-pp]');
+    if (pp) { const r = pp.closest('[data-reel]'), on = r.classList.toggle('paused'); pp.setAttribute('aria-label', on ? L2('Play', 'Αναπαραγωγή') : L2('Pause', 'Παύση')); return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { const v = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(L2('Copied', 'Αντιγράφηκε') + ': ' + v)).catch(() => toast(v)); }
+  });
+
+  /* ---------- front page intro: a lit glass house, the camera zooms in through the glass, then back out and the name appears ---------- */
+  function houseIntro() {
+    const c = S.company, out = S.introOuter || 'img/house-windows.jpg', inn = S.introInner || 'img/folding-interior.jpg';
+    const name = String(c.name || '').replace(/\s+Ltd\.?$/i, ''), ltd = /\sLtd\.?$/i.test(c.name || '');
+    // the last word is the big one (TriEdge); the words before it sit above in small caps
+    const words = name.split(/\s+/).filter(Boolean), last = words.pop() || name, first = words.join(' ');
+    const sub = t(S.text.tagline) || t(S.text.heroTitle);
+    // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
+    // phones get a lighter copy of the built-in video (same film, 960×540)
+    // a light WebM (and a small MP4 for browsers without WebM) made for the uploaded hero video; phones get a portrait cut
+    const HA = S.heroVideoAlt, phone = matchMedia('(max-width: 760px)').matches;
+    const alt = S.heroVideo && HA && HA.for === S.heroVideo ? (phone ? [[HA.webmM, 'video/webm; codecs=vp9'], [HA.mp4M, 'video/mp4']] : [[HA.webm, 'video/webm; codecs=vp9'], [HA.mp4, 'video/mp4']]).filter(([f]) => f) : null;
+    const vid = S.heroVideo || (S.introBuiltin === false ? '' : matchMedia('(max-width: 760px)').matches ? 'img/intro-house-m.mp4' : 'img/intro-house.mp4');
+    return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
+      <div class="hz-cam" aria-hidden="true">
+        ${vid ? `<video class="hz-v${alt ? ' alt' : ''}" ${alt ? '' : `src="${esc(src(vid))}" `}${S.heroVideo ? '' : 'poster="/img/intro-house.jpg" '}muted playsinline autoplay preload="auto">${alt ? alt.map(([f, ty]) => `<source src="${esc(src(f))}" type="${ty}">`).join('') : ''}</video>`
+          : `<img class="hz-bg" src="${esc(src(out))}" alt="">
+        <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
+        <img class="hz-b" src="${esc(src(inn))}" alt="">`}
+      </div>
+      <div class="hz-shade" aria-hidden="true"></div>
+      <div class="hz-t hz2">
+        <div class="hz2-frame">
+          <i class="hz2-c tl" aria-hidden="true"></i><i class="hz2-c tr" aria-hidden="true"></i><i class="hz2-c bl" aria-hidden="true"></i><i class="hz2-c br" aria-hidden="true"></i>
+          <h1><span class="hz-sr">${esc(c.name)}</span><span class="hz2-name" aria-hidden="true"><span class="hz2-l1"><span>${esc(first)}</span></span><span class="hz2-l2"><span>${esc(last)}${ltd ? '<sup>Ltd</sup>' : ''}</span></span></span></h1>
+        </div>
+        <div class="hz2-cta"><a class="hz2-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a><a class="hz2-ghost" href="#aluminium-systems">${L2('Explore systems', 'Δείτε τα συστήματα')}</a></div>
+      </div>
+    </section>`;
+  }
+  // start the camera move once both photos are ready (or after 2.5 s at the latest)
+  function hzStart() {
+    const sec = document.querySelector('.hz');
+    if (!sec) return;
+    const v = sec.querySelector('.hz-v');
+    if (v) {
+      // never any sound, whatever the uploaded file has (some phone browsers ignore the muted attribute from HTML)
+      v.muted = true; v.defaultMuted = true; v.volume = 0; v.setAttribute('muted', '');
+      v.addEventListener('volumechange', () => { if (!v.muted || v.volume) { v.muted = true; v.volume = 0; } });
+      // the name comes in over the last wide shot (1.6 s before the end, at the latest after 16 s); the last frame stays on screen
+      let named = false;
+      const name = () => { if (named) return; named = true; sec.classList.add('named'); };
+      sec.classList.add('go');
+      v.addEventListener('ended', name);
+      v.addEventListener('error', name);
+      v.addEventListener('timeupdate', () => { if (isFinite(v.duration) && v.currentTime >= Math.min(16, Math.max(v.duration - 1.6, v.duration * 0.86))) name(); });
+      // start only once the browser has enough of the film to play it through without stopping (at the latest after 4 s)
+      let started = false;
+      const start = () => { if (started) return; started = true; const pl = v.play(); if (pl && pl.catch) pl.catch(name); };
+      if (reduce) name();
+      else if (v.readyState >= 4) start();
+      else { v.addEventListener('canplaythrough', start, { once: true }); setTimeout(start, 4000); }
+      setTimeout(name, 20000);
+      return;
+    }
+    const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));
+    let done = false;
+    const go = () => { if (done) return; done = true; sec.classList.add('go'); };
+    Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(go);
+    setTimeout(go, 2500);
   }
 
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + quickFind() + teasers('top') + products() + teasers('rest') + processWhy() + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + quote() + reviews() + contact() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2209,6 +2289,9 @@
     fitNav();
     syncPanels();
     reveal($('#app'), renders++ > 0);
+    reelInit();
+    scInit();
+    hzStart();
     // start the 3D intro once the page has painted and the phone is free, so the first screen shows at once
     if ($('.intro')) { const go = () => { if (!$('.intro')) return; if (layerBusy()) { setTimeout(go, 800); return; } introStart(); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 400); }
     cartBadge();
@@ -2830,7 +2913,6 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.classList.contains('sq')) { runSearch(e.target.closest('[data-search]')); return; }
-    if (e.target.dataset && (e.target.dataset.qi === 'width' || e.target.dataset.qi === 'height')) { const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(qbReadItem()); return; }
     if (e.target.id === 'cfg-p' && current) { const st = CFG[current.slug]; st.touched = true; st.p = e.target.value / 100; drawCfg(current); }
   });
   document.addEventListener('focusin', (e) => { if (e.target.classList.contains('sq')) runSearch(e.target.closest('[data-search]')); });
