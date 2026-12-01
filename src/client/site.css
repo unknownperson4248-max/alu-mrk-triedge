@@ -1459,7 +1459,7 @@ html.pv .hero-copy>*,html.pv .hs-count{animation:none}
    Only colours, surfaces and shadows change here; layout stays the same.
    ===================================================================== */
 html.skin-glass{--bg:#eef2f1;--surface:#ffffff;--ink:#1b2126;--muted:#5d666d;--line:rgba(27,33,38,.1);--navy:#1f2529;--navy-deep:#171b1e;
-  --on-navy:#1b2126;--on-navy-muted:#5d666d;--silver:#7a838a;
+  --on-navy:#1b2126;--on-navy-muted:#5d666d;--silver:#5f686f;
   --glass:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.76));--glass-b:rgba(255,255,255,.95);
   --glass-sh:0 1px 0 rgba(255,255,255,.9) inset,0 24px 46px -28px rgba(24,48,40,.34),0 2px 6px -2px rgba(24,48,40,.08);
   --mint:#6fae99;--peach:#efb28e;color-scheme:light}
@@ -1510,7 +1510,7 @@ html.skin-glass .qb-shell{--qb-card:#ffffff;--qb-in:rgba(27,33,38,.035);--qb-ln:
 html.skin-glass .qb-shell :is(h2,h3,b,.qb-cat-more,.qb-measure b,.qb-check,.qb-item-n,.qb-files .qb-file){color:var(--ink)}
 html.skin-glass .qb-shell :is(small,.qb-item-m,.qb-measure small,.qb-ex,.qb-hint,.qb-sub-h,label){color:var(--muted)}
 html.skin-glass .qb-shell .f :is(input,select,textarea){background:#fff;color:var(--ink);border-color:rgba(27,33,38,.14)}
-html.skin-glass .qb-shell .f :is(input,textarea)::placeholder{color:#9aa2a8}
+html.skin-glass .qb-shell .f :is(input,textarea)::placeholder{color:#6b747b}
 html.skin-glass .qb-item{background:#fff}
 html.skin-glass .qb-sw{background:rgba(27,33,38,.15)}
 html.skin-glass .qb-cat small{color:var(--muted)}
@@ -1798,7 +1798,7 @@ html.skin-glass .mx-chips button[aria-pressed="true"]{background:var(--ink);colo
   @keyframes railOpen{0%{width:80px;opacity:0}25%{width:80px;opacity:1}100%{width:var(--mw)}}
   .mnav .sbox{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);border-radius:14px}
   .mnav .sbox input{color:#fff}.mnav .sbox input::placeholder{color:rgba(255,255,255,.6)}.mnav .sbox .ic{color:rgba(255,255,255,.7)}
-  .mnav-label{color:rgba(255,255,255,.55);letter-spacing:.2em}
+  .mnav-label{color:rgba(255,255,255,.72);letter-spacing:.2em}
   .mnav-main>li>a,.mnav-main .acc{color:#f2f4f6;border:1px solid transparent;font-size:16.5px}
   .mnav-main>li>a .ic,.mnav-main .acc>.ic{color:rgba(255,255,255,.6)}
   .mnav-main>li>a:hover,.mnav-main .acc:hover{background:rgba(255,255,255,.08)}
@@ -1809,7 +1809,7 @@ html.skin-glass .mx-chips button[aria-pressed="true"]{background:var(--ink);colo
   .mnav-main .acc-panel a{color:rgba(255,255,255,.82);position:relative}
   .mnav-main .acc-panel a::before{content:"";position:absolute;left:-18px;top:50%;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.7);transform:translateY(-50%)}
   .mnav-main .acc-panel a:hover{color:#fff}
-  .mnav-main .acc-panel small{color:rgba(255,255,255,.5)}
+  .mnav-main .acc-panel small{color:rgba(255,255,255,.7)}
   .mnav-short a{background:rgba(255,255,255,.1);color:#f2f4f6;border:1px solid rgba(255,255,255,.18)}
   .mnav-short .ic{color:#fff}
   .mnav{overflow-x:hidden}
@@ -2239,6 +2239,25 @@ button.ch-p{all:unset;box-sizing:border-box;cursor:pointer;background:var(--bg);
   .help.ai .help-ic.a .ic{animation:chbob 2.6s ease-in-out infinite!important}
   .help.ai:not(.open) .help-btn::after{animation:chring 2.4s ease-out infinite!important}
 }
+
+/* Light glass style: readable text. Gold and pale grey text that was too faint on the light background is drawn in a
+   deeper shade of the same accent colour (follows the admin colour) and a bolder weight. Dark style is unchanged. */
+html.skin-glass{--accent-text:color-mix(in srgb,var(--accent) 50%,var(--ink))}
+html.skin-glass :is(.qb-pill,.qb-link,.rv-rate .link-sm,.pcat-b .link-sm,.ab-partner .link-sm,.ab-two .link-sm,.about-more,.qb-check small a,.qb-pnote a,.al-foot,.al-switch small,.alp-card>b,.msk-b small,.pf-n,.pj-jump small,.sx-more,.px-f,.bx-no){color:var(--accent-text);font-weight:600}
+html.skin-glass .pj-no{color:var(--accent-text)}
+html.skin-glass .ab-tag{color:var(--accent-text)!important;font-weight:600}
+html.skin-glass .qb-more summary{color:var(--ink);font-weight:600}
+html.skin-glass .qb-more summary small{color:var(--muted);font-weight:500}
+html.skin-glass .qb-opt{opacity:1;color:var(--muted)}
+html.skin-glass ::placeholder{color:#6b747b;opacity:1}
+html.skin-glass .sp-band p{color:#3d454b}
+html.skin-glass .sp-band .btn-ghost{color:var(--ink)}
+html.skin-glass .link-sm,html.skin-glass .chips button{font-weight:600}
+/* labels over photos stay light */
+html.skin-glass .work-b small{color:rgba(255,255,255,.85);font-weight:600}
+html.skin-glass :is(.pg-hero-t,.ab-hero) .eyebrow{color:rgba(255,255,255,.88)}
+html.skin-glass .qb-model-t span{color:var(--muted)}
+html.skin-glass .qb-more summary .ic{color:var(--accent-text)}
 
 /* Server-rendered home content (src/ssr.js). site.js replaces it with the interactive page; while the script loads it
    stays hidden so the first screen looks as before. Without JavaScript (or if the script fails) it is shown as a plain page. */
