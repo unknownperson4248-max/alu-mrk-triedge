@@ -16,6 +16,10 @@ hash are stored in Workers KV (binding `KV`).
 - **Hero slides**: photos and captions for the slideshow at the top.
 - **Latest work**: add finished jobs (photos, title, category, month, place). New work goes first on the
   website with a NEW label for 45 days; gallery categories drive the filter buttons.
+  Each job has a **Type of photos**: our completed project, or concept/inspiration (stock or AI images are
+  labelled "Inspiration" on the website). Built-in pictures count as inspiration unless marked otherwise.
+  Optional **case study** texts (challenge, solution, systems and finishes, how the project ran) show on the
+  project page; write only what really happened on the job.
 - **Systems**: show/hide, order, names, descriptions, photos, gallery, features, technical
   specifications, configurator type, applications and a PDF brochure. Empty spec values show
   "On request" on the site.
@@ -34,6 +38,15 @@ hash are stored in Workers KV (binding `KV`).
 the photo). Nothing is sent automatically.
 - **Images & files**: upload photos (resized in the browser before upload) and PDFs.
 - **Password**: change the admin password.
+
+## Website structure (Beyond the Frame)
+
+Homepage: hero, brand introduction (our team / specialist partners), residential and commercial panels,
+system explorer, materials and finish studio, project process, projects and inspiration, why work with us,
+reviews, project enquiry, footer. Pages: `#residential`, `#commercial`, `#systems`, `#products`,
+`#aluminium-systems`, each system and model, `#gallery`, project pages, `#about-us`, `#privacy`.
+Texts that are not in the admin panel live in `BT` (English and Greek) in `src/client/site.client.js`.
+The 3D intro is kept but off; set `heroMode` to `'3d'` in the saved site to use it again.
 
 ## Project layout
 

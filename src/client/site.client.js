@@ -258,7 +258,7 @@
   }
 
   function langSelect() {
-    return `<div class="lsel"><button type="button" class="lsel-btn" aria-expanded="false" aria-haspopup="true" aria-label="Language">${icon('globe')}<span>${lang === 'el' ? 'ΕΛ' : 'EN'}</span>${icon('chev')}</button>
+    return `<div class="lsel"><button type="button" class="lsel-btn" aria-expanded="false" aria-haspopup="true" aria-label="${lang === 'el' ? 'ΕΛ' : 'EN'} · ${lang === 'el' ? 'Γλώσσα' : 'Language'}">${icon('globe')}<span>${lang === 'el' ? 'ΕΛ' : 'EN'}</span>${icon('chev')}</button>
       <div class="lsel-menu" role="menu" hidden><button type="button" role="menuitemradio" data-lang="en" aria-checked="${lang === 'en'}">English</button><button type="button" role="menuitemradio" data-lang="el" aria-checked="${lang === 'el'}">Ελληνικά</button></div></div>`;
   }
 
@@ -272,7 +272,7 @@
     return `<div class="sprog" id="sprog" aria-hidden="true"></div><header class="hdr" id="hdr">
       <div class="topbar"><div class="wrap topbar-in"><div class="tb-l">${tb}</div>${socialLinks('tb-r')}</div></div>
       <div class="wrap nav">
-        <a class="brand" href="#top" aria-label="${esc(c.name)}"><img class="logo-l" src="/img/logo-light.png" alt="${esc(c.name)}" width="98" height="46"><img class="logo-d" src="/img/logo-dark.png" alt="" width="98" height="46"></a>
+        <a class="brand" href="#top" aria-label="${esc(c.name)}"><img class="logo-l" src="/img/logo-light.png" alt="${esc(c.name)}" width="98" height="46" loading="lazy"><img class="logo-d" src="/img/logo-dark.png" alt="" width="98" height="46"></a>
         <nav class="links" aria-label="Main">
           <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('systems')}${icon('chev')}</button><a href="#residential">${b('res_eb')}</a><a href="#commercial">${b('com_eb')}</a><a href="#projects">${b('pj_h')}</a><a href="#about-us">${u('about')}</a>
         </nav>
@@ -349,27 +349,7 @@
   }
 
   // phone only: key points as small tiles right under the hero
-  function featsM() {
-    const v = (S.values || []).filter((x) => t(x.title));
-    return v.length ? `<div class="feats-m"><div class="wrap"><ul>${v.map((x) => `<li>${icon(x.icon)}<span>${esc(t(x.title))}</span></li>`).join('')}</ul></div></div>` : '';
-  }
 
-  function cats() {
-    const list = sys();
-    return `<section class="cats" id="systems" aria-label="${u('systems_eyebrow')}">
-      <div class="wrap cats-head"><p class="eyebrow">${u('systems_eyebrow')}</p></div>
-      <div class="wrap cats-wrap">
-        <button type="button" class="rail-btn prev" data-rail="-1" aria-label="Previous">${icon('back')}</button>
-        <div class="rail rv-kids" id="rail">${list
-          .map(
-            (s, i) => `<a class="card" style="--i:${Math.min(i, 6)}" href="#${esc(s.slug)}"><img src="${esc(src(s.image))}" alt="" loading="${i < 6 ? 'eager' : 'lazy'}"><span class="card-n">${esc(t(s.name))}${icon('arrow')}</span></a>`
-          )
-          .join('')}</div>
-        <button type="button" class="rail-btn next" data-rail="1" aria-label="Next">${icon('arrow')}</button>
-        <div class="rail-prog" aria-hidden="true"><i></i></div>
-      </div>
-    </section>`;
-  }
 
   /* ---------- aluminium profile systems (models) ---------- */
   const prods = () => (S.products || []).filter((x) => x && x.visible !== false && x.model);
@@ -542,17 +522,6 @@
 
 
 
-  function quickFind() {
-    const list = sys();
-    if (!list.length) return '';
-    const el = lang === 'el';
-    return `<section class="qf"><div class="wrap">
-      <p class="eyebrow">${el ? 'Βρείτε γρήγορα' : 'Find it fast'}</p><h2 class="qf-h">${el ? 'Τι ψάχνετε;' : 'What are you looking for?'}</h2>
-      <div class="qf-grid rv-kids">${list.map((x, i) => { const n = sysList(x.slug).length; return `<a class="qf-t" style="--i:${Math.min(i, 9)}" href="#${esc(x.slug)}"><i>${icon(sysIcon(x))}</i><b>${esc(t(x.name))}</b><small>${n ? `${n} ${u('al_products')}` : esc(t(x.short)).slice(0, 40)}</small></a>`; }).join('')}
-        ${works().length ? `<a class="qf-t" style="--i:${Math.min(list.length, 9)}" href="#gallery"><i>${icon('images')}</i><b>${u('m_projects')}</b><small>${works().length} ${el ? 'έργα' : 'jobs'}</small></a>` : ''}
-        <a class="qf-t qf-q" style="--i:${Math.min(list.length + 1, 9)}" href="#quote"><i>${icon('file')}</i><b>${u('get_quote')}</b><small>${el ? 'Δωρεάν, χωρίς δέσμευση' : 'Free, no obligation'}</small></a>
-      </div></div></section>`;
-  }
   /* ---------- customer account ---------- */
   let ACCT = { user: null, reqs: [], mode: 'login', err: '', busy: false };
   async function acctLoad() {
@@ -605,17 +574,6 @@
     ACCT.busy = false;
     $('#acct').innerHTML = acctSheet();
   });
-  function products() {
-    const G = prodGroups();
-    if (!G.length) return '';
-    return `<section class="prods" id="products"><div class="wrap">
-      <div class="proj-head rv"><div><p class="eyebrow">${u('prod_eyebrow')}</p><h2>${u('prod_title')}</h2><p class="prods-sub">${u('prod_sub')}</p></div></div>
-      <div class="pcat-grid rv-kids">${G.map((g, k) => `<a class="pcat" style="--i:${k}" href="#models-${esc(g.id)}">
-        <span class="pcat-art">${catArt(g.id)}<span class="pcat-n">${nModels(g.list.length)}</span></span>
-        <span class="pcat-b"><b class="pcat-h">${esc(g.name)}</b><span class="pcat-m">${g.list.map((x) => esc(x.model)).join(' · ')}</span><span class="link-sm">${u('view_models')}${icon('arrow')}</span></span>
-      </a>`).join('')}</div>
-    </div></section>`;
-  }
   function productPage(x) {
     const specs = (x.specs || []).filter((r) => t(r.label) && String(r.value || '').trim());
     const apps = (x.applications || []).map(t).filter(Boolean);
@@ -652,24 +610,6 @@
   }
 
   /* ---------- about: image (with video button), text, key points ---------- */
-  function about() {
-    const img = S.aboutImage || 'img/alu-profiles.jpg';
-    const v = (S.values || []).filter((x) => t(x.title));
-    const stats = (S.stats || []).filter((x) => String(x.value || '').trim());
-    return `<section class="about" id="about">
-      <div class="about-grid">
-        <figure class="about-media rv">${S.aboutVideo ? `<video src="${esc(src(S.aboutVideo))}" poster="${esc(src(img))}" muted loop autoplay playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(src(img))}" alt="" loading="lazy">`}${S.heroVideo && !S.aboutVideo ? `<button type="button" class="about-play" data-video aria-label="${u('watch')}">${icon('play')}</button>` : ''}</figure>
-        <div class="about-text rv">
-          <p class="eyebrow">${u('about_eyebrow')} ${esc(S.company.name)}</p>
-          <h2>${esc(t(S.text.introTitle))}</h2>
-          <p>${esc(t(S.text.introBody))}</p>
-          <a class="link-sm about-more" href="#about-us">${u('ab_more')}${icon('arrow')}</a>
-        </div>
-        ${v.length ? `<ul class="about-feats rv-kids">${v.slice(0, 4).map((x, i) => `<li style="--i:${i}">${icon(x.icon)}<span>${esc(t(x.title))}</span></li>`).join('')}</ul>` : ''}
-      </div>
-      <div class="wrap">${stats.length ? `<ul class="about-stats rv-kids">${stats.map((x, i) => `<li style="--i:${i}"><b data-count="${esc(x.value)}">${esc(x.value)}</b><span>${esc(t(x.label))}</span></li>`).join('')}</ul>` : ''}${founder()}</div>
-    </section>`;
-  }
 
   /* ---------- About us page ---------- */
   function aboutPage() {
@@ -678,7 +618,7 @@
     const stats = (S.stats || []).filter((x) => String(x.value || '').trim());
     const steps = [['ab_s1', 'ab_s1b', 'ruler'], ['ab_s2', 'ab_s2b', 'palette'], ['ab_s3', 'ab_s3b', 'layers'], ['ab_s4', 'ab_s4b', 'check']];
     return `<div class="sp-bar"><div class="wrap">
-        <a class="sp-back" href="#tz-about">${icon('back')}${u('back_home')}</a>
+        <a class="sp-back" href="#about">${icon('back')}${u('back_home')}</a>
         <span class="sp-title">${u('ab_title')}</span>
         <a class="btn btn-accent" href="#quote">${u('quote')}</a>
       </div></div>
@@ -713,33 +653,10 @@
   };
 
   /* ---------- home: one short block per page, each opens its own page ---------- */
-  function teaser(o) {
-    return `<section class="tz${o.flip ? ' flip' : ''}" id="tz-${o.id}"><div class="wrap tz-in">
-      <a class="tz-media" href="#${o.href}" tabindex="-1" aria-hidden="true"><img src="${esc(src(o.img))}" alt="" loading="lazy"></a>
-      <div class="tz-text">
-        <p class="eyebrow">${esc(o.eyebrow)}</p>
-        <h2>${esc(o.title)}</h2>
-        <p>${esc(o.body)}</p>
-        ${o.extra || ''}
-        <a class="tz-btn" href="#${o.href}"><span>${u('discover')}</span><i>${icon('arrow')}</i></a>
-      </div>
-    </div></section>`;
-  }
-  function teasers(part) {
-    const out = [], P = prods(), W = works(), list = sys();
-    const stats = (S.stats || []).filter((x) => String(x.value || '').trim()).slice(0, 3);
-    if (list.length) out.push({ id: 'systems', href: 'systems', img: list[0].image, eyebrow: u('systems_eyebrow'), title: u('m_systems'), body: t(S.text.systemsSub) || u('pg_sys_b'),
-      extra: `<ul class="tz-tags">${list.slice(0, 6).map((x) => `<li><a href="#${esc(x.slug)}">${esc(t(x.name))}</a></li>`).join('')}</ul>` });
-    out.push({ id: 'about', href: 'about-us', img: S.aboutImage || 'img/alu-profiles.jpg', eyebrow: `${u('about_eyebrow')} ${S.company.name}`, title: u('m_about'), body: t(S.text.introBody) || t(S.text.introTitle),
-      extra: stats.length ? `<ul class="tz-stats">${stats.map((x) => `<li><b data-count="${esc(x.value)}">${esc(x.value)}</b><span>${esc(t(x.label))}</span></li>`).join('')}</ul>` : '' });
-    if (W.length) out.push({ id: 'gallery', href: 'gallery', img: W[0].images[0], eyebrow: u('gal_eyebrow'), title: u('gallery'), body: u('gal_page_sub'),
-      extra: `<div class="tz-thumbs">${W.slice(1, 4).map((w) => `<img src="${esc(src(w.images[0]))}" alt="" loading="lazy">`).join('')}</div>` });
-    return out.map((o, i) => ({ ...o, flip: i % 2 === 1 })).filter((o) => (part === 'top' ? o.id === 'systems' : o.id !== 'systems')).map(teaser).join('');
-  }
 
   /* ---------- page hero shared by the systems, profile systems and gallery pages ---------- */
   function pgHero(img, eyebrow, h1, h2, body) {
-    return `<section class="pg-hero"><img src="${esc(src(img))}" alt=""><div class="pg-hero-t"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(h1)}</h1></div></section>
+    return `<section class="pg-hero"><img src="${esc(src(img))}" alt="">${illus(img)}<div class="pg-hero-t"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(h1)}</h1></div></section>
       <section class="pg-card-w"><div class="wrap"><div class="pg-card"><h2>${esc(h2)}</h2><p>${esc(body)}</p></div></div></section>`;
   }
   function pgBar(back, title) {
@@ -751,7 +668,7 @@
   }
   function systemsPage() {
     const list = sys();
-    return `${pgBar('tz-systems', u('m_systems'))}
+    return `${pgBar('explorer', u('m_systems'))}
       ${pgHero(S.heroImage || list[0].image, u('systems_eyebrow'), u('m_systems'), t(S.text.systemsTitle) || u('m_systems'), t(S.text.systemsSub) || u('pg_sys_b'))}
       <section class="pg-body"><div class="wrap"><div class="sys-grid rv-kids">${list.map((x, i) => `<a class="card" style="--i:${Math.min(i, 8)}" href="#${esc(x.slug)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span class="card-n">${esc(t(x.name))}${icon('arrow')}</span></a>`).join('')}</div></div></section>
       ${footerMini()}`;
@@ -759,7 +676,7 @@
   function productsPage() {
     const L = prods(), used = new Set(L.map((x) => x.cat));
     const cats = (S.productCats || []).filter((c) => used.has(c.id));
-    return `${pgBar('tz-products', u('products'))}
+    return `${pgBar('explorer', u('products'))}
       ${pgHero(L[0].image, u('prod_eyebrow'), u('products'), u('pg_prod_h'), u('prod_sub'))}
       <section class="pg-body"><div class="wrap">
         ${cats.length > 1 ? `<div class="chips" role="group" aria-label="${u('products')}">${[{ id: 'all', name: u('all_products') }, ...cats.map((c) => ({ id: c.id, name: t(c.name) }))].map((c) => `<button type="button" data-pf="${esc(c.id)}" aria-pressed="${pf === c.id}">${esc(c.name)}</button>`).join('')}</div>` : ''}
@@ -827,17 +744,9 @@
     const tag = L.every(isReal) ? '' : `<p class="pj-insp">${b('pj_insp')}: ${esc(b('illus'))}</p>`;
     return tag + (rows.length ? `<dl class="pj-case">${rows.map(([h, v]) => `<div><dt>${esc(h)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '');
   }
-  function projects() {
-    if (!works().length) return '';
-    return `<section class="projects" id="projects">
-      <div class="wrap proj-head rv"><div><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${u('gal_title')}</h2></div><a class="link-sm" href="#gallery">${u('gal_view')}${icon('arrow')}</a></div>
-      <div class="wrap">${chips('home')}</div>
-      <div class="work-grid home rv-kids" id="work-home">${workList('home')}</div>
-    </section>`;
-  }
   function galleryPage() {
     return `<div class="sp-bar"><div class="wrap">
-        <a class="sp-back" href="#tz-gallery">${icon('back')}${u('back_home')}</a>
+        <a class="sp-back" href="#projects">${icon('back')}${u('back_home')}</a>
         <span class="sp-title">${u('gallery')}</span>
         <a class="btn btn-accent" href="#quote">${u('quote')}</a>
       </div></div>
@@ -846,11 +755,6 @@
       ${footerMini()}`;
   }
 
-  function band() {
-    return `<section class="band"><div class="wrap band-grid">
-      <div class="band-cta rv"><span class="band-ic">${icon('handshake')}</span><div><h3>${u('band_title')}</h3><p>${u('band_body')}</p></div><a class="btn btn-accent" href="#quote">${u('contact_us')}${icon('arrow')}</a></div>
-    </div></section>`;
-  }
 
   /* ---------- reviews (Play Store style: Google sign-in, one review per account, shown at once) ---------- */
   const reviewsList = () => (S.reviews || []).filter((r) => r && String(r.text || '').trim() && String(r.name || '').trim());
@@ -1855,7 +1759,7 @@
           <span class="intro-rule" aria-hidden="true"></span>
           ${sub ? `<p class="intro-sub">${esc(sub)}</p>` : ''}
           <a class="intro-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a>
-          <a class="intro-cue" href="#tz-systems" aria-label="${u('discover')}"><i></i><i></i></a>
+          <a class="intro-cue" href="#about" aria-label="${u('discover')}"><i></i><i></i></a>
         </div>
         <a class="intro-side l" href="#systems">${u('qg_windows')}</a>
         <a class="intro-side r" href="${d ? '#' + esc(d.id) : '#products'}">${u('qg_doors')}</a>
@@ -2681,6 +2585,7 @@
     if (h === 'systems' && sys().length) { openList('systems', first); return; }
     if (h === 'privacy') { openList('privacy', first); return; }
     if (h === 'residential' || h === 'commercial') { openList(h, first); return; }
+    if (h === 'products' && prods().length) { openList('products', first); return; }
     if (h.startsWith('project-') && projWorks(h.slice(8)).length) { openList(h, first); return; }
     if ((h === 'aluminium-systems' && ALS().length) || (h.startsWith('alp-') && alProd(h.slice(4))) || (h.startsWith('al-') && alSys(h.slice(3)))) { openList(h, first); return; }
     if (h.startsWith('models-') && prodGroups().some((g) => 'models-' + g.id === h)) { openList(h, first); return; }
@@ -2975,7 +2880,7 @@
   function previewTo(t) {
     // home sections that moved to their own pages
     if (/^\.founder/.test(t)) t = 'about-us';
-    else if (/#about$/.test(t)) t = '#tz-about';
+    else if (/#about$/.test(t)) t = '#about';
     else t = { '#projects': works().length ? 'gallery' : 'top', '#systems': 'systems' }[t] || t;
     if (byProd(t) || bySlug(t) || ['gallery', 'all-reviews', 'about-us', 'systems'].includes(t)) { if (location.hash === '#' + t) route(true); else location.hash = t; return; }
     if (layerBusy() || location.hash) { history.replaceState(null, '', location.pathname + location.search); route(true); }
