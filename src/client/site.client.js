@@ -1588,15 +1588,15 @@
       const mp = qsModel(d);
       if (mp && QS_DESIGN[d.grp] && QS_DESIGN[d.grp].some((x) => x[0] === mp.design)) {
         if (!d.designSet) { d.design = mp.design; d.opening = qsT(qsDesign(d)); }
-        if (!d.colour && mp.col != null) d.colour = u('colour_opts')[mp.col];
-        if (!d.glass && mp.gl != null) d.glass = u('glass_opts')[mp.gl];
+        if (!d.colourSet && mp.col != null) d.colour = u('colour_opts')[mp.col];
+        if (!d.glassSet && mp.gl != null) d.glass = u('glass_opts')[mp.gl];
       }
       qbRender(); if (first) qbGo('#qb-spec');
     } else if (a === 'stype') { const d = qbReadItem(); d.cat = el.dataset.c; qbRender(); }
     else if (a === 'design' || a === 'qcol' || a === 'qgl') {
       const d = qbReadItem(), v = el.dataset.v;
       if (a === 'design') { const was = d.design; d.design = v; d.designSet = 1; d.opening = qsT(qsDesign(d)); if (d.grp === 'doors' && (was === 'glazed') !== (v === 'glazed')) { qbRender(); return; } }
-      else if (a === 'qcol') d.colour = v; else d.glass = v;
+      else if (a === 'qcol') d.colour = v; else { d.glass = v; d.glassSet = 1; }
       $$(`[data-qb="${a}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
       const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d);
       qbSave();
@@ -3092,7 +3092,7 @@
   document.addEventListener('focusin', (e) => { if (e.target.classList.contains('sq')) runSearch(e.target.closest('[data-search]')); });
   document.addEventListener('change', async (e) => {
     if (e.target.matches('[data-qb-measure]')) { const d = qbReadItem(); d.measure = e.target.checked ? 1 : 0; qbRender(); const f = $(d.measure ? '#qi-q' : '#qi-w'); if (f) f.focus({ preventScroll: true }); return; }
-    if (e.target.matches('[data-qcol]')) { const d = qbReadItem(); d.colour = e.target.value; const dot = $('#qs-dot'); if (dot) dot.style.background = qsDot(d.colour); const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d); qbSave(); return; }
+    if (e.target.matches('[data-qcol]')) { const d = qbReadItem(); d.colour = e.target.value; d.colourSet = 1; const dot = $('#qs-dot'); if (dot) dot.style.background = qsDot(d.colour); const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d); qbSave(); return; }
     if (e.target.dataset && e.target.dataset.qi) { qbReadItem(); qbSave(); return; }
     if (e.target.dataset && e.target.dataset.qc) { qbReadCust(); qbSave(); return; }
     if (e.target.id === 'qb-file' && e.target.files[0]) { const d = qbReadItem(); const f = await qbUpload(e.target.files[0]); if (f) { d.files = [...(d.files || []), f].slice(0, 3); qbRender(); } return; }
