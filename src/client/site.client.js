@@ -66,13 +66,13 @@
       rv_sort_rel: 'Most relevant', rv_sort_new: 'Newest', rv_none_filter: 'No reviews with this rating yet.', rv_page_sub: 'Reviews from customers signed in with a Google account.', rv_photo_n: 'Photo {n}', rv_hidden: 'This review is hidden by the company.',
       rev_send: 'Send review', rev_thanks: 'Thank you! Your review will appear on the website after we check it.', rev_need: 'Please choose a rating, add your name and write a few words.',
       help: 'Need help?', help_quote: 'Request a quote', help_email: 'Email us', help_call: 'Call us', close_help: 'Close',
-      gal_eyebrow: 'Latest work', gal_title: 'Recently completed projects', gal_view: 'View full gallery', gallery: 'Gallery', all: 'All', new_label: 'New',
-      gal_page_title: 'Our work', gal_page_sub: 'New projects are added here as we complete them.', back_home: 'Back to website', no_work: 'No projects in this category yet.', photos: 'photos', home: 'Home', projects: 'Projects', m_projects: 'Gallery', get_quote: 'Get a quote',
+      gal_eyebrow: 'Latest work', gal_title: 'Projects and inspiration', gal_view: 'View full gallery', gallery: 'Gallery', all: 'All', new_label: 'New',
+      gal_page_title: 'Our work', gal_page_sub: 'Our completed projects are marked as such. Pictures marked Inspiration are illustrations of what these systems can do, not our work.', back_home: 'Back to website', no_work: 'No projects in this category yet.', photos: 'photos', home: 'Home', projects: 'Projects', m_projects: 'Gallery', get_quote: 'Get a quote',
       proj_eyebrow: 'Our projects', proj_title: 'Iconic projects. Lasting impact.', proj_body: 'A selection of our aluminium and glass work for homes, offices and shops.', view_projects: 'View all projects',
       band_title: 'Let’s build something great together', band_body: 'Get a free consultation and quote today.', contact_us: 'Contact us', quick_links: 'Quick links', follow: 'Follow us', contact_info: 'Contact info',
       search_ph: 'Search, e.g. sliding doors', no_results: 'No results for “{q}”.', popular: 'Popular searches', chips: ['Sliding', 'Windows', 'Doors', 'Folding', 'Glass'],
       hero_eyebrow: 'Windows · Doors · Glass', explore_systems: 'Explore our products', watch: 'Watch video',
-      discover: 'Discover more', privacy_l: 'Privacy notice', privacy_upd: 'Last updated', privacy_read: 'Read our privacy notice', model1: 'model', models: 'models', view_models: 'View models', choose_model: 'Choose a model to see its details or add it to your quotation.', pg_sys_b: 'Windows, doors, sliding systems, glass and more. Pick a system to see how it works.', pg_prod_h: 'Discover our profile systems', pg_gal_h: 'Projects we have completed', ab_title: 'About us', ab_more: 'More about us', ab_values: 'What we stand for', ab_how: 'How we work', ab_how_sub: 'One team from the first measurement to the final seal.', ab_s1: 'Measure', ab_s1b: 'We visit, survey and measure every opening on site.', ab_s2: 'Design', ab_s2b: 'We choose the right system, glass and finish with you.', ab_s3: 'Fabricate', ab_s3b: 'Your windows and doors are made to measure.', ab_s4: 'Install', ab_s4b: 'Our own team installs and seals everything.', ab_partner: 'Our profiles', ab_partner_b: 'We work with aluminium profile systems supplied by MUSKITA.', ab_partner_l: 'See the profile systems', ab_cta_b: 'Tell us about your project and get a written quotation.', about_eyebrow: 'About', survey: 'Book a free site survey', systems_eyebrow: 'Aluminium systems', explore: 'Explore system',
+      discover: 'Discover more', privacy_l: 'Privacy notice', privacy_upd: 'Last updated', privacy_read: 'Read our privacy notice', model1: 'model', models: 'models', view_models: 'View models', choose_model: 'Choose a model to see its details or add it to your quotation.', pg_sys_b: 'Windows, doors, sliding systems, glass and more. Pick a system to see how it works.', pg_prod_h: 'Discover our profile systems', pg_gal_h: 'Projects and inspiration', ab_title: 'About us', ab_more: 'More about us', ab_values: 'What we stand for', ab_how: 'How we work', ab_how_sub: 'One team from the first measurement to the final seal.', ab_s1: 'Measure', ab_s1b: 'We visit, survey and measure every opening on site.', ab_s2: 'Design', ab_s2b: 'We choose the right system, glass and finish with you.', ab_s3: 'Fabricate', ab_s3b: 'Your windows and doors are made to measure.', ab_s4: 'Install', ab_s4b: 'Our own team installs and seals everything.', ab_partner: 'Our profiles', ab_partner_b: 'We work with aluminium profile systems supplied by MUSKITA.', ab_partner_l: 'See the profile systems', ab_cta_b: 'Tell us about your project and get a written quotation.', about_eyebrow: 'About', survey: 'Book a free site survey', systems_eyebrow: 'Aluminium systems', explore: 'Explore system',
       all_systems: 'All systems', system_n: 'System {n} / {t}', overview: 'Overview', features: 'Features', specs: 'Specifications',
       config: 'Configurator', gallery: 'Gallery', related: 'Related systems', applications: 'Applications',
       on_request: 'On request', specs_note: 'Values depend on the size and design of each project. Ask us for the technical sheet.',
@@ -136,13 +136,13 @@
       rv_sort_rel: 'Πιο σχετικές', rv_sort_new: 'Νεότερες', rv_none_filter: 'Δεν υπάρχουν ακόμη κριτικές με αυτή τη βαθμολογία.', rv_page_sub: 'Κριτικές από πελάτες συνδεδεμένους με λογαριασμό Google.', rv_photo_n: 'Φωτογραφία {n}', rv_hidden: 'Αυτή η κριτική έχει αποκρυφτεί από την εταιρεία.',
       rev_send: 'Αποστολή κριτικής', rev_thanks: 'Ευχαριστούμε! Η κριτική σας θα εμφανιστεί στην ιστοσελίδα μετά από έλεγχο.', rev_need: 'Επιλέξτε βαθμολογία, γράψτε το όνομά σας και λίγα λόγια.',
       help: 'Χρειάζεστε βοήθεια;', help_quote: 'Ζητήστε προσφορά', help_email: 'Στείλτε email', help_call: 'Καλέστε μας', close_help: 'Κλείσιμο',
-      gal_eyebrow: 'Πρόσφατα έργα', gal_title: 'Έργα που ολοκληρώσαμε πρόσφατα', gal_view: 'Δείτε όλα τα έργα', gallery: 'Έργα', all: 'Όλα', new_label: 'Νέο',
-      gal_page_title: 'Τα έργα μας', gal_page_sub: 'Εδώ προσθέτουμε τα νέα έργα μόλις ολοκληρωθούν.', back_home: 'Πίσω στην ιστοσελίδα', no_work: 'Δεν υπάρχουν ακόμη έργα σε αυτή την κατηγορία.', photos: 'φωτογραφίες', home: 'Αρχική', projects: 'Έργα', m_projects: 'Έργα', get_quote: 'Ζητήστε προσφορά',
+      gal_eyebrow: 'Πρόσφατα έργα', gal_title: 'Έργα και έμπνευση', gal_view: 'Δείτε όλα τα έργα', gallery: 'Έργα', all: 'Όλα', new_label: 'Νέο',
+      gal_page_title: 'Τα έργα μας', gal_page_sub: 'Τα ολοκληρωμένα έργα μας επισημαίνονται ως τέτοια. Οι εικόνες με την ένδειξη Έμπνευση δείχνουν τι μπορούν να κάνουν αυτά τα συστήματα· δεν είναι δουλειά μας.', back_home: 'Πίσω στην ιστοσελίδα', no_work: 'Δεν υπάρχουν ακόμη έργα σε αυτή την κατηγορία.', photos: 'φωτογραφίες', home: 'Αρχική', projects: 'Έργα', m_projects: 'Έργα', get_quote: 'Ζητήστε προσφορά',
       proj_eyebrow: 'Τα έργα μας', proj_title: 'Εμβληματικά έργα. Διαρκές αποτύπωμα.', proj_body: 'Επιλογή από τις κατασκευές μας σε αλουμίνιο και γυαλί για σπίτια, γραφεία και καταστήματα.', view_projects: 'Όλα τα έργα',
       band_title: 'Ας φτιάξουμε κάτι σπουδαίο μαζί', band_body: 'Ζητήστε δωρεάν συμβουλή και προσφορά σήμερα.', contact_us: 'Επικοινωνία', quick_links: 'Σύνδεσμοι', follow: 'Ακολουθήστε μας', contact_info: 'Στοιχεία επικοινωνίας',
       search_ph: 'Αναζήτηση, π.χ. συρόμενες πόρτες', no_results: 'Δεν βρέθηκαν αποτελέσματα για «{q}».', popular: 'Δημοφιλείς αναζητήσεις', chips: ['Συρόμενα', 'Παράθυρα', 'Πόρτες', 'Πτυσσόμενα', 'Γυαλί'],
       hero_eyebrow: 'Παράθυρα · Πόρτες · Γυαλί', explore_systems: 'Δείτε τα προϊόντα μας', watch: 'Δείτε το βίντεο',
-      discover: 'Δείτε περισσότερα', privacy_l: 'Πολιτική απορρήτου', privacy_upd: 'Τελευταία ενημέρωση', privacy_read: 'Διαβάστε την πολιτική απορρήτου', model1: 'μοντέλο', models: 'μοντέλα', view_models: 'Δείτε τα μοντέλα', choose_model: 'Επιλέξτε μοντέλο για να δείτε λεπτομέρειες ή να το προσθέσετε στην προσφορά σας.', pg_sys_b: 'Παράθυρα, πόρτες, συρόμενα, γυαλί και άλλα. Διαλέξτε ένα σύστημα για να δείτε πώς λειτουργεί.', pg_prod_h: 'Ανακαλύψτε τα συστήματα προφίλ μας', pg_gal_h: 'Έργα που έχουμε ολοκληρώσει', ab_title: 'Η εταιρεία', ab_more: 'Περισσότερα για εμάς', ab_values: 'Τι πρεσβεύουμε', ab_how: 'Πώς δουλεύουμε', ab_how_sub: 'Μία ομάδα από την πρώτη μέτρηση μέχρι την τελική σφράγιση.', ab_s1: 'Μέτρηση', ab_s1b: 'Επισκεπτόμαστε τον χώρο και μετράμε κάθε άνοιγμα.', ab_s2: 'Σχεδιασμός', ab_s2b: 'Επιλέγουμε μαζί σας σύστημα, γυαλί και φινίρισμα.', ab_s3: 'Κατασκευή', ab_s3b: 'Τα παράθυρα και οι πόρτες σας κατασκευάζονται στα μέτρα σας.', ab_s4: 'Τοποθέτηση', ab_s4b: 'Η δική μας ομάδα τοποθετεί και σφραγίζει τα πάντα.', ab_partner: 'Τα προφίλ μας', ab_partner_b: 'Συνεργαζόμαστε με συστήματα προφίλ αλουμινίου της MUSKITA.', ab_partner_l: 'Δείτε τα συστήματα προφίλ', ab_cta_b: 'Πείτε μας για το έργο σας και λάβετε γραπτή προσφορά.', about_eyebrow: 'Σχετικά με την', survey: 'Κλείστε δωρεάν αυτοψία', systems_eyebrow: 'Συστήματα αλουμινίου', explore: 'Δείτε το σύστημα',
+      discover: 'Δείτε περισσότερα', privacy_l: 'Πολιτική απορρήτου', privacy_upd: 'Τελευταία ενημέρωση', privacy_read: 'Διαβάστε την πολιτική απορρήτου', model1: 'μοντέλο', models: 'μοντέλα', view_models: 'Δείτε τα μοντέλα', choose_model: 'Επιλέξτε μοντέλο για να δείτε λεπτομέρειες ή να το προσθέσετε στην προσφορά σας.', pg_sys_b: 'Παράθυρα, πόρτες, συρόμενα, γυαλί και άλλα. Διαλέξτε ένα σύστημα για να δείτε πώς λειτουργεί.', pg_prod_h: 'Ανακαλύψτε τα συστήματα προφίλ μας', pg_gal_h: 'Έργα και έμπνευση', ab_title: 'Η εταιρεία', ab_more: 'Περισσότερα για εμάς', ab_values: 'Τι πρεσβεύουμε', ab_how: 'Πώς δουλεύουμε', ab_how_sub: 'Μία ομάδα από την πρώτη μέτρηση μέχρι την τελική σφράγιση.', ab_s1: 'Μέτρηση', ab_s1b: 'Επισκεπτόμαστε τον χώρο και μετράμε κάθε άνοιγμα.', ab_s2: 'Σχεδιασμός', ab_s2b: 'Επιλέγουμε μαζί σας σύστημα, γυαλί και φινίρισμα.', ab_s3: 'Κατασκευή', ab_s3b: 'Τα παράθυρα και οι πόρτες σας κατασκευάζονται στα μέτρα σας.', ab_s4: 'Τοποθέτηση', ab_s4b: 'Η δική μας ομάδα τοποθετεί και σφραγίζει τα πάντα.', ab_partner: 'Τα προφίλ μας', ab_partner_b: 'Συνεργαζόμαστε με συστήματα προφίλ αλουμινίου της MUSKITA.', ab_partner_l: 'Δείτε τα συστήματα προφίλ', ab_cta_b: 'Πείτε μας για το έργο σας και λάβετε γραπτή προσφορά.', about_eyebrow: 'Σχετικά με την', survey: 'Κλείστε δωρεάν αυτοψία', systems_eyebrow: 'Συστήματα αλουμινίου', explore: 'Δείτε το σύστημα',
       all_systems: 'Όλα τα συστήματα', system_n: 'Σύστημα {n} / {t}', overview: 'Επισκόπηση', features: 'Χαρακτηριστικά', specs: 'Τεχνικά στοιχεία',
       config: 'Διαμόρφωση', gallery: 'Φωτογραφίες', related: 'Σχετικά συστήματα', applications: 'Εφαρμογές',
       on_request: 'Κατόπιν αιτήματος', specs_note: 'Οι τιμές εξαρτώνται από το μέγεθος και τον σχεδιασμό κάθε έργου. Ζητήστε μας το τεχνικό φυλλάδιο.',
@@ -274,25 +274,20 @@
       <div class="wrap nav">
         <a class="brand" href="#top" aria-label="${esc(c.name)}"><img class="logo-l" src="/img/logo-light.png" alt="${esc(c.name)}" width="98" height="46"><img class="logo-d" src="/img/logo-dark.png" alt="" width="98" height="46"></a>
         <nav class="links" aria-label="Main">
-          <a href="#top" class="is-home">${u('home')}</a>
-          <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('m_systems')}${icon('chev')}</button>
-          ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#quote">${u('contact')}</a>
+          <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('systems')}${icon('chev')}</button><a href="#residential">${b('res_eb')}</a><a href="#commercial">${b('com_eb')}</a><a href="#projects">${b('pj_h')}</a><a href="#about-us">${u('about')}</a>
         </nav>
         <button type="button" class="icon-btn srch-btn" aria-expanded="false" aria-controls="srch" aria-label="${u('search')}">${icon('search')}</button>
         <button type="button" class="icon-btn hb-acct" data-acct="open" aria-label="${u('acct')}">${icon('user')}</button>
         <a class="icon-btn hb-cart" href="#quote" aria-label="${u('cart')}">${icon('cart')}<b class="cart-n" data-cartn hidden>0</b></a>
         ${langSelect()}
-        <a class="btn btn-ghost nav-cta" href="#quote">${u('get_quote')}${icon('arrow')}</a>
+        <a class="btn btn-ghost nav-cta" href="#quote">${b('hero_cta1')}${icon('arrow')}</a>
         <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="${u('menu')}"><i><b></b><b></b><b></b></i></button>
       </div>
       <div class="mega" id="mega" hidden><div class="wrap mega-in">
         <div class="mega-intro"><p class="eyebrow">${u('systems_eyebrow')}</p><h3>${esc(t(S.text.systemsTitle))}</h3><p>${esc(t(S.text.systemsSub))}</p><a class="arrow-link" href="#systems">${u('view_all')}${icon('arrow')}</a></div>
         <ul class="mega-grid">${list.map((s, i) => `<li><a href="#${esc(s.slug)}"><img src="${esc(src(s.image))}" alt="" loading="lazy"><span><small>${pad(i + 1)}</small>${esc(t(s.name))}</span></a></li>`).join('')}</ul>
       </div></div>
-      ${prods().length ? `<div class="mega" id="pmega" hidden><div class="wrap mega-in">
-        <div class="mega-intro"><p class="eyebrow">${u('prod_eyebrow')}</p><h3>${u('prod_title')}</h3><p>${u('prod_sub')}</p><a class="arrow-link" href="#products">${u('view_all_prof')}${icon('arrow')}</a></div>
-        <ul class="mega-grid">${prods().map((x) => `<li><a href="#${esc(x.id)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span><small>${esc(x.model)}</small>${esc(t(x.name))}</span></a></li>`).join('')}</ul>
-      </div></div>` : ''}
+
       <div class="srch" id="srch" hidden><div class="wrap srch-in" data-search>${searchBox('sq-top')}</div></div>
     </header>
     <div class="mnav" id="mnav" aria-hidden="true">
@@ -305,7 +300,10 @@
             <div class="acc-panel" id="acc-sys"><ul>${list.map((s, i) => `<li><a href="#${esc(s.slug)}"><small>${pad(i + 1)}</small>${esc(t(s.name))}</a></li>`).join('')}</ul></div></li>
           ${prods().length ? `<li><button type="button" class="acc" aria-expanded="false" aria-controls="acc-prof"><span><i class="mi">${icon('layers')}</i>${u('m_products')}</span>${icon('chev')}</button>
             <div class="acc-panel" id="acc-prof"><ul>${prods().map((x) => `<li><a href="#${esc(x.id)}">${esc(x.model)}</a></li>`).join('')}<li><a class="acc-all" href="#products">${u('view_all_prof')}${icon('arrow')}</a></li></ul></div></li>` : ''}
+          <li><a href="#residential"><span><i class="mi">${icon('home')}</i>${b('res_eb')}</span>${icon('right')}</a></li>
+          <li><a href="#commercial"><span><i class="mi">${icon('building')}</i>${b('com_eb')}</span>${icon('right')}</a></li>
           <li><a href="#gallery"><span><i class="mi">${icon('images')}</i>${u('m_projects')}</span>${icon('right')}</a></li>
+          <li><a href="#process"><span><i class="mi">${icon('layers')}</i>${b('f_process')}</span>${icon('right')}</a></li>
           <li><a href="#reviews"><span><i class="mi">${icon('star')}</i>${u('reviews')}</span>${icon('right')}</a></li>
           <li><a href="#about-us"><span><i class="mi">${icon('users')}</i>${u('m_about')}</span>${icon('right')}</a></li>
           <li><a href="#quote"><span><i class="mi">${icon('mail')}</i>${u('m_contact')}</span>${icon('right')}</a></li>
@@ -313,7 +311,7 @@
         <div class="mnav-short">
           ${c.phone ? `<a href="${telLink()}">${icon('phone')}<span>${u('call')}</span></a>` : ''}
           ${waLink() ? `<a href="${esc(waLink(u('wa_hello', { c: c.name })))}" target="_blank" rel="noopener">${waIcon}<span>WhatsApp</span></a>` : ''}
-          <a href="#quote">${icon('file')}<span>${u('quote')}</span></a>
+          <a href="#quote">${icon('file')}<span>${b('hero_cta1')}</span></a>
         </div>
       </div>
     </div>`;
@@ -773,7 +771,7 @@
     const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · ');
     return `<button type="button" class="work" style="--i:${Math.min(i, 8)}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}">
       <img src="${esc(src(w.images[0]))}" alt="" loading="lazy">
-      ${isNew(w) ? `<span class="work-new">${u('new_label')}</span>` : ''}
+      ${isNew(w) ? `<span class="work-new">${u('new_label')}</span>` : ''}${isReal(w) ? '' : `<span class="work-insp">${b('pj_insp')}</span>`}
       ${w.images.length > 1 ? `<span class="work-n">${icon('images')}${w.images.length}</span>` : ''}
       <span class="work-b">${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<em>${esc(t(w.place))}</em>` : ''}</span>
     </button>`;
@@ -812,6 +810,7 @@
       <section class="pj-head"><div class="wrap">
         <p class="eyebrow">${el ? 'Έργο' : 'Project'} · ${L.length} ${el ? (L.length === 1 ? 'εργασία' : 'εργασίες') : (L.length === 1 ? 'job' : 'jobs')}</p>
         <h1>${esc(t(w0.project))}</h1>${t(w0.place) ? `<p class="pj-place">${esc(t(w0.place))}</p>` : ''}
+        ${caseStudy(L)}
         <nav class="pj-jump">${L.map((w, k) => `<a href="#pj-${k}" data-pjj="${k}"><small>${pad(k + 1)}</small>${esc(t(w.title) || catName(w.cat))}</a>`).join('')}</nav>
       </div></section>
       ${L.map((w, k) => `<section class="pj-job" id="pj-${k}"><div class="wrap">
@@ -819,6 +818,14 @@
         <div class="pj-grid rv-kids n${Math.min(w.images.length, 4)}">${w.images.map((im, m) => `<button type="button" style="--i:${Math.min(m, 8)}" data-pjz="${esc(w.id)}" data-k="${m}" aria-label="${u('zoom')}"><img src="${esc(src(im))}" alt="${esc(t(w.title))}" loading="lazy"></button>`).join('')}</div>
       </div></section>`).join('')}
       ${footerMini()}`;
+  }
+  // case study texts come from the first job of the project that has them
+  function caseStudy(L) {
+    const f = (k) => { const w = L.find((x) => t(x[k])); return w ? t(w[k]) : ''; };
+    const el = lang === 'el';
+    const rows = [[el ? 'Η πρόκληση' : 'The challenge', f('challenge')], [el ? 'Η λύση μας' : 'Our solution', f('solution')], [el ? 'Συστήματα & φινιρίσματα' : 'Systems & finishes', f('systems')], [el ? 'Η πορεία του έργου' : 'How the project ran', f('process')]].filter((r) => r[1]);
+    const tag = L.every(isReal) ? '' : `<p class="pj-insp">${b('pj_insp')}: ${esc(b('illus'))}</p>`;
+    return tag + (rows.length ? `<dl class="pj-case">${rows.map(([h, v]) => `<div><dt>${esc(h)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '');
   }
   function projects() {
     if (!works().length) return '';
@@ -1335,6 +1342,13 @@
           <div class="qb-g2"><div class="f"><label for="qc-pnum">${u('qb_phone')} *</label><div class="qb-phone"><select id="qc-cc" data-qc="cc" aria-label="${esc(u('qb_cc'))}">${CC.map(([v, n]) => `<option value="${v}" ${v === cc ? 'selected' : ''}>${v} ${n}</option>`).join('')}</select><input id="qc-pnum" data-qc="pnum" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="99 000000" value="${esc(c.pnum || '')}"></div></div>
           ${fld('location', 'qb_location', 'text', 'address-level2', 0)}</div>
         </div>
+        <div class="qb-sec"><div class="qb-sec-h"><h3>${b('sec_project')}</h3></div>
+          <div class="f"><span class="f-l">${b('sector')}</span><div class="qb-seg" role="group" aria-label="${esc(b('sector'))}">${[['residential', 'sec_res'], ['commercial', 'sec_com']].map(([v, k]) => `<button type="button" data-qb="sector" data-v="${v}" aria-pressed="${c.sector === v}">${b(k)}</button>`).join('')}</div></div>
+          <div class="qb-g2"><div class="f"><label for="qc-ptype">${u('qb_ptype')} <span class="qb-opt">${u('optional')}</span></label><select id="qc-ptype" data-qc="ptype"><option value="">${u('qb_choose')}</option>${u('ptype_opts').map((o) => `<option ${o === c.ptype ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+          <div class="f"><label for="qc-budget">${b('budget')} <span class="qb-opt">${u('optional')}</span></label><select id="qc-budget" data-qc="budget"><option value="">${u('qb_choose')}</option>${b('budget_opts').map((o) => `<option ${o === c.budget ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div></div>
+          ${c.sector === 'commercial' ? `<div class="qb-g2">${fld('company', 'qb_company', 'text', 'organization', 0)}</div>` : ''}
+          <div class="f"><label for="qc-message">${b('requirements')} <span class="qb-opt">${u('optional')}</span></label><textarea id="qc-message" data-qc="message" rows="3" maxlength="2000" placeholder="${esc(b('requirements_ph'))}">${esc(c.message || '')}</textarea></div>
+        </div>
         <p class="qb-pnote">${u('qb_privacy_note')} <a href="#privacy">${lang === 'el' ? 'Πολιτική απορρήτου' : 'Privacy notice'}</a></p>
         <p class="q-status err" id="qb-cerr" role="alert"></p>
         <div class="qb-nav"><button type="button" class="btn btn-ghost" data-qb="to-items">${icon('back')}${u('qb_back')}</button><button type="button" class="btn btn-accent" data-qb="to-review">${u('qb_review')}${icon('arrow')}</button></div>`;
@@ -1345,7 +1359,7 @@
           <p class="qb-count">${esc(qbSummary(QB.items))}</p>
           <div class="qb-items">${QB.items.map((it, k) => qbCard(it, k, 'review')).join('')}</div></div>
         <div class="qb-sec"><div class="qb-sec-h"><h3>${u('qb_customer')}</h3><button type="button" class="qb-link" data-qb="to-details">${u('qb_edit')}</button></div>
-          <dl class="qb-dl">${r('qb_fullname', c.name)}${r('qb_email', c.email)}${r('qb_phone', c.phone)}${r('qb_location', c.location)}</dl></div>
+          <dl class="qb-dl">${r('qb_fullname', c.name)}${r('qb_email', c.email)}${r('qb_phone', c.phone)}${r('qb_location', c.location)}${c.sector ? `<div><dt>${b('sector')}</dt><dd>${esc(b(c.sector === 'commercial' ? 'sec_com' : 'sec_res'))}</dd></div>` : ''}${r('qb_ptype', c.ptype)}${c.budget ? `<div><dt>${b('budget')}</dt><dd>${esc(c.budget)}</dd></div>` : ''}${r('qb_company', c.company)}${c.message ? `<div><dt>${b('requirements')}</dt><dd>${esc(c.message)}</dd></div>` : ''}</dl></div>
         <div class="hp" aria-hidden="true"><input id="qb-web" tabindex="-1" autocomplete="off"></div>
         <p class="q-status" id="qb-serr" role="status" aria-live="polite">${esc(QB.err || '')}</p>
         <div class="qb-nav"><button type="button" class="btn btn-ghost" data-qb="to-details">${icon('back')}${u('qb_back')}</button><button type="button" class="btn btn-accent" id="qb-send" data-qb="submit" ${QB.busy ? 'disabled' : ''}>${u(QB.busy ? 'qb_sending' : 'qb_submit')}${icon('arrow')}</button></div>`;
@@ -1448,6 +1462,7 @@
     else if (a === 'dup') { const k = +el.dataset.k; QB.items.splice(k + 1, 0, JSON.parse(JSON.stringify(QB.items[k]))); qbRender(); }
     else if (a === 'del') { QB.items.splice(+el.dataset.k, 1); if (!QB.items.length) { QB.draft = blankItem(); QB.edit = -1; } qbRender(); }
     else if (a === 'kind') { qbReadCust(); QB.kind = el.dataset.k; qbSave(); qbRender(); }
+    else if (a === 'sector') { qbReadCust(); QB.cust.sector = el.dataset.v; qbSave(); qbRender(); }
     else if (a === 'to-items') { if (QB.step === 'details') qbReadCust(); QB.step = 'items'; qbRender(); qbScrollTop(); }
     else if (a === 'to-details') {
       if (QB.step === 'items' && !QB.items.length) { const er = $('#qb-lerr'); if (er) er.textContent = u('qb_need_items'); return; }
@@ -1464,7 +1479,7 @@
       try {
         let ref = 'AMT-PREVIEW';
         if (!PREVIEW) {
-          const body = { kind: QB.kind || 'info', sid: QB.sid, lang, website: ($('#qb-web') || {}).value || '', customer: { name: QB.cust.name, email: QB.cust.email, phone: QB.cust.phone, location: QB.cust.location, privacy: true }, items: QB.items.map((it) => ({ ...it, files: (it.files || []).map((f) => ({ id: f.id })) })) };
+          const body = { kind: QB.kind || 'info', sid: QB.sid, lang, website: ($('#qb-web') || {}).value || '', customer: { name: QB.cust.name, email: QB.cust.email, phone: QB.cust.phone, location: QB.cust.location, company: QB.cust.sector === 'commercial' ? QB.cust.company : '', type: [QB.cust.sector ? BT.en[QB.cust.sector === 'commercial' ? 'sec_com' : 'sec_res'] : '', QB.cust.ptype].filter(Boolean).join(' · '), budget: QB.cust.budget, message: QB.cust.message, privacy: true }, items: QB.items.map((it) => ({ ...it, files: (it.files || []).map((f) => ({ id: f.id })) })) };
           const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok || !j.ok) throw new Error(j.error || 'send');
@@ -1485,8 +1500,8 @@
     if (t(c.address)) lines.push(`<div class="q-line">${icon('pin')}<div><small>${u('address')}</small><span>${esc(t(c.address))}</span></div></div>`);
     if (t(c.hours)) lines.push(`<div class="q-line">${icon('clock')}<div><small>${u('hours')}</small><span>${esc(t(c.hours))}</span></div></div>`);
     return `<section class="quote" id="quote"><div class="wrap qb-wrap">
-      <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${u('qb_eyebrow')}</span></div>
-        <h2>${u('qb_h')}</h2><p class="qb-lead">${u('qb_lead')}</p>
+      <div class="qb-shell rv"><div class="qb-top"><span class="qb-brand">${esc(c.name)}</span><span class="qb-pill">${b('enq_eb')}</span></div>
+        <h2>${b('enq_h')}</h2><p class="qb-lead">${b('enq_lead')}</p>
         <div class="qb" id="qb">${qbBody()}</div></div>
       <aside class="qb-contact rv"><p class="eyebrow">${u('quote_eyebrow')}</p><h3>${u('qb_talk')}</h3><div class="q-lines">${lines.join('')}</div></aside>
     </div></section>`;
@@ -1495,17 +1510,17 @@
   function footer() {
     const c = S.company, list = sys();
     const soc = socialLinks('socials');
+    const li = (h, l) => `<li><a href="${h}">${l}</a></li>`;
     return `<footer class="foot"><div class="wrap foot-top${soc ? ' has-soc' : ''}">
-      <div class="foot-brand"><img src="/img/logo-light.png" alt="${esc(c.name)}" width="111" height="52"><p>${esc(t(S.text.tagline))}</p></div>
-      <div><h4>${u('quick_links')}</h4><ul><li><a href="#top">${u('home')}</a></li><li><a href="#about-us">${u('about')}</a></li><li><a href="#systems">${u('systems')}</a></li>${prods().length ? `<li><a href="#products">${u('products')}</a></li>` : ''}<li><a href="#gallery">${u('gallery')}</a></li><li><a href="#reviews">${u('reviews')}</a></li><li><a href="#quote">${u('contact')}</a></li></ul></div>
-      <div><h4>${u('systems')}</h4><ul>${list.slice(0, 6).map((s) => `<li><a href="#${esc(s.slug)}">${esc(t(s.name))}</a></li>`).join('')}</ul></div>
+      <div class="foot-brand"><img src="/img/logo-light.png" alt="${esc(c.name)}" width="111" height="52" loading="lazy"><p>${esc(t(S.text.heroAccent) || t(S.text.tagline))}</p>${soc ? `<div class="foot-soc"><h4>${u('follow')}</h4>${soc}</div>` : ''}</div>
+      <div><h4>${b('f_solutions')}</h4><ul>${li('#residential', b('res_eb'))}${li('#commercial', b('com_eb'))}${li('#explorer', u('m_systems'))}${prods().length ? li('#products', u('products')) : ''}${ALS().length ? li('#aluminium-systems', u('m_alsys')) : ''}${li('#studio', b('f_studio'))}</ul></div>
+      <div><h4>${b('f_company')}</h4><ul>${li('#about-us', u('m_about'))}${li('#process', b('f_process'))}${works().length ? li('#gallery', b('pj_h')) : ''}${li('#reviews', u('reviews'))}${li('#quote', u('contact'))}</ul></div>
       <div><h4>${u('contact_info')}</h4><ul class="foot-contact">
         ${t(c.address) ? `<li>${icon('pin')}<span>${esc(t(c.address))}</span></li>` : ''}
         ${c.phone ? `<li>${icon('phone')}<a href="${telLink()}">${esc(c.phone)}</a></li>` : ''}
         ${c.email ? `<li>${icon('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}
         ${t(c.hours) ? `<li>${icon('clock')}<span>${esc(t(c.hours))}</span></li>` : ''}
-      </ul></div>
-      ${soc ? `<div><h4>${u('follow')}</h4>${soc}</div>` : ''}
+      </ul><a class="btn b-gold foot-cta" href="#quote">${b('hero_cta1')}${icon('arrow')}</a></div>
     </div><div class="wrap foot-bottom"><span>© ${new Date().getFullYear()} ${esc(c.name)}. ${u('rights')}</span><a href="#privacy">${u('privacy_l')}</a></div></footer>
     ${helpButton()}`;
   }
@@ -2039,10 +2054,212 @@
     };
   }
 
+  /* ---------- Beyond the Frame: home page ----------
+     Text that is not edited in the admin panel lives in BT (English / Greek). Claims stay factual: our own team
+     and specialist partners are described as such; built-in images are labelled as illustrations. */
+  const BT = {
+    en: {
+      hero_cta1: 'Start Your Project', hero_cta2: 'Explore Our Solutions', illus: 'Illustrative image',
+      intro_eb: 'Beyond the frame', intro_h: 'More Than Products. Complete Solutions.',
+      intro_p1: 'Windows, doors and glass systems are only part of a project. The rest is choosing well, measuring right, coordinating every trade and keeping you informed until the last panel is in place.',
+      intro_p2: 'We combine our own team with a network of specialist partners, and you keep one point of contact from the first consultation to handover.',
+      who_h: 'Who does what', who_us: 'Our team', who_us_b: 'Your point of contact, product guidance, site visits and measurements, the written quotation and coordination of the whole project.',
+      who_pt: 'Specialist partners', who_pt_b: 'Where a project needs specialist work, we bring in partners we work with. We coordinate them for you.',
+      who_cl: 'Always clear', who_cl_b: 'Before work starts we confirm in writing what is included and who carries out each part.',
+      res_eb: 'Residential', res_h: 'Homes, villas and apartments', res_b: 'New builds and renovations: windows, sliding and folding doors, entrances, glass railings and more, coordinated from the first visit to handover.', res_cta: 'Plan Your Home Project', res_more: 'Residential solutions',
+      com_eb: 'Commercial', com_h: 'Offices, shops and developments', com_b: 'Shopfronts, entrances, office partitions, curtain walls and façades, with technical confirmation in writing and one point of contact for your project team.', com_cta: 'Discuss a Commercial Project', com_more: 'Commercial solutions',
+      ex_eb: 'Product & system explorer', ex_h: 'Find the right system', ex_sub: 'Choose a type of opening to see the systems we supply and install, how they work and their technical data where it is published.',
+      ex_all: 'All', ex_win: 'Windows', ex_door: 'Doors', ex_slide: 'Sliding', ex_fold: 'Folding', ex_fac: 'Façades & glass', ex_cust: 'Custom', ex_models: 'models', ex_open: 'View system',
+      ex_cat: 'MUSKITA catalogue', ex_cat_b: 'Every MUSKITA family and model we fabricate and install, with technical values from MUSKITA.', ex_prof: 'Profile models', ex_prof_b: 'Our main aluminium profile models, by category.',
+      mat_eb: 'Engineering & materials', mat_h: 'Profiles, glass and finishes', mat_sub: 'Compare the finishes and glass we offer. The preview is a guide; we confirm the final choice with you before anything is ordered.',
+      mat_prof: 'Aluminium profiles', mat_prof_b: 'Profile systems by MUSKITA. Technical values on each model are copied from MUSKITA’s published product information and confirmed for your project.', mat_prof_l: 'Browse the systems',
+      mat_glass: 'Glass', mat_fin: 'Finish', mat_ral: 'Other RAL colours on request.', mat_note: 'Screen colours are approximate.', mat_add: 'Add to my enquiry', mat_prev: 'Finish preview',
+      pr_eb: 'Project management', pr_h: 'From consultation to handover', pr_sub: 'One coordinated journey. Every project is different, so we only include the stages your project needs.',
+      pr: [['Consultation', 'We listen to what you want to achieve, look at photos or plans and advise on suitable systems.'], ['Planning', 'We visit, measure and agree the scope, options and budget with you.'], ['Technical confirmation', 'Systems, sizes, finishes and glass are confirmed in writing before anything is ordered.'], ['Sourcing / fabrication', 'Profiles, glass and hardware are sourced and fabricated to measure, by our team or specialist partners.'], ['Installation', 'Installation is planned and coordinated with you and, where needed, your builder or architect.'], ['Handover', 'We check the finished work with you and hand over the project.']],
+      pj_eb: 'Projects & portfolio', pj_h: 'Our work', pj_real: 'Completed project', pj_insp: 'Inspiration', pj_none: 'Our first case studies are being prepared. The images below are illustrations of what these systems can do; they are not our completed projects.', pj_view: 'View the gallery', pj_case: 'Read the case study',
+      why_eb: 'Why work with us', why_h: 'One partner for the whole project',
+      why: [['users', 'One point of contact', 'One person who knows your project and answers your questions.'], ['layers', 'Coordinated project management', 'Measurements, orders, partners and installation planned as one project.'], ['handshake', 'Our team and a specialist network', 'Our own capabilities, plus specialist partners where the work needs them.'], ['chat', 'Clear communication', 'English or Greek, by phone, WhatsApp or email, with written quotations.'], ['building', 'Residential and commercial', 'Homes and apartments as well as offices, shops and developments.']],
+      enq_eb: 'Start your project', enq_h: 'Tell us about your project', enq_lead: 'Add the systems you are thinking about, sizes if you know them, and a few details. We reply with advice and a written quotation.',
+      sector: 'Sector', sec_res: 'Residential', sec_com: 'Commercial', budget: 'Approximate budget', budget_opts: ['Not sure yet', 'Up to €5,000', '€5,000 – €15,000', '€15,000 – €50,000', 'Over €50,000'], sec_project: 'About the project', requirements: 'Requirements or questions', requirements_ph: 'What would you like to achieve? Timing, access, anything we should know.',
+      f_solutions: 'Solutions', f_company: 'Company', f_process: 'Our process', f_studio: 'Finish studio',
+      sp_how: 'How we work with you', sp_sys: 'Typical solutions', sp_start: 'Start your project',
+      res_page_h: 'Aluminium and glass for your home', res_page_b: 'Whether you are building, renovating or replacing old frames, we help you choose the right systems and coordinate the work around your home and your builder.',
+      com_page_h: 'Aluminium and glass for commercial projects', com_page_b: 'For offices, shops and developments we confirm systems and details in writing and coordinate supply and installation with your project team.',
+      res_pts: ['Advice on the right system for each opening', 'Site visit and measurements', 'Finishes and glass chosen with you', 'Coordination with your builder or architect'],
+      com_pts: ['Technical confirmation in writing', 'One point of contact for your project team', 'Specialist partners where the work needs them', 'Planning around your site schedule'],
+    },
+    el: {
+      hero_cta1: 'Ξεκινήστε το έργο σας', hero_cta2: 'Δείτε τις λύσεις μας', illus: 'Ενδεικτική εικόνα',
+      intro_eb: 'Πέρα από το κούφωμα', intro_h: 'Όχι μόνο προϊόντα. Ολοκληρωμένες λύσεις.',
+      intro_p1: 'Τα παράθυρα, οι πόρτες και τα συστήματα γυαλιού είναι μόνο ένα μέρος του έργου. Το υπόλοιπο είναι η σωστή επιλογή, η σωστή μέτρηση, ο συντονισμός κάθε εργασίας και η συνεχής ενημέρωσή σας μέχρι την τελευταία τοποθέτηση.',
+      intro_p2: 'Συνδυάζουμε τη δική μας ομάδα με ένα δίκτυο εξειδικευμένων συνεργατών, και έχετε ένα σημείο επαφής από την πρώτη συνάντηση μέχρι την παράδοση.',
+      who_h: 'Ποιος κάνει τι', who_us: 'Η ομάδα μας', who_us_b: 'Το σημείο επαφής σας, καθοδήγηση για τα προϊόντα, αυτοψία και μετρήσεις, η γραπτή προσφορά και ο συντονισμός όλου του έργου.',
+      who_pt: 'Εξειδικευμένοι συνεργάτες', who_pt_b: 'Όπου το έργο χρειάζεται εξειδικευμένη εργασία, συνεργαζόμαστε με συνεργάτες που γνωρίζουμε. Εμείς τους συντονίζουμε για εσάς.',
+      who_cl: 'Πάντα ξεκάθαρα', who_cl_b: 'Πριν ξεκινήσει η εργασία επιβεβαιώνουμε γραπτώς τι περιλαμβάνεται και ποιος εκτελεί κάθε μέρος.',
+      res_eb: 'Κατοικίες', res_h: 'Σπίτια, βίλες και διαμερίσματα', res_b: 'Νέες κατασκευές και ανακαινίσεις: παράθυρα, συρόμενες και πτυσσόμενες πόρτες, είσοδοι, γυάλινα κάγκελα και άλλα, με συντονισμό από την πρώτη επίσκεψη μέχρι την παράδοση.', res_cta: 'Σχεδιάστε το έργο του σπιτιού σας', res_more: 'Λύσεις για κατοικίες',
+      com_eb: 'Επαγγελματικά', com_h: 'Γραφεία, καταστήματα και αναπτύξεις', com_b: 'Βιτρίνες, είσοδοι, χωρίσματα γραφείων, υαλοπετάσματα και προσόψεις, με γραπτή τεχνική επιβεβαίωση και ένα σημείο επαφής για την ομάδα του έργου σας.', com_cta: 'Συζητήστε ένα επαγγελματικό έργο', com_more: 'Επαγγελματικές λύσεις',
+      ex_eb: 'Εξερεύνηση προϊόντων & συστημάτων', ex_h: 'Βρείτε το σωστό σύστημα', ex_sub: 'Επιλέξτε τύπο ανοίγματος για να δείτε τα συστήματα που προμηθεύουμε και τοποθετούμε, πώς λειτουργούν και τα τεχνικά τους στοιχεία όπου είναι δημοσιευμένα.',
+      ex_all: 'Όλα', ex_win: 'Παράθυρα', ex_door: 'Πόρτες', ex_slide: 'Συρόμενα', ex_fold: 'Πτυσσόμενα', ex_fac: 'Προσόψεις & γυαλί', ex_cust: 'Ειδικές κατασκευές', ex_models: 'μοντέλα', ex_open: 'Δείτε το σύστημα',
+      ex_cat: 'Κατάλογος MUSKITA', ex_cat_b: 'Όλες οι οικογένειες και τα μοντέλα MUSKITA που κατασκευάζουμε και τοποθετούμε, με τεχνικά στοιχεία από τη MUSKITA.', ex_prof: 'Μοντέλα προφίλ', ex_prof_b: 'Τα βασικά μας μοντέλα προφίλ αλουμινίου, ανά κατηγορία.',
+      mat_eb: 'Μηχανική & υλικά', mat_h: 'Προφίλ, γυαλί και φινιρίσματα', mat_sub: 'Συγκρίνετε τα φινιρίσματα και τα γυαλιά που προσφέρουμε. Η προεπισκόπηση είναι ενδεικτική· επιβεβαιώνουμε την τελική επιλογή μαζί σας πριν από κάθε παραγγελία.',
+      mat_prof: 'Προφίλ αλουμινίου', mat_prof_b: 'Συστήματα προφίλ της MUSKITA. Οι τεχνικές τιμές κάθε μοντέλου προέρχονται από τα δημοσιευμένα στοιχεία της MUSKITA και επιβεβαιώνονται για το έργο σας.', mat_prof_l: 'Δείτε τα συστήματα',
+      mat_glass: 'Γυαλί', mat_fin: 'Φινίρισμα', mat_ral: 'Άλλα χρώματα RAL κατόπιν αιτήματος.', mat_note: 'Τα χρώματα στην οθόνη είναι ενδεικτικά.', mat_add: 'Προσθήκη στο αίτημά μου', mat_prev: 'Προεπισκόπηση φινιρίσματος',
+      pr_eb: 'Διαχείριση έργου', pr_h: 'Από τη συνάντηση μέχρι την παράδοση', pr_sub: 'Μία συντονισμένη διαδρομή. Κάθε έργο είναι διαφορετικό, γι’ αυτό περιλαμβάνουμε μόνο τα στάδια που χρειάζεται το δικό σας.',
+      pr: [['Συνάντηση', 'Ακούμε τι θέλετε να πετύχετε, βλέπουμε φωτογραφίες ή σχέδια και προτείνουμε κατάλληλα συστήματα.'], ['Σχεδιασμός', 'Επισκεπτόμαστε τον χώρο, μετράμε και συμφωνούμε μαζί σας το εύρος, τις επιλογές και τον προϋπολογισμό.'], ['Τεχνική επιβεβαίωση', 'Συστήματα, διαστάσεις, φινιρίσματα και γυαλιά επιβεβαιώνονται γραπτώς πριν από κάθε παραγγελία.'], ['Προμήθεια / κατασκευή', 'Προφίλ, γυαλιά και μηχανισμοί προμηθεύονται και κατασκευάζονται στα μέτρα σας, από την ομάδα μας ή εξειδικευμένους συνεργάτες.'], ['Τοποθέτηση', 'Η τοποθέτηση προγραμματίζεται και συντονίζεται μαζί σας και, όπου χρειάζεται, με τον εργολάβο ή τον αρχιτέκτονά σας.'], ['Παράδοση', 'Ελέγχουμε μαζί σας το τελικό αποτέλεσμα και παραδίδουμε το έργο.']],
+      pj_eb: 'Έργα & portfolio', pj_h: 'Η δουλειά μας', pj_real: 'Ολοκληρωμένο έργο', pj_insp: 'Έμπνευση', pj_none: 'Ετοιμάζουμε τις πρώτες μελέτες έργων. Οι παρακάτω εικόνες δείχνουν τι μπορούν να κάνουν αυτά τα συστήματα· δεν είναι ολοκληρωμένα έργα μας.', pj_view: 'Δείτε τη συλλογή', pj_case: 'Διαβάστε τη μελέτη έργου',
+      why_eb: 'Γιατί να συνεργαστείτε μαζί μας', why_h: 'Ένας συνεργάτης για όλο το έργο',
+      why: [['users', 'Ένα σημείο επαφής', 'Ένας άνθρωπος που γνωρίζει το έργο σας και απαντά στις ερωτήσεις σας.'], ['layers', 'Συντονισμένη διαχείριση έργου', 'Μετρήσεις, παραγγελίες, συνεργάτες και τοποθέτηση σχεδιασμένα ως ένα έργο.'], ['handshake', 'Η ομάδα μας και ένα εξειδικευμένο δίκτυο', 'Οι δικές μας δυνατότητες, και εξειδικευμένοι συνεργάτες όπου τους χρειάζεται η εργασία.'], ['chat', 'Ξεκάθαρη επικοινωνία', 'Ελληνικά ή αγγλικά, τηλεφωνικά, μέσω WhatsApp ή email, με γραπτές προσφορές.'], ['building', 'Κατοικίες και επαγγελματικοί χώροι', 'Σπίτια και διαμερίσματα, αλλά και γραφεία, καταστήματα και αναπτύξεις.']],
+      enq_eb: 'Ξεκινήστε το έργο σας', enq_h: 'Πείτε μας για το έργο σας', enq_lead: 'Προσθέστε τα συστήματα που σκέφτεστε, διαστάσεις αν τις γνωρίζετε και μερικές λεπτομέρειες. Απαντάμε με συμβουλές και γραπτή προσφορά.',
+      sector: 'Τομέας', sec_res: 'Κατοικία', sec_com: 'Επαγγελματικό', budget: 'Ενδεικτικός προϋπολογισμός', budget_opts: ['Δεν ξέρω ακόμη', 'Έως €5.000', '€5.000 – €15.000', '€15.000 – €50.000', 'Πάνω από €50.000'], sec_project: 'Σχετικά με το έργο', requirements: 'Απαιτήσεις ή ερωτήσεις', requirements_ph: 'Τι θέλετε να πετύχετε; Χρονοδιάγραμμα, πρόσβαση, ό,τι πρέπει να γνωρίζουμε.',
+      f_solutions: 'Λύσεις', f_company: 'Εταιρεία', f_process: 'Η διαδικασία μας', f_studio: 'Φινιρίσματα',
+      sp_how: 'Πώς συνεργαζόμαστε μαζί σας', sp_sys: 'Συνήθεις λύσεις', sp_start: 'Ξεκινήστε το έργο σας',
+      res_page_h: 'Αλουμίνιο και γυαλί για το σπίτι σας', res_page_b: 'Είτε χτίζετε, είτε ανακαινίζετε, είτε αντικαθιστάτε παλιά κουφώματα, σας βοηθάμε να επιλέξετε τα σωστά συστήματα και συντονίζουμε την εργασία με βάση το σπίτι και τον εργολάβο σας.',
+      com_page_h: 'Αλουμίνιο και γυαλί για επαγγελματικά έργα', com_page_b: 'Για γραφεία, καταστήματα και αναπτύξεις επιβεβαιώνουμε γραπτώς συστήματα και λεπτομέρειες και συντονίζουμε την προμήθεια και την τοποθέτηση με την ομάδα του έργου σας.',
+      res_pts: ['Συμβουλή για το σωστό σύστημα σε κάθε άνοιγμα', 'Αυτοψία και μετρήσεις', 'Φινιρίσματα και γυαλιά που επιλέγετε μαζί μας', 'Συντονισμός με τον εργολάβο ή τον αρχιτέκτονά σας'],
+      com_pts: ['Γραπτή τεχνική επιβεβαίωση', 'Ένα σημείο επαφής για την ομάδα του έργου σας', 'Εξειδικευμένοι συνεργάτες όπου τους χρειάζεται η εργασία', 'Προγραμματισμός με βάση το χρονοδιάγραμμα του εργοταξίου'],
+    },
+  };
+  const b = (k) => (BT[lang] && BT[lang][k] != null ? BT[lang][k] : BT.en[k]);
+  // built-in pictures cannot be verified as our projects, so they carry an "Illustrative image" label
+  const builtIn = (p) => /^\/?img\//.test(String(p || ''));
+  const illus = (p) => (builtIn(p) ? `<span class="b-illus">${b('illus')}</span>` : '');
+  // a work is a real completed project unless marked as a concept; built-in pictures count as concepts
+  const isReal = (w) => (w.kind ? w.kind === 'project' : !(w.images || []).every(builtIn));
+
+  const EX_GROUPS = [['all', 'ex_all'], ['window', 'ex_win'], ['swing', 'ex_door'], ['slide', 'ex_slide'], ['fold', 'ex_fold'], ['grid', 'ex_fac'], ['none', 'ex_cust']];
+  const exGroup = (s) => (s.kind === 'vertical' ? 'slide' : s.kind || 'none');
+  let exf = 'all';
+
+  function bHero() {
+    const img = S.heroImage || 'img/glass-room.jpg';
+    const vid = S.heroVideo && !reduce && matchMedia('(min-width: 900px)').matches && !(navigator.connection && navigator.connection.saveData);
+    return `<section class="bh" id="top" aria-labelledby="bh-h">
+      <div class="bh-copy">
+        <p class="eyebrow">${esc(S.company.name)}</p>
+        <h1 id="bh-h">${esc(t(S.text.heroTitle))}</h1>
+        ${t(S.text.heroAccent) ? `<p class="bh-sub">${esc(t(S.text.heroAccent))}</p>` : ''}
+        ${t(S.text.heroSub) ? `<p class="bh-lead">${esc(t(S.text.heroSub))}</p>` : ''}
+        <div class="bh-cta"><a class="btn b-pri" href="#quote">${b('hero_cta1')}${icon('arrow')}</a><a class="btn b-line" href="#explorer">${b('hero_cta2')}</a></div>
+      </div>
+      <figure class="bh-media"><span class="bh-frame" aria-hidden="true"></span>
+        <img src="${esc(src(img))}" alt="" fetchpriority="high" decoding="async" width="1400" height="1733">
+        ${vid ? `<video src="${esc(src(S.heroVideo))}" muted loop playsinline autoplay preload="none" aria-hidden="true"></video>` : ''}
+        ${illus(img)}
+      </figure>
+      <nav class="bh-idx" aria-label="${esc(b('hero_cta2'))}"><a href="#residential"><small>01</small>${b('res_eb')}</a><a href="#commercial"><small>02</small>${b('com_eb')}</a><a href="#explorer"><small>03</small>${u('m_systems')}</a><a href="#process"><small>04</small>${b('f_process')}</a></nav>
+    </section>`;
+  }
+  function bIntro() {
+    return `<section class="bi" id="about"><div class="wrap bi-in">
+      <div class="bi-h rv"><p class="eyebrow">${b('intro_eb')}</p><h2>${b('intro_h')}</h2></div>
+      <div class="bi-b rv"><p>${b('intro_p1')}</p><p>${b('intro_p2')}</p><a class="b-link" href="#about-us">${u('m_about')}${icon('arrow')}</a></div>
+      <div class="bi-who rv-kids" aria-label="${esc(b('who_h'))}">
+        ${[['who_us', 'users'], ['who_pt', 'handshake'], ['who_cl', 'file']].map(([k, ic], i) => `<div class="bi-w" style="--i:${i}"><i>${icon(ic)}</i><h3>${b(k)}</h3><p>${b(k + '_b')}</p></div>`).join('')}
+      </div>
+    </div></section>`;
+  }
+  function bSectors() {
+    const panel = (k, img, cls) => `<article class="bs ${cls}" id="sec-${cls}">
+      <figure class="bs-img"><img src="${esc(src(img))}" alt="" loading="lazy" decoding="async">${illus(img)}</figure>
+      <div class="bs-t"><p class="eyebrow">${b(k + '_eb')}</p><h2>${b(k + '_h')}</h2><p>${b(k + '_b')}</p>
+        <div class="bs-cta"><button type="button" class="btn ${cls === 'com' ? 'b-gold' : 'b-pri'}" data-sector="${cls === 'com' ? 'commercial' : 'residential'}">${b(k + '_cta')}${icon('arrow')}</button><a class="b-link" href="#${cls === 'com' ? 'commercial' : 'residential'}">${b(k + '_more')}${icon('arrow')}</a></div></div>
+    </article>`;
+    return `<section class="bsec" aria-label="${esc(b('res_eb') + ' / ' + b('com_eb'))}">${panel('res', 'img/folding-interior.jpg', 'res')}${panel('com', 'img/commercial-doors.jpg', 'com')}</section>`;
+  }
+  function exCards() {
+    const list = sys().filter((s) => exf === 'all' || exGroup(s) === exf);
+    return list.map((s, i) => { const n = sysList(s.slug).length; return `<a class="exc" style="--i:${Math.min(i, 8)}" href="#${esc(s.slug)}">
+      <span class="exc-img"><img src="${esc(src(s.image))}" alt="" loading="lazy" decoding="async"></span>
+      <span class="exc-b"><small>${pad(sys().indexOf(s) + 1)}${n ? ` · ${n} ${b('ex_models')}` : ''}</small><b>${esc(t(s.name))}</b><span>${esc(t(s.short))}</span><em>${b('ex_open')}${icon('arrow')}</em></span>
+    </a>`; }).join('');
+  }
+  function bExplorer() {
+    if (!sys().length) return '';
+    const used = new Set(sys().map(exGroup));
+    return `<section class="bexp" id="explorer"><div class="wrap">
+      <div class="b-head rv"><div><p class="eyebrow">${b('ex_eb')}</p><h2>${b('ex_h')}</h2></div><p>${b('ex_sub')}</p></div>
+      <div class="bexp-f" role="group" aria-label="${esc(b('ex_h'))}">${EX_GROUPS.filter(([g]) => g === 'all' || used.has(g)).map(([g, k]) => `<button type="button" data-exf="${g}" aria-pressed="${exf === g}">${b(k)}</button>`).join('')}</div>
+      <div class="bexp-grid" id="bexp-grid">${exCards()}</div>
+      <div class="bexp-more">
+        ${ALS().length ? `<a href="#aluminium-systems"><b>${b('ex_cat')}</b><span>${b('ex_cat_b')}</span>${icon('arrow')}</a>` : ''}
+        ${prods().length ? `<a href="#products"><b>${b('ex_prof')}</b><span>${b('ex_prof_b')}</span>${icon('arrow')}</a>` : ''}
+      </div>
+    </div></section>`;
+  }
+  // finishes and glass offered in the quotation builder; swatch colours are screen approximations
+  const FIN = [['#f1f0ec', 0], ['#1f2022', 1], ['#3b4045', 2], ['#c3c6c9', 3], ['#6b5640', 4], ['wood', 5]];
+  const GLS = [[0, 'rgba(170,205,215,.35)'], [1, 'rgba(150,190,205,.5)'], [3, 'rgba(185,210,215,.3)'], [4, 'rgba(175,205,212,.3)'], [5, 'rgba(240,242,242,.88)']];
+  let finI = 2, glI = 0;
+  function finSvg() {
+    const f = FIN[finI][0], wood = f === 'wood', fill = wood ? 'url(#bm-wood)' : f, g = GLS[glI][1];
+    return `<svg viewBox="0 0 320 300" role="img" aria-label="${esc(b('mat_prev'))}"><defs><linearGradient id="bm-wood" x1="0" x2="1"><stop offset="0" stop-color="#7a5636"/><stop offset=".5" stop-color="#9a7048"/><stop offset="1" stop-color="#6c4a2d"/></linearGradient></defs>
+      <rect x="20" y="16" width="280" height="268" fill="${fill}"/><rect x="38" y="34" width="117" height="232" fill="${g}" stroke="${fill}"/><rect x="165" y="34" width="117" height="232" fill="${g}"/>
+      <rect x="155" y="34" width="10" height="232" fill="${fill}" opacity=".9"/><rect x="146" y="140" width="5" height="34" rx="2" fill="${f === '#1f2022' ? '#777' : '#2a2a2a'}"/>
+      <path d="M52 70l40-28M52 110l80-56" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/></svg>`;
+  }
+  function bMaterials() {
+    const col = u('colour_opts'), gl = u('glass_opts');
+    return `<section class="bm" id="studio"><div class="wrap">
+      <div class="b-head rv"><div><p class="eyebrow">${b('mat_eb')}</p><h2>${b('mat_h')}</h2></div><p>${b('mat_sub')}</p></div>
+      <div class="bm-in">
+        <div class="bm-prev"><div class="bm-svg" id="bm-svg">${finSvg()}</div><p class="bm-cap" id="bm-cap"><span>${esc(col[FIN[finI][1]])}</span> · <span>${esc(gl[GLS[glI][0]])}</span></p><small>${b('mat_note')}</small></div>
+        <div class="bm-ctl">
+          <fieldset><legend>${b('mat_fin')}</legend><div class="bm-sw">${FIN.map(([c, k], i) => `<button type="button" data-fin="${i}" aria-pressed="${i === finI}" aria-label="${esc(col[k])}"><i style="${c === 'wood' ? 'background:linear-gradient(90deg,#7a5636,#9a7048,#6c4a2d)' : 'background:' + c}"></i><span>${esc(col[k])}</span></button>`).join('')}</div><p class="bm-ral">${b('mat_ral')}</p></fieldset>
+          <fieldset><legend>${b('mat_glass')}</legend><div class="bm-gl">${GLS.map(([k], i) => `<button type="button" data-gls="${i}" aria-pressed="${i === glI}">${esc(gl[k])}</button>`).join('')}</div></fieldset>
+          <button type="button" class="btn b-pri" data-finadd>${b('mat_add')}${icon('arrow')}</button>
+          <div class="bm-prof"><h3>${b('mat_prof')}</h3><p>${b('mat_prof_b')}</p>${ALS().length ? `<a class="b-link" href="#aluminium-systems">${b('mat_prof_l')}${icon('arrow')}</a>` : ''}</div>
+        </div>
+      </div>
+    </div></section>`;
+  }
+  function bProcess() {
+    return `<section class="bp" id="process"><div class="wrap">
+      <div class="b-head rv"><div><p class="eyebrow">${b('pr_eb')}</p><h2>${b('pr_h')}</h2></div><p>${b('pr_sub')}</p></div>
+      <ol class="bp-steps rv-kids">${b('pr').map(([h, p], i) => `<li style="--i:${i}"><small>${pad(i + 1)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
+    </div></section>`;
+  }
+  function bProjects() {
+    const W = works();
+    if (!W.length) return '';
+    const real = W.filter(isReal), insp = W.filter((w) => !isReal(w));
+    const card = (w, i) => { const r = isReal(w), key = projKey(w); const href = r && key ? `#project-${encodeURIComponent(key)}` : ''; const tag = r ? b('pj_real') : b('pj_insp');
+      const inner = `<span class="bj-img"><img src="${esc(src(w.images[0]))}" alt="" loading="lazy" decoding="async"></span><span class="bj-b"><small class="${r ? 'is-real' : 'is-insp'}">${tag}${r && t(w.place) ? ' · ' + esc(t(w.place)) : ''}</small><b>${esc(t(w.title))}</b>${r && key ? `<em>${b('pj_case')}${icon('arrow')}</em>` : ''}</span>`;
+      return href ? `<a class="bj${i ? '' : ' lead'}" style="--i:${i}" href="${href}">${inner}</a>` : `<button type="button" class="bj${i ? '' : ' lead'}" style="--i:${i}" data-work="${esc(w.id)}">${inner}</button>`; };
+    const L = [...real, ...insp].slice(0, 6);
+    return `<section class="bj-s" id="projects"><div class="wrap">
+      <div class="b-head rv"><div><p class="eyebrow">${b('pj_eb')}</p><h2>${b('pj_h')}</h2></div>${real.length ? '' : `<p>${b('pj_none')}</p>`}</div>
+      <div class="bj-grid rv-kids">${L.map(card).join('')}</div>
+      <a class="b-link" href="#gallery">${b('pj_view')}${icon('arrow')}</a>
+    </div></section>`;
+  }
+  function bWhy() {
+    return `<section class="bw" id="why"><div class="wrap">
+      <div class="b-head rv"><div><p class="eyebrow">${b('why_eb')}</p><h2>${b('why_h')}</h2></div></div>
+      <ul class="bw-list rv-kids">${b('why').map(([ic, h, p], i) => `<li style="--i:${i}"><i>${icon(ic)}</i><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul>
+    </div></section>`;
+  }
+  function sectorPage(kind) {
+    const res = kind === 'residential', k = res ? 'res' : 'com';
+    const slugs = res ? ['aluminium-windows', 'aluminium-doors', 'sliding-glass', 'folding-systems', 'motorized-sliding', 'vertical-sliding', 'custom-solutions'] : ['curtain-wall', 'glass-facade', 'aluminium-doors', 'sliding-glass', 'motorized-sliding', 'custom-solutions'];
+    const L = slugs.map(bySlug).filter(Boolean);
+    const img = res ? 'img/folding-interior.jpg' : 'img/commercial-doors.jpg';
+    return `${pgBar('sec-' + k, b(k + '_eb'))}
+      <section class="sp-sector"><div class="wrap sp-sector-in">
+        <div><p class="eyebrow">${b(k + '_eb')}</p><h1>${b(k + '_page_h')}</h1><p class="sp-sector-b">${b(k + '_page_b')}</p>
+          <ul class="sp-pts">${b(k + '_pts').map((x) => `<li>${icon('check')}${esc(x)}</li>`).join('')}</ul>
+          <button type="button" class="btn ${res ? 'b-pri' : 'b-gold'}" data-sector="${kind}">${b(k + '_cta')}${icon('arrow')}</button></div>
+        <figure class="bs-img"><img src="${esc(src(img))}" alt="" decoding="async">${illus(img)}</figure>
+      </div></section>
+      ${L.length ? `<section class="pg-body"><div class="wrap"><div class="b-head"><div><p class="eyebrow">${b(k + '_eb')}</p><h2>${b('sp_sys')}</h2></div></div><div class="bexp-grid">${L.map((s, i) => `<a class="exc" style="--i:${i}" href="#${esc(s.slug)}"><span class="exc-img"><img src="${esc(src(s.image))}" alt="" loading="lazy" decoding="async"></span><span class="exc-b"><b>${esc(t(s.name))}</b><span>${esc(t(s.short))}</span><em>${b('ex_open')}${icon('arrow')}</em></span></a>`).join('')}</div></div></section>` : ''}
+      <section class="pg-body"><div class="wrap"><div class="b-head"><div><p class="eyebrow">${b('pr_eb')}</p><h2>${b('sp_how')}</h2></div><p>${b('pr_sub')}</p></div>
+        <ol class="bp-steps light">${b('pr').map(([h, p], i) => `<li><small>${pad(i + 1)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol></div></section>
+      ${footerMini()}`;
+  }
+
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + quickFind() + teasers('top') + products() + teasers('rest') + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main id="main">' + (S.heroMode === '3d' ? introHero() : S.heroMode === 'photo' ? hero() : bHero()) + bIntro() + bSectors() + bExplorer() + bMaterials() + bProcess() + bProjects() + bWhy() + reviews() + quote() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2426,7 +2643,8 @@
     listOpen = which;
     const c = which.startsWith('models-') ? which.slice(7) : '';
     let title, page;
-    if (which.startsWith('project-')) { const key = which.slice(8); title = t(projWorks(key)[0].project); page = projectPage(key); }
+    if (which === 'residential' || which === 'commercial') { title = b(which === 'residential' ? 'res_eb' : 'com_eb'); page = sectorPage(which); }
+    else if (which.startsWith('project-')) { const key = which.slice(8); title = t(projWorks(key)[0].project); page = projectPage(key); }
     else if (which === 'aluminium-systems') { title = u('m_alsys'); page = alSystemsPage(); }
     else if (which.startsWith('alp-')) { const r = alProd(which.slice(4)); title = `${r.p.model} · ${t(r.p.name)}`; page = alProdPage(r.p, r.s); }
     else if (which.startsWith('al-')) { const s2 = alSys(which.slice(3)); title = t(s2.name); page = alSysPage(s2); }
@@ -2462,6 +2680,7 @@
     if (h === 'about-us') { openAboutPage(first); return; }
     if (h === 'systems' && sys().length) { openList('systems', first); return; }
     if (h === 'privacy') { openList('privacy', first); return; }
+    if (h === 'residential' || h === 'commercial') { openList(h, first); return; }
     if (h.startsWith('project-') && projWorks(h.slice(8)).length) { openList(h, first); return; }
     if ((h === 'aluminium-systems' && ALS().length) || (h.startsWith('alp-') && alProd(h.slice(4))) || (h.startsWith('al-') && alSys(h.slice(3)))) { openList(h, first); return; }
     if (h.startsWith('models-') && prodGroups().some((g) => 'models-' + g.id === h)) { openList(h, first); return; }
@@ -2611,6 +2830,20 @@
     if (e.target.closest('[data-video]')) { openVideo(); return; }
     const pjz = e.target.closest('[data-pjz]');
     if (pjz) { const w = works().find((x) => x.id === pjz.dataset.pjz); if (w) openLB(w.images, +pjz.dataset.k, w.images.map(() => t(w.title)), w); return; }
+    const exb = e.target.closest('[data-exf]');
+    if (exb) { exf = exb.dataset.exf; $$('[data-exf]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.exf === exf))); const g = $('#bexp-grid'); if (g) g.innerHTML = exCards(); return; }
+    const fb = e.target.closest('[data-fin],[data-gls]');
+    if (fb) {
+      if (fb.dataset.fin != null) finI = +fb.dataset.fin; else glI = +fb.dataset.gls;
+      $$('[data-fin]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.fin === finI)));
+      $$('[data-gls]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.gls === glI)));
+      $('#bm-svg').innerHTML = finSvg();
+      $('#bm-cap').innerHTML = `<span>${esc(u('colour_opts')[FIN[finI][1]])}</span> · <span>${esc(u('glass_opts')[GLS[glI][0]])}</span>`;
+      return;
+    }
+    if (e.target.closest('[data-finadd]')) { const c = u('colour_opts')[FIN[finI][1]], g = u('glass_opts')[GLS[glI][0]]; qbStart({ cat: 'custom', colour: c, glass: g, notes: `${b('mat_fin')}: ${c} · ${b('mat_glass')}: ${g}` }); return; }
+    const sec = e.target.closest('[data-sector]');
+    if (sec) { QB.cust = { ...(QB.cust || {}), sector: sec.dataset.sector }; qbSave(); if (location.hash === '#quote') route(); else location.hash = 'quote'; return; }
     const pjj = e.target.closest('[data-pjj]');
     if (pjj) { e.preventDefault(); const el2 = document.getElementById('pj-' + pjj.dataset.pjj); if (el2) el2.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
     const wk = e.target.closest('[data-work]');

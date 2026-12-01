@@ -7,6 +7,7 @@ const F = (icon, en, el) => ({ icon, title: T(en, el) });
 const SP = (en, el) => ({ label: T(en, el), value: '' });
 
 export const PRESETS = {
+  'beyond-the-frame': { navy: '#17251f', accent: '#c9a96e', bg: '#f5f3ed', surface: '#ffffff', ink: '#252a28' },
   'black-silver-gold': { navy: '#17191d', accent: '#d4b36e', bg: '#0a0b0d', surface: '#141619', ink: '#eceef1' },
   'night-gold': { navy: '#121b2a', accent: '#e9b23c', bg: '#0b1019', surface: '#141d2b', ink: '#eef1f5' },
   'navy-gold': { navy: '#0e1b2e', accent: '#c98a3c', bg: '#ffffff', surface: '#eef1f4', ink: '#0c1522' },
@@ -20,7 +21,8 @@ export const DEFAULT_SITE = {
   aluSystems: ALU_SYSTEMS,
   aluSpecLabels: SPEC_LABELS,
   version: 1,
-  theme: { ...PRESETS['black-silver-gold'], skin: 'glass' },
+  siteV: 2,
+  theme: { ...PRESETS['beyond-the-frame'], skin: 'glass' },
   company: {
     name: 'Alu MRK TriEdge Ltd',
     phone: '+357 99 078280',
@@ -31,14 +33,14 @@ export const DEFAULT_SITE = {
     socials: { facebook: '', instagram: '', linkedin: '' },
   },
   text: {
-    tagline: T('Engineering Excellence. Redefining Aluminium.', 'Μηχανική αριστεία. Επαναπροσδιορίζουμε το αλουμίνιο.'),
-    heroTitle: T('Precision aluminium,', 'Αλουμίνιο ακριβείας,'),
-    heroAccent: T('made to measure.', 'στα μέτρα σας.'),
-    heroSub: T('Windows, doors and glass systems, designed, made and installed in Cyprus.', 'Παράθυρα, πόρτες και συστήματα γυαλιού, με σχεδιασμό, κατασκευή και τοποθέτηση στην Κύπρο.'),
+    tagline: T('Complete Aluminium & Glass Project Solutions. Managed with Precision.', 'Ολοκληρωμένες λύσεις έργων αλουμινίου & γυαλιού. Με διαχείριση ακριβείας.'),
+    heroTitle: T('Beyond the Frame.', 'Πέρα από το κούφωμα.'),
+    heroAccent: T('Complete Aluminium & Glass Project Solutions.', 'Ολοκληρωμένες λύσεις έργων αλουμινίου & γυαλιού.'),
+    heroSub: T('From the first consultation to final installation, one coordinated project experience.', 'Από την πρώτη συνάντηση μέχρι την τελική τοποθέτηση, μία συντονισμένη εμπειρία έργου.'),
     introTitle: T('Precision in every frame. Care in every detail.', 'Ακρίβεια σε κάθε πλαίσιο. Φροντίδα σε κάθε λεπτομέρεια.'),
     introBody: T(
-      'From the first measurement to the final seal, one team designs, fabricates and installs your aluminium windows, doors and glass systems. Everything is made to measure, for homes, offices and commercial spaces across Cyprus.',
-      'Από την πρώτη μέτρηση μέχρι την τελική σφράγιση, μία ομάδα σχεδιάζει, κατασκευάζει και τοποθετεί τα κουφώματα αλουμινίου, τις πόρτες και τα συστήματα γυαλιού σας. Όλα κατασκευάζονται στα μέτρα σας, για κατοικίες, γραφεία και επαγγελματικούς χώρους σε όλη την Κύπρο.'
+      'From the first consultation to the final installation, we coordinate your aluminium windows, doors and glass systems as one project, combining our own team with specialist partners. Everything is made to measure, for homes, offices and commercial spaces across Cyprus.',
+      'Από την πρώτη συνάντηση μέχρι την τελική τοποθέτηση, συντονίζουμε τα κουφώματα αλουμινίου, τις πόρτες και τα συστήματα γυαλιού σας ως ένα έργο, συνδυάζοντας τη δική μας ομάδα με εξειδικευμένους συνεργάτες. Όλα κατασκευάζονται στα μέτρα σας, για σπίτια, γραφεία και επαγγελματικούς χώρους σε όλη την Κύπρο.'
     ),
     systemsTitle: T('Nine systems. One standard of precision.', 'Εννέα συστήματα. Ένα πρότυπο ακρίβειας.'),
     systemsSub: T('Choose a system to see how it works, what it is made of and how it can open.', 'Επιλέξτε ένα σύστημα για να δείτε πώς λειτουργεί, από τι αποτελείται και πώς ανοίγει.'),
@@ -64,15 +66,15 @@ export const DEFAULT_SITE = {
   ],
   // Latest work: newest first. `ts` is set when a work is added in the admin panel and drives the NEW label.
   works: [
-    { id: 'w01', title: T('Glass room', 'Γυάλινος χώρος'), cat: 'glass-rooms', place: T('', ''), date: '', images: ['img/glass-room.jpg'], ts: 0 },
-    { id: 'w02', title: T('Corner glazing', 'Γωνιακά υαλοστάσια'), cat: 'windows', place: T('', ''), date: '', images: ['img/house-windows.jpg'], ts: 0 },
-    { id: 'w03', title: T('Entrance door & window', 'Πόρτα εισόδου & παράθυρο'), cat: 'doors', place: T('', ''), date: '', images: ['img/door-window.jpg'], ts: 0 },
-    { id: 'w04', title: T('Sliding doors', 'Συρόμενες πόρτες'), cat: 'sliding', place: T('', ''), date: '', images: ['img/sliding-door.jpg', 'img/lift-slide.jpg'], ts: 0 },
-    { id: 'w05', title: T('Folding doors', 'Πτυσσόμενες πόρτες'), cat: 'folding', place: T('', ''), date: '', images: ['img/folding-interior.jpg', 'img/folding-product.jpg'], ts: 0 },
-    { id: 'w06', title: T('Office partitions', 'Χωρίσματα γραφείου'), cat: 'railings', place: T('', ''), date: '', images: ['img/office-partition.jpg', 'img/partition-door.jpg'], ts: 0 },
-    { id: 'w07', title: T('Glass stair railing', 'Γυάλινο κάγκελο σκάλας'), cat: 'railings', place: T('', ''), date: '', images: ['img/glass-stairs.jpg'], ts: 0 },
-    { id: 'w08', title: T('Sliding window', 'Συρόμενο παράθυρο'), cat: 'windows', place: T('', ''), date: '', images: ['img/sliding-window.jpg'], ts: 0 },
-    { id: 'w09', title: T('Commercial entrance', 'Επαγγελματική είσοδος'), cat: 'commercial', place: T('', ''), date: '', images: ['img/commercial-doors.jpg'], ts: 0 },
+    { id: 'w01', kind: 'concept', title: T('Glass room', 'Γυάλινος χώρος'), cat: 'glass-rooms', place: T('', ''), date: '', images: ['img/glass-room.jpg'], ts: 0 },
+    { id: 'w02', kind: 'concept', title: T('Corner glazing', 'Γωνιακά υαλοστάσια'), cat: 'windows', place: T('', ''), date: '', images: ['img/house-windows.jpg'], ts: 0 },
+    { id: 'w03', kind: 'concept', title: T('Entrance door & window', 'Πόρτα εισόδου & παράθυρο'), cat: 'doors', place: T('', ''), date: '', images: ['img/door-window.jpg'], ts: 0 },
+    { id: 'w04', kind: 'concept', title: T('Sliding doors', 'Συρόμενες πόρτες'), cat: 'sliding', place: T('', ''), date: '', images: ['img/sliding-door.jpg', 'img/lift-slide.jpg'], ts: 0 },
+    { id: 'w05', kind: 'concept', title: T('Folding doors', 'Πτυσσόμενες πόρτες'), cat: 'folding', place: T('', ''), date: '', images: ['img/folding-interior.jpg', 'img/folding-product.jpg'], ts: 0 },
+    { id: 'w06', kind: 'concept', title: T('Office partitions', 'Χωρίσματα γραφείου'), cat: 'railings', place: T('', ''), date: '', images: ['img/office-partition.jpg', 'img/partition-door.jpg'], ts: 0 },
+    { id: 'w07', kind: 'concept', title: T('Glass stair railing', 'Γυάλινο κάγκελο σκάλας'), cat: 'railings', place: T('', ''), date: '', images: ['img/glass-stairs.jpg'], ts: 0 },
+    { id: 'w08', kind: 'concept', title: T('Sliding window', 'Συρόμενο παράθυρο'), cat: 'windows', place: T('', ''), date: '', images: ['img/sliding-window.jpg'], ts: 0 },
+    { id: 'w09', kind: 'concept', title: T('Commercial entrance', 'Επαγγελματική είσοδος'), cat: 'commercial', place: T('', ''), date: '', images: ['img/commercial-doors.jpg'], ts: 0 },
   ],
   founder: { name: '', photo: '', role: T('', ''), bio: T('', ''), quote: T('', '') },
   stats: [],
@@ -80,7 +82,7 @@ export const DEFAULT_SITE = {
     { icon: 'diamond', title: T('Measured on site', 'Μέτρηση στον χώρο'), body: T('Every opening is surveyed and measured by our team before production.', 'Κάθε άνοιγμα μετριέται από την ομάδα μας πριν την παραγωγή.') },
     { icon: 'layers', title: T('Engineered systems', 'Σύγχρονα συστήματα'), body: T('Thermal-break profiles, quality hardware and insulated glass.', 'Προφίλ θερμοδιακοπής, ποιοτικοί μηχανισμοί και μονωτικά τζάμια.') },
     { icon: 'palette', title: T('Made to measure', 'Κατά παραγγελία'), body: T('Any size, any RAL colour or wood-effect finish.', 'Κάθε διάσταση, κάθε χρώμα RAL ή απομίμηση ξύλου.') },
-    { icon: 'users', title: T('One team, start to finish', 'Μία ομάδα, από την αρχή ως το τέλος'), body: T('Survey, fabrication and installation by the same people.', 'Αυτοψία, κατασκευή και τοποθέτηση από τους ίδιους ανθρώπους.') },
+    { icon: 'users', title: T('One point of contact', 'Ένα σημείο επαφής'), body: T('From the first visit to handover, one person coordinates your project, with our team and specialist partners.', 'Από την πρώτη επίσκεψη μέχρι την παράδοση, ένας άνθρωπος συντονίζει το έργο σας, με την ομάδα μας και εξειδικευμένους συνεργάτες.') },
   ],
   testimonials: [],
   // Aluminium profile systems (models). MUSKITA is the profile manufacturer/supplier; specs are copied from its product pages. Leave a value empty when it is not confirmed.

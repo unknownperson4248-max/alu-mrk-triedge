@@ -52,8 +52,26 @@ const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;
 
 /* ---------- site data ---------- */
 
+// Texts of the previous design. On the first load after the Beyond the Frame update, a text that still has
+// its old default wording takes the new default; anything edited in the admin panel is kept.
+const OLD_TEXT = {
+  tagline: 'Engineering Excellence. Redefining Aluminium.',
+  heroTitle: 'Precision aluminium,',
+  heroAccent: 'made to measure.',
+  heroSub: 'Windows, doors and glass systems, designed, made and installed in Cyprus.',
+  introBody: 'From the first measurement to the final seal, one team designs, fabricates and installs your aluminium windows, doors and glass systems. Everything is made to measure, for homes, offices and commercial spaces across Cyprus.',
+};
+function upgradeSite(stored) {
+  if (!stored || (stored.siteV || 0) >= 2) return stored;
+  const text = { ...(stored.text || {}) };
+  for (const [k, en] of Object.entries(OLD_TEXT)) if (!text[k] || !text[k].en || text[k].en.trim() === en) text[k] = structuredClone(DEFAULT_SITE.text[k]);
+  const values = Array.isArray(stored.values) ? stored.values.map((v) => (v && v.title && v.title.en === 'One team, start to finish' ? structuredClone(DEFAULT_SITE.values[3]) : v)) : stored.values;
+  return { ...stored, text, values, theme: { ...DEFAULT_SITE.theme }, siteV: 2 };
+}
+
 function mergeSite(stored) {
   if (!stored || typeof stored !== 'object') return structuredClone(DEFAULT_SITE);
+  stored = upgradeSite(stored);
   const d = DEFAULT_SITE;
   return {
     ...structuredClone(d),
@@ -280,7 +298,7 @@ async function handleQuote(req, env, url) {
   const c = b.customer || {};
   const customer = {
     name: clip(c.name, 100), email: clip(c.email, 120).toLowerCase(), phone: clip(c.phone, 40),
-    company: clip(c.company, 120), location: clip(c.location, 120), type: clip(c.type, 60), message: clip(c.message, 2000),
+    company: clip(c.company, 120), location: clip(c.location, 120), type: clip(c.type, 80), budget: clip(c.budget, 40), message: clip(c.message, 2000),
   };
   const errs = [];
   if (!customer.name) errs.push('name');
@@ -326,13 +344,13 @@ async function handleQuote(req, env, url) {
   const when = new Date(ts).toLocaleString('en-GB', { timeZone: 'Asia/Nicosia', dateStyle: 'medium', timeStyle: 'short' });
   const html = mailShell(`${kind === 'order' ? 'ORDER' : 'Enquiry'} ${ref}`,
     `<p style="margin:0 0 12px"><b>${kind === 'order' ? 'The customer wants to ORDER.' : 'The customer wants information / a price.'}</b>${source ? ' Sent from the AI chat.' : ''} New request from the website, ${escMail(when)} (Cyprus time).</p>
-     <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;margin-bottom:14px">${row('Reference', ref)}${row('Name', customer.name)}${row('Email', customer.email)}${row('Phone', customer.phone)}${row('Company', customer.company)}${row('Location', customer.location)}${row('Project type', customer.type)}</table>
+     <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;margin-bottom:14px">${row('Reference', ref)}${row('Name', customer.name)}${row('Email', customer.email)}${row('Phone', customer.phone)}${row('Company', customer.company)}${row('Location', customer.location)}${row('Project type', customer.type)}${row('Budget', customer.budget)}</table>
      ${customer.message ? `<p style="margin:0 0 14px;padding:10px;background:#f7f7f8;border-radius:6px;white-space:pre-line">${escMail(customer.message)}</p>` : ''}
      <h3 style="font-size:16px;margin:16px 0 8px">Products (${items.length})</h3>
      ${items.map((it, k) => `<div style="border:1px solid #e3e5e8;border-radius:8px;padding:10px 12px;margin-bottom:8px">
        <div style="font-weight:bold">${k + 1}. ${escMail(it.model || it.catName)}</div>
        <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px">${row('Category', it.catName)}${row('Size', it.measure ? 'Not known: measure on site' : `${it.width} x ${it.height} mm`)}${row('Quantity', String(it.qty))}${row('Colour', it.colour)}${row('Glass', [it.glass, it.glassThk].filter(Boolean).join(', '))}${row('Opening', it.opening)}${row('Specifications', it.specs)}${row('Notes', it.notes)}${row('Attachments', it.files.map((f) => f.name).join(', ') + (it.files.length ? ' (open in the admin panel)' : ''))}</table></div>`).join('')}`, url.origin);
-  const plain = `Quotation request ${ref}\n${when}\n\nName: ${customer.name}\nEmail: ${customer.email}\nPhone: ${customer.phone}\n${customer.company ? 'Company: ' + customer.company + '\n' : ''}${customer.location ? 'Location: ' + customer.location + '\n' : ''}${customer.type ? 'Project type: ' + customer.type + '\n' : ''}${customer.message ? '\nMessage:\n' + customer.message + '\n' : ''}\nProducts:\n${lines}\n\nAdmin panel: ${url.origin}/admin`;
+  const plain = `Quotation request ${ref}\n${when}\n\nName: ${customer.name}\nEmail: ${customer.email}\nPhone: ${customer.phone}\n${customer.company ? 'Company: ' + customer.company + '\n' : ''}${customer.location ? 'Location: ' + customer.location + '\n' : ''}${customer.type ? 'Project type: ' + customer.type + '\n' : ''}${customer.budget ? 'Budget: ' + customer.budget + '\n' : ''}${customer.message ? '\nMessage:\n' + customer.message + '\n' : ''}\nProducts:\n${lines}\n\nAdmin panel: ${url.origin}/admin`;
   rec.email = await sendMail(env, site, { subject: `${source ? '[AI chat] ' : ''}Quotation request ${ref} · ${customer.name} · ${items.length} item${items.length > 1 ? 's' : ''}`, html, text: plain, replyTo: customer.email });
   const key = `q:${String(9e15 - ts).padStart(16, '0')}:${rid(4)}`;
   await env.KV.put(key, JSON.stringify(rec), { metadata: { name: customer.name, ts }, ...KEEP });
