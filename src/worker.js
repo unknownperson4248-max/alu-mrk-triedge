@@ -14,6 +14,7 @@ import F_inter_greek from './fonts/inter-greek.bin';
 import F_jetbrains_mono_latin from './fonts/jetbrains-mono-latin.bin';
 import F_jetbrains_mono_greek from './fonts/jetbrains-mono-greek.bin';
 import { DEFAULT_SITE, PRESETS } from './data.js';
+import { renderHomeSsr } from './ssr.js';
 
 const FONTS = {'sora-latin': F_sora_latin, 'inter-latin': F_inter_latin, 'inter-greek': F_inter_greek, 'jetbrains-mono-latin': F_jetbrains_mono_latin, 'jetbrains-mono-greek': F_jetbrains_mono_greek};
 const enc = new TextEncoder();
@@ -113,6 +114,7 @@ function renderIndex(site, url) {
     '{{THEME}}': themeCss(site.theme),
     '{{LD}}': JSON.stringify(ld).replace(/</g, '\\u003c'),
     '{{DATA}}': data,
+    '{{SSR}}': renderHomeSsr(site, tone(site.theme)),
     '{{V}}': VERSION,
     '{{TONE}}': tone(site.theme),
     '{{SKIN}}': site.theme && site.theme.skin === 'dark' ? '' : 'skin-glass',

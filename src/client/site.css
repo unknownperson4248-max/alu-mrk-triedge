@@ -2239,3 +2239,32 @@ button.ch-p{all:unset;box-sizing:border-box;cursor:pointer;background:var(--bg);
   .help.ai .help-ic.a .ic{animation:chbob 2.6s ease-in-out infinite!important}
   .help.ai:not(.open) .help-btn::after{animation:chring 2.4s ease-out infinite!important}
 }
+
+/* Server-rendered home content (src/ssr.js). site.js replaces it with the interactive page; while the script loads it
+   stays hidden so the first screen looks as before. Without JavaScript (or if the script fails) it is shown as a plain page. */
+html.js #app>.ssr{display:none}
+.ssr{padding-bottom:40px}
+.ssr a{color:inherit;text-underline-offset:3px}
+.ssr .wrap{max-width:1100px}
+.ssr-hdr{border-bottom:1px solid var(--line);padding:14px 0}
+.ssr-hdr .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+.ssr-hdr img{height:46px;width:auto}
+.ssr-nav{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.ssr-nav>li>a{display:inline-block;padding:10px 0;font-weight:500}
+.ssr-nav ul{display:none}
+.ssr-sec{padding:40px 0;border-bottom:1px solid var(--line)}
+.ssr-sec h1{font-size:clamp(34px,6vw,60px);margin:14px 0 16px}
+.ssr-sec h1 span{color:var(--accent-ink)}
+.ssr-sec h2{font-size:clamp(26px,4vw,40px);margin:12px 0 14px}
+.ssr-sec h3{font-size:20px;margin:24px 0 10px}
+.ssr-sec h3 small{font-size:14px;color:var(--muted)}
+.ssr-sec p{max-width:70ch;margin-bottom:12px;color:var(--muted)}
+.ssr-links a{display:inline-block;margin-right:20px;padding:10px 0;font-weight:500;color:var(--ink)}
+.ssr-grid{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ssr-grid li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.ssr-grid a{display:block;min-height:24px}
+.ssr-grid span{font-size:14px;color:var(--muted)}
+.ssr-stats,.ssr-contact{margin:12px 0;padding-left:20px}
+.ssr-contact li{padding:6px 0}
+.ssr-foot{padding:32px 0;font-size:14px;color:var(--muted)}
+.ssr-foot p{margin:10px 0}
