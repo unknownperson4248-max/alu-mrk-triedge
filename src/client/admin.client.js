@@ -932,12 +932,16 @@
     let bmp = null;
     try { bmp = await createImageBitmap(file); } catch (e) {}
     if (!bmp) { if (/^image\/(jpeg|png|webp)$/.test(file.type)) return { blob: file, type: file.type }; throw new Error(file.name + ': this image format is not supported. Use JPG or PNG.'); }
+    // every photo becomes WebP (at most 2000 px on the long side): much smaller, so the website loads faster.
+    // A small WebP is kept as it is. Browsers that cannot make WebP (older Safari) fall back to JPG / PNG.
     const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    if (k === 1 && file.size < 900 * 1024 && /^image\/(jpeg|png|webp)$/.test(file.type)) return { blob: file, type: file.type };
+    if (k === 1 && file.type === 'image/webp' && file.size < 900 * 1024) return { blob: file, type: file.type };
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k);
     c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const webp = await new Promise((r) => c.toBlob(r, 'image/webp', 0.82));
+    if (webp && webp.type === 'image/webp') return { blob: webp, type: 'image/webp', webp: true, before: file.size };
     const png = file.type === 'image/png' && file.size < 1.5e6;
     const type = png ? 'image/png' : 'image/jpeg';
     const blob = await new Promise((r) => c.toBlob(r, type, 0.84));
@@ -948,8 +952,10 @@
     for (const f of files) {
       try {
         toast('Uploading ' + f.name + '…');
-        const { blob, type } = await prepFile(f);
-        const j = await api('/api/admin/media', { method: 'POST', headers: { 'content-type': type, 'x-filename': encodeURIComponent(f.name) }, body: blob });
+        const { blob, type, webp, before } = await prepFile(f);
+        const name = webp ? f.name.replace(/\.[a-z0-9]+$/i, '') + '.webp' : f.name;
+        const j = await api('/api/admin/media', { method: 'POST', headers: { 'content-type': type, 'x-filename': encodeURIComponent(name) }, body: blob });
+        if (webp && before) toast(`${f.name}: saved as WebP, ${Math.round(before / 1024)} KB → ${Math.round(blob.size / 1024)} KB`, 'ok');
         media.unshift({ path: j.path, name: j.name, type: j.type, size: j.size, ts: j.ts });
         out.push(j.path);
       } catch (e) { toast(e.message, 'err'); }
