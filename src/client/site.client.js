@@ -2093,14 +2093,37 @@
   }
   // finishes and glass offered in the quotation builder; swatch colours are screen approximations
   const FIN = [['#f1f0ec', 0], ['#1f2022', 1], ['#3b4045', 2], ['#c3c6c9', 3], ['#6b5640', 4], ['wood', 5]];
-  const GLS = [[0, 'rgba(170,205,215,.35)'], [1, 'rgba(150,190,205,.5)'], [3, 'rgba(185,210,215,.3)'], [4, 'rgba(175,205,212,.3)'], [5, 'rgba(240,242,242,.88)']];
+  // [index in glass_opts, tint colour, tint opacity, panes in the cross-section, laminated interlayer]
+  const GLS = [[0, '#bfe0ea', 0.16, 2, 0], [1, '#a9d6c8', 0.3, 3, 0], [3, '#e8dcc0', 0.14, 2, 1], [4, '#cfe6ee', 0.1, 1, 0], [5, '#f4f5f3', 0.86, 2, 0]];
   let finI = 2, glI = 0;
   function finSvg() {
-    const f = FIN[finI][0], wood = f === 'wood', fill = wood ? 'url(#bm-wood)' : f, g = GLS[glI][1];
-    return `<svg viewBox="0 0 320 300" role="img" aria-label="${esc(b('mat_prev'))}"><defs><linearGradient id="bm-wood" x1="0" x2="1"><stop offset="0" stop-color="#7a5636"/><stop offset=".5" stop-color="#9a7048"/><stop offset="1" stop-color="#6c4a2d"/></linearGradient></defs>
-      <rect x="20" y="16" width="280" height="268" fill="${fill}"/><rect x="38" y="34" width="117" height="232" fill="${g}" stroke="${fill}"/><rect x="165" y="34" width="117" height="232" fill="${g}"/>
-      <rect x="155" y="34" width="10" height="232" fill="${fill}" opacity=".9"/><rect x="146" y="140" width="5" height="34" rx="2" fill="${f === '#1f2022' ? '#777' : '#2a2a2a'}"/>
-      <path d="M52 70l40-28M52 110l80-56" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/></svg>`;
+    const f = FIN[finI][0], wood = f === 'wood', fill = wood ? 'url(#bm-wood)' : f;
+    const dark = wood ? '#5a3c22' : f === '#f1f0ec' || f === '#c3c6c9' ? '#9a9c9c' : '#111';
+    const [, tint, op, panes, lam] = GLS[glI], frosted = glI === 4;
+    const pane = (x) => `<g><rect x="${x}" y="58" width="104" height="184" fill="url(#bm-view)"/>
+      <rect x="${x}" y="58" width="104" height="184" fill="${tint}" fill-opacity="${op}"/>
+      ${frosted ? '' : `<path d="M${x + 14} ${96}l34-26M${x + 14} ${128}l64-50" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/>`}
+      <rect x="${x - 10}" y="48" width="124" height="204" fill="none" stroke="${fill}" stroke-width="20"/>
+      <rect x="${x}" y="58" width="104" height="184" fill="none" stroke="${dark}" stroke-opacity=".35"/></g>`;
+    // glass build-up seen from the side: panes, laminated interlayer, cavities
+    const gx = 292, sec = [];
+    for (let i = 0; i < panes; i++) sec.push(`<rect x="${gx + i * 13}" y="96" width="${panes === 1 ? 7 : 4}" height="108" fill="#cfe6ee" stroke="#5f7d86" stroke-width=".8"/>`);
+    if (lam) sec.push(`<rect x="${gx + 4}" y="96" width="2" height="108" fill="#d9b86c"/>`);
+    return `<svg viewBox="0 0 360 300" role="img" aria-label="${esc(b('mat_prev'))}">
+      <defs>
+        <linearGradient id="bm-wood" x1="0" x2="1" y1="0" y2=".15"><stop offset="0" stop-color="#7a5636"/><stop offset=".35" stop-color="#9b7149"/><stop offset=".6" stop-color="#84603d"/><stop offset="1" stop-color="#6c4a2d"/></linearGradient>
+        <linearGradient id="bm-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fc4dc"/><stop offset=".62" stop-color="#e3eef2"/><stop offset=".63" stop-color="#9db08f"/><stop offset="1" stop-color="#7f9670"/></linearGradient>
+        <pattern id="bm-view" patternUnits="userSpaceOnUse" width="360" height="300"><rect width="360" height="300" fill="url(#bm-sky)"/><path d="M0 172 Q70 150 130 166 T260 160 T360 168 V176 H0Z" fill="#8aa07d"/><rect x="40" y="150" width="34" height="22" fill="#e6e2d8"/><rect x="190" y="146" width="44" height="26" fill="#ece8de"/></pattern>
+      </defs>
+      <rect width="360" height="300" fill="#e7e2d6"/>
+      <rect x="22" y="30" width="248" height="240" fill="#d6d0c2"/>
+      ${pane(38)}${pane(148)}
+      <rect x="138" y="140" width="5" height="30" rx="2" fill="${dark === '#111' ? '#8b8f91' : '#2a2a2a'}"/>
+      <rect x="22" y="268" width="248" height="8" fill="#cfc8b8"/>
+      <text x="292" y="84" font-size="9" font-family="monospace" fill="#575e5a">${lang === 'el' ? 'ΤΟΜΗ' : 'SECTION'}</text>
+      ${sec.join('')}
+      <text x="292" y="220" font-size="9" font-family="monospace" fill="#575e5a">${panes}×</text>
+    </svg>`;
   }
   function bMaterials() {
     const col = u('colour_opts'), gl = u('glass_opts');
@@ -2164,7 +2187,7 @@
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main id="main">' + (S.heroMode === '3d' ? introHero() : S.heroMode === 'photo' ? hero() : bHero()) + bIntro() + bSectors() + bExplorer() + bMaterials() + bProcess() + bProjects() + bWhy() + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main id="main">' + (S.heroMode === 'frame' ? bHero() : S.heroMode === 'photo' ? hero() : introHero()) + bIntro() + bSectors() + bExplorer() + bMaterials() + bProcess() + bProjects() + bWhy() + reviews() + quote() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();

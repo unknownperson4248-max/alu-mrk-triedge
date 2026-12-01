@@ -46,7 +46,7 @@ system explorer, materials and finish studio, project process, projects and insp
 reviews, project enquiry, footer. Pages: `#residential`, `#commercial`, `#systems`, `#products`,
 `#aluminium-systems`, each system and model, `#gallery`, project pages, `#about-us`, `#privacy`.
 Texts that are not in the admin panel live in `BT` (English and Greek) in `src/client/site.client.js`.
-The 3D intro is kept but off; set `heroMode` to `'3d'` in the saved site to use it again.
+The first section is the original 3D intro. Set `heroMode` to `'frame'` in the saved site for the photo hero with the open frame, or `'photo'` for the older photo hero.
 
 ## Project layout
 

@@ -134,7 +134,7 @@ function renderIndex(site, url) {
     '{{DATA}}': data,
     '{{SSR}}': renderHomeSsr(site, tone(site.theme)),
     // the hero picture is the largest paint; start loading it before the script builds the page
-    '{{HERO_PRELOAD}}': site.heroMode ? '' : `<link rel="preload" as="image" href="${escHtml('/' + String(site.heroImage || 'img/glass-room.jpg').replace(/^\//, ''))}" fetchpriority="high">`,
+    '{{HERO_PRELOAD}}': site.heroMode !== 'frame' ? '' : `<link rel="preload" as="image" href="${escHtml('/' + String(site.heroImage || 'img/glass-room.jpg').replace(/^\//, ''))}" fetchpriority="high">`,
     '{{V}}': VERSION,
     '{{TONE}}': tone(site.theme),
     '{{SKIN}}': site.theme && site.theme.skin === 'dark' ? '' : 'skin-glass',
