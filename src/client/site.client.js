@@ -1250,6 +1250,105 @@
     { id: 'glass', cats: ['glass'], img: 'img/glass-stairs.jpg', k: 'qg_glass' },
     { id: 'custom', cats: ['custom'], img: 'img/alu-profiles.jpg', k: 'qg_custom' },
   ];
+  /* ---------- quotation studio: a drawing of the chosen product, then design, colour, model, size and glass ----------
+     Designs are the common aluminium door and window types in Cyprus. Colours and glass are the options the
+     quotation already offered; screen colours are approximate. */
+  const QS_DESIGN = {
+    doors: [['flush', 'Flush panel, horizontal lines', 'Επίπεδο πάνελ, οριζόντιες γραμμές'], ['glazed', 'Glazed door', 'Πόρτα με τζάμι'], ['double', 'Double door', 'Δίφυλλη πόρτα'], ['pivot', 'Pivot door', 'Πόρτα pivot']],
+    windows: [['c1', 'One sash', 'Μονόφυλλο'], ['c2', 'Two sashes', 'Δίφυλλο'], ['tilt', 'Tilt & turn', 'Ανακλινόμενο'], ['fixed', 'Fixed', 'Σταθερό'], ['top', 'Top-hung', 'Προβαλλόμενο']],
+    sliding: [['s2', '2 panels', '2 φύλλα'], ['s3', '3 panels', '3 φύλλα'], ['s4', '4 panels', '4 φύλλα'], ['lift', 'Lift & slide', 'Ανυψούμενο-συρόμενο']],
+    glass: [['rail', 'Frameless glass railing', 'Γυάλινο κάγκελο χωρίς πλαίσιο'], ['railh', 'Glass railing with handrail', 'Γυάλινο κάγκελο με κουπαστή'], ['part', 'Glass partition', 'Γυάλινο χώρισμα'], ['gdoor', 'Glass door', 'Γυάλινη πόρτα']],
+  };
+  const QS_SIZE = { doors: [1000, 2200], windows: [1200, 1400], sliding: [2400, 2200], glass: [3000, 1000] };
+  const QS_COL = ['#f1f0ec', '#1f2022', '#3b4045', '#c3c6c9', '#6b5640', 'wood'];
+  // [tint, opacity, frosted] by the index in glass_opts
+  const QS_GL = [['#bfe0ea', 0.16, 0], ['#a9d6c8', 0.3, 0], ['#d4e6ec', 0.08, 0], ['#e8dcc0', 0.14, 0], ['#cfe6ee', 0.1, 0], ['#f4f5f3', 0.86, 1], null, ['#bfe0ea', 0.16, 0]];
+  const qsT = (o) => (lang === 'el' ? o[2] : o[1]);
+  const qsDesign = (d) => { const L = QS_DESIGN[d.grp] || []; return L.find((x) => x[0] === d.design) || L[0]; };
+  function qsSvg(d) {
+    const g = d.grp, L = QS_DESIGN[g];
+    if (!L) return '';
+    const des = qsDesign(d)[0];
+    const ci = u('colour_opts').indexOf(d.colour), c = QS_COL[ci] || QS_COL[2];
+    const wood = c === 'wood', fill = wood ? 'url(#qs-wood)' : c, light = c === '#f1f0ec' || c === '#c3c6c9';
+    const edge = wood ? '#4e3420' : light ? '#9a9d9e' : '#0c0d0e', steel = light ? '#3b4045' : '#c9cdcf';
+    const gi = u('glass_opts').indexOf(d.glass), gl = QS_GL[gi] || QS_GL[0], noGlass = gi === 6;
+    const [dw, dh] = QS_SIZE[g];
+    const W = +d.width > 0 ? +d.width : dw, H = +d.height > 0 ? +d.height : dh;
+    const s = Math.min(250 / W, 220 / H), bw = W * s, bh = H * s, x0 = 170 - bw / 2;
+    const floor = 262, y0 = g === 'windows' ? 140 - bh / 2 : floor - bh;
+    const ft = Math.max(5, Math.min(bw, bh) * 0.045);
+    const glass = (x, y, w, h) => noGlass ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-opacity=".3"/>`
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#qs-view)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${gl[0]}" fill-opacity="${gl[1]}"/>${gl[2] ? '' : `<path d="M${x + w * 0.14} ${y + h * 0.22}l${w * 0.3} ${-h * 0.12}M${x + w * 0.14} ${y + h * 0.36}l${w * 0.55} ${-h * 0.22}" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>`}`;
+    const box = (x, y, w, h, t) => `<path d="M${x} ${y}h${w}v${h}h${-w}zM${x + t} ${y + t}v${h - 2 * t}h${w - 2 * t}v${-(h - 2 * t)}z" fill="${fill}" fill-rule="evenodd" stroke="${edge}" stroke-opacity=".45" stroke-width=".8"/>`;
+    const dash = (p) => `<path d="${p}" fill="none" stroke="${light ? '#555' : '#fff'}" stroke-opacity=".7" stroke-width="1" stroke-dasharray="5 4"/>`;
+    const lever = (x, y) => `<rect x="${x - 2}" y="${y - 3}" width="4" height="${Math.max(14, bh * 0.07)}" rx="2" fill="${steel}"/>`;
+    let art = '';
+    if (g === 'doors') {
+      const leaf = (x, y, w, h, kind, hx) => {
+        let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-opacity=".5"/>`;
+        if (kind === 'glazed') o += glass(x + w * 0.2, y + h * 0.1, w * 0.6, h * 0.8) + `<rect x="${x + w * 0.2}" y="${y + h * 0.1}" width="${w * 0.6}" height="${h * 0.8}" fill="none" stroke="${edge}" stroke-opacity=".4"/>`;
+        else for (let i = 1; i <= 5; i++) o += `<rect x="${x + w * 0.12}" y="${y + h * (0.12 + i * 0.13)}" width="${w * 0.62}" height="${Math.max(2, h * 0.012)}" fill="${light ? '#8d8f8f' : '#e8e3d6'}"/>`;
+        const hl = kind === 'pivot' ? h * 0.6 : h * 0.32;
+        o += `<rect x="${hx - 2.5}" y="${y + h / 2 - hl / 2}" width="5" height="${hl}" rx="2.5" fill="${steel}"/>`;
+        return o;
+      };
+      art += box(x0, y0, bw, bh, ft);
+      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - ft;
+      if (des === 'double') art += leaf(ix, iy, iw / 2, ih, 'flush', ix + iw / 2 - iw * 0.08) + leaf(ix + iw / 2, iy, iw / 2, ih, 'flush', ix + iw / 2 + iw * 0.08);
+      else art += leaf(ix, iy, iw, ih, des, ix + iw * (des === 'pivot' ? 0.86 : 0.88));
+      if (des === 'pivot') art += `<circle cx="${ix + iw * 0.25}" cy="${iy + 4}" r="2.5" fill="${steel}"/><circle cx="${ix + iw * 0.25}" cy="${iy + ih - 4}" r="2.5" fill="${steel}"/>`;
+    } else if (g === 'windows') {
+      art += box(x0, y0, bw, bh, ft);
+      const sash = (x, y, w, h, hinge) => {
+        const t = ft * 0.9; let o = glass(x + t, y + t, w - 2 * t, h - 2 * t) + box(x, y, w, h, t);
+        const X = x + t, Y = y + t, Wd = w - 2 * t, Hd = h - 2 * t;
+        if (hinge === 'L') o += dash(`M${X + Wd} ${Y}L${X} ${Y + Hd / 2}L${X + Wd} ${Y + Hd}`) + lever(X + Wd - 6, Y + Hd / 2);
+        if (hinge === 'R') o += dash(`M${X} ${Y}L${X + Wd} ${Y + Hd / 2}L${X} ${Y + Hd}`) + lever(X + 6, Y + Hd / 2);
+        if (hinge === 'T') o += dash(`M${X} ${Y + Hd}L${X + Wd / 2} ${Y}L${X + Wd} ${Y + Hd}`) + lever(X + Wd / 2, Y + Hd - 18);
+        if (hinge === 'LT') o += dash(`M${X + Wd} ${Y}L${X} ${Y + Hd / 2}L${X + Wd} ${Y + Hd}`) + dash(`M${X} ${Y}L${X + Wd / 2} ${Y + Hd}L${X + Wd} ${Y}`) + lever(X + Wd - 6, Y + Hd / 2);
+        return o;
+      };
+      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - 2 * ft;
+      if (des === 'fixed') art += glass(ix, iy, iw, ih);
+      else if (des === 'c2') art += sash(ix, iy, iw / 2, ih, 'L') + sash(ix + iw / 2, iy, iw / 2, ih, 'R');
+      else art += sash(ix, iy, iw, ih, des === 'top' ? 'T' : des === 'tilt' ? 'LT' : 'L');
+    } else if (g === 'sliding') {
+      const n = des === 's3' ? 3 : des === 's4' ? 4 : 2, t = des === 'lift' ? ft * 1.25 : ft * 0.85;
+      art += box(x0, y0, bw, bh, ft);
+      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - 2 * ft, pw = iw / n + t / 2;
+      for (let i = 0; i < n; i++) {
+        const px = Math.min(ix + i * (iw / n) - (i ? t / 2 : 0), ix + iw - pw);
+        art += glass(px + t, iy + t, pw - 2 * t, ih - 2 * t) + box(px, iy, pw, ih, t);
+        const ay = iy + ih * 0.5, dir = n === 2 ? (i ? -1 : 1) : i < n / 2 ? -1 : 1;
+        if (!(n === 3 && i === 1)) art += `<path d="M${px + pw / 2 - dir * 14} ${ay}h${dir * 26}m${-dir * 6} -5l${dir * 6} 5l${-dir * 6} 5" fill="none" stroke="${light ? '#444' : '#fff'}" stroke-opacity=".75" stroke-width="1.4"/>`;
+      }
+      if (des === 'lift') art += `<path d="M${x0 + bw / 2} ${iy + ih * 0.72}v-18m-5 5l5-5l5 5" fill="none" stroke="${light ? '#444' : '#fff'}" stroke-width="1.4"/>`;
+    } else if (g === 'glass') {
+      if (des === 'part' || des === 'gdoor') {
+        const top = y0, n = des === 'gdoor' ? 1 : Math.max(2, Math.round(bw / 70));
+        art += `<rect x="${x0}" y="${top}" width="${bw}" height="4" fill="${fill}"/><rect x="${x0}" y="${floor - 4}" width="${bw}" height="4" fill="${fill}"/>`;
+        for (let i = 0; i < n; i++) art += glass(x0 + i * (bw / n) + 1, top + 4, bw / n - 2, bh - 8) + `<rect x="${x0 + i * (bw / n) + 1}" y="${top + 4}" width="${bw / n - 2}" height="${bh - 8}" fill="none" stroke="#7d9aa3" stroke-opacity=".6"/>`;
+        if (des === 'gdoor') art += `<rect x="${x0 + bw * 0.08}" y="${top + 6}" width="${bw * 0.12}" height="8" fill="${fill}"/><rect x="${x0 + bw * 0.08}" y="${floor - 14}" width="${bw * 0.12}" height="8" fill="${fill}"/><rect x="${x0 + bw * 0.82}" y="${top + bh * 0.35}" width="5" height="${bh * 0.3}" rx="2.5" fill="${steel}"/>`;
+      } else {
+        const n = Math.max(1, Math.round(bw / 80)), base = Math.max(8, bh * 0.1);
+        for (let i = 0; i < n; i++) art += glass(x0 + i * (bw / n) + 2, y0, bw / n - 4, bh - base) + `<rect x="${x0 + i * (bw / n) + 2}" y="${y0}" width="${bw / n - 4}" height="${bh - base}" fill="none" stroke="#7d9aa3" stroke-opacity=".7"/>`;
+        art += `<rect x="${x0 - 4}" y="${floor - base}" width="${bw + 8}" height="${base}" fill="${fill}" stroke="${edge}" stroke-opacity=".4"/>`;
+        if (des === 'railh') art += `<rect x="${x0 - 6}" y="${y0 - 9}" width="${bw + 12}" height="8" rx="4" fill="${fill}" stroke="${edge}" stroke-opacity=".4"/>`;
+      }
+    }
+    const size = +d.width > 0 && +d.height > 0 ? `${+d.width} × ${+d.height} mm` : `${lang === 'el' ? 'Μέγεθος' : 'Size'}: ${lang === 'el' ? 'μετράμε στον χώρο' : 'measured on site'}`;
+    return `<svg viewBox="0 0 340 300" role="img" aria-label="${esc(qsT(qsDesign(d)))}">
+      <defs>
+        <linearGradient id="qs-wood" x1="0" x2="1" y1="0" y2=".15"><stop offset="0" stop-color="#7a5636"/><stop offset=".35" stop-color="#9b7149"/><stop offset=".6" stop-color="#84603d"/><stop offset="1" stop-color="#6c4a2d"/></linearGradient>
+        <linearGradient id="qs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fc4dc"/><stop offset=".6" stop-color="#e3eef2"/><stop offset=".61" stop-color="#9db08f"/><stop offset="1" stop-color="#7f9670"/></linearGradient>
+        <pattern id="qs-view" patternUnits="userSpaceOnUse" width="340" height="300"><rect width="340" height="300" fill="url(#qs-sky)"/><path d="M0 182 Q70 160 130 176 T250 170 T340 178 V186 H0Z" fill="#8aa07d"/><rect x="40" y="160" width="34" height="22" fill="#e6e2d8"/><rect x="200" y="156" width="44" height="26" fill="#ece8de"/></pattern>
+      </defs>
+      <rect width="340" height="300" fill="#e9e5da"/>${g === 'windows' ? '' : `<rect x="0" y="${floor}" width="340" height="${300 - floor}" fill="#d8d1c2"/>`}
+      ${art}
+      <text x="170" y="288" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" fill="#575e5a">${esc(size)}</text>
+    </svg>`;
+  }
   const CC = [['+357', 'CY'], ['+30', 'GR'], ['+44', 'UK'], ['+49', 'DE'], ['+40', 'RO'], ['+359', 'BG'], ['+7', 'RU'], ['+380', 'UA'], ['+972', 'IL'], ['+961', 'LB'], ['+880', 'BD'], ['+91', 'IN'], ['+63', 'PH'], ['+1', 'US/CA']];
   const qgImg = (g) => (S.quoteTiles && S.quoteTiles[g.id]) || g.img;
   const grpOf = (cat) => QG.find((g) => g.cats.includes(cat)) || null;
@@ -1273,6 +1372,25 @@
       ${mode === 'list' ? `<div class="qb-item-a"><button type="button" data-qb="edit" data-k="${k}">${icon('pen')}${u('qb_edit')}</button><button type="button" data-qb="dup" data-k="${k}">${icon('copy')}${u('qb_dup')}</button><button type="button" class="del" data-qb="del" data-k="${k}">${icon('trash')}${u('qb_remove')}</button></div>` : ''}
     </article>`;
   }
+  function qsBlock(d, g, ms) {
+    const des = qsDesign(d), cols = u('colour_opts'), gls = u('glass_opts'), el = lang === 'el';
+    let n = 0;
+    const step = (title, body) => `<div class="qs-step"><h4><i>${++n}</i>${title}</h4>${body}</div>`;
+    const chip = (a, v, on, label, cls = '') => `<button type="button" class="${cls}" data-qb="${a}" data-v="${esc(v)}" aria-pressed="${on}">${label}</button>`;
+    const sizes = d.measure ? `<div class="qb-g3 qb-qonly"><div class="f"><label for="qi-q">${u('qb_qty_s')} *</label><input id="qi-q" data-qi="qty" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(d.qty)}"></div></div>`
+      : `<div class="qb-g3"><div class="f"><label for="qi-w">${u('qb_width_s')} (mm) *</label><input id="qi-w" data-qi="width" type="number" inputmode="numeric" min="1" max="30000" step="1" placeholder="mm" value="${esc(d.width)}"></div>
+        <div class="f"><label for="qi-h">${u('qb_height_s')} (mm) *</label><input id="qi-h" data-qi="height" type="number" inputmode="numeric" min="1" max="30000" step="1" placeholder="mm" value="${esc(d.height)}"></div>
+        <div class="f"><label for="qi-q">${u('qb_qty_s')} *</label><input id="qi-q" data-qi="qty" type="number" inputmode="numeric" min="1" max="999" step="1" value="${esc(d.qty)}"></div></div>`;
+    const showGlass = !(g.id === 'doors' && des[0] !== 'glazed');
+    return `<div class="qs" id="qb-spec"><div class="qs-prev"><div id="qs-prev">${qsSvg(d)}</div><small>${el ? 'Τα χρώματα στην οθόνη είναι ενδεικτικά.' : 'Screen colours are approximate.'}</small></div><div class="qs-ctl">
+      ${step(el ? 'Σχέδιο' : 'Design', `<div class="qs-chips">${QS_DESIGN[g.id].map((x) => chip('design', x[0], des[0] === x[0], esc(qsT(x)))).join('')}</div>`)}
+      ${step(u('qb_colour'), `<div class="qs-sw">${cols.slice(0, 6).map((c, i) => chip('qcol', c, d.colour === c, `<i style="background:${QS_COL[i] === 'wood' ? 'linear-gradient(90deg,#7a5636,#9a7048,#6c4a2d)' : QS_COL[i]}"></i><span>${esc(c)}</span>`)).join('')}${cols.slice(6).map((c) => chip('qcol', c, d.colour === c, esc(c), 'qs-txt')).join('')}</div>`)}
+      ${ms.length ? step(u('qb_model'), `<div class="qs-chips">${ms.map((x) => chip('model', x.id, !!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model)), `<b>${esc(x.model)}</b> <small>${esc(t(x.name))}</small>`)).join('')}${chip('model', '', !!(d.mp && !d.model), esc(u('qb_not_sure')))}</div>
+        ${g.id === 'sliding' && d.mp && !d.model ? `<div class="qs-chips qs-sub">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" data-qb="stype" data-c="${c}" aria-pressed="${d.cat === c}">${esc(pcat(c))}</button>`).join('')}</div>` : ''}`) : ''}
+      ${step(el ? 'Διαστάσεις (mm)' : 'Size (mm)', `<label class="qb-measure${d.measure ? ' on' : ''}"><input type="checkbox" id="qi-ms" data-qb-measure ${d.measure ? 'checked' : ''}><span class="qb-sw" aria-hidden="true"><i></i></span><span><b>${el ? 'Δεν ξέρω ακόμη τις διαστάσεις' : 'I don’t know the size yet'}</b><small>${el ? 'Ερχόμαστε και μετράμε.' : 'We come and measure.'}</small></span></label>${sizes}`)}
+      ${showGlass ? step(u('qb_glass'), `<div class="qs-chips">${gls.filter((x, i) => i !== 7 && !(g.id === 'glass' && i === 6)).map((x) => chip('qgl', x, d.glass === x, esc(x))).join('')}</div>`) : ''}
+    </div></div>`;
+  }
   function qbItemForm() {
     const d = QB.draft || (QB.draft = blankItem());
     const g = grpById(d.grp), ms = grpModels(g), n = QB.edit >= 0 ? QB.edit + 1 : QB.items.length + 1;
@@ -1283,13 +1401,24 @@
         <button type="button" class="qb-cat-more" data-qb="grp" data-g="custom"><span>${icon('sparkle')}</span><div><b>${u('qg_custom')}</b><small>${u('qb_other_cat')}</small></div>${icon('right')}</button>`;
     } else {
       h += `<div class="qb-picked"><img src="${esc(src(qgImg(g)))}" alt=""><div><small>${u('qb_cat')}</small><b>${u(g.k)}</b></div><button type="button" class="qb-link" data-qb="grp" data-g="">${u('qb_change')}</button></div>`;
-      if (ms.length) {
+      if (QS_DESIGN[g.id]) h += qsBlock(d, g, ms);
+      else if (ms.length) {
         h += `<div class="qb-sub-h">${u('qb_choose_model')}</div><div class="qb-models">${ms.map((x) => `<button type="button" class="qb-model${d.mp && (d.pid ? d.pid === x.id : d.model === x.model) ? ' on' : ''}" aria-pressed="${!!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model))}" data-qb="model" data-m="${esc(x.id)}"><span class="qb-model-im"><img src="${esc(src(x.image))}" alt="" loading="lazy"></span><span class="qb-model-t"><b>${esc(x.model)}</b><span>${esc(t(x.name))}</span><small>${esc(pcat(x.cat))}</small></span><span class="qb-radio"></span></button>`).join('')}
           <button type="button" class="qb-model${d.mp && !d.model ? ' on' : ''}" aria-pressed="${!!(d.mp && !d.model)}" data-qb="model" data-m=""><span class="qb-model-im qb-ns">?</span><span class="qb-model-t"><b>${u('qb_not_sure')}</b><span>${u('qb_not_sure_sub')}</span></span><span class="qb-radio"></span></button></div>`;
         if (g.id === 'sliding' && d.mp && !d.model) h += `<div class="qb-chips qb-stype">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" class="qb-chip${d.cat === c ? ' on' : ''}" aria-pressed="${d.cat === c}" data-qb="stype" data-c="${c}">${esc(pcat(c))}</button>`).join('')}</div>`;
       }
     }
-    if (ready) {
+    const studio = g && QS_DESIGN[g.id];
+    if (studio) {
+      const more = QB.more || d.specs || d.notes || (d.files || []).length;
+      h += `<div class="qb-box qs-more"><details class="qb-more" id="qb-more"${more ? ' open' : ''}><summary>${icon('plus')}<span>${u('qb_more')}</span><small>${u('optional')}</small></summary><div class="qb-more-b">
+            <div class="f"><label for="qi-sp">${u('qb_specs')}</label><textarea id="qi-sp" data-qi="specs" maxlength="500" rows="2" placeholder="${esc(u('qb_specs_ph'))}">${esc(d.specs)}</textarea></div>
+            <div class="f"><label for="qi-no">${u('qb_notes')}</label><textarea id="qi-no" data-qi="notes" maxlength="1000" rows="2" placeholder="${esc(u('qb_notes_ph'))}">${esc(d.notes)}</textarea></div>
+            <div class="f"><span class="lbl">${u('qb_files')}</span>
+              <div class="qb-files">${(d.files || []).map((f, k) => `<span class="qb-file">${icon(f.type === 'application/pdf' ? 'file' : 'images')}<b>${esc(f.name)}</b><button type="button" data-qf-del="${k}" aria-label="${u('qb_remove')}">&times;</button></span>`).join('')}
+                ${(d.files || []).length < 3 ? `<label class="qb-up">${icon('download')}<span id="qb-up-t">${u('qb_add_file')}</span><input type="file" id="qb-file" accept="image/jpeg,image/png,image/webp,application/pdf,image/heic"></label>` : ''}</div>
+              <small class="qb-hint">${u('qb_files_hint')}</small></div></div></details></div>`;
+    } else if (ready) {
       const sel = (f, id, lbl, vals) => `<div class="f"><label for="${id}">${u(lbl)}</label><select id="${id}" data-qi="${f}">${optList(vals, d[f], u('qb_choose'))}</select></div>`;
       const more = QB.more || d.specs || d.notes || (d.files || []).length;
       h += `<div class="qb-box" id="qb-spec">
@@ -1310,7 +1439,7 @@
               <small class="qb-hint">${u('qb_files_hint')}</small></div></div></details></div>`;
     }
     h += `<p class="q-status err" id="qb-ierr" role="alert"></p>`;
-    if (ready) h += `<button type="button" class="btn btn-accent qb-go" data-qb="save-item">${icon(QB.edit >= 0 ? 'check' : 'plus')}${u(QB.edit >= 0 ? 'qb_save' : 'qb_add')}</button>`;
+    if (ready || studio) h += `<button type="button" class="btn btn-accent qb-go" data-qb="save-item">${icon(QB.edit >= 0 ? 'check' : 'plus')}${u(QB.edit >= 0 ? 'qb_save' : 'qb_add')}</button>`;
     return h + '</div>';
   }
   function qbSteps() {
@@ -1421,13 +1550,22 @@
       const d = qbReadItem(), g = grpById(el.dataset.g);
       d.grp = g ? g.id : ''; d.model = ''; d.pid = ''; d.mp = g && !grpModels(g).length ? 1 : 0; d.cat = g ? g.cats[0] : '';
       if (g && g.id === 'custom') d.measure = 0;
+      if (g && QS_DESIGN[g.id]) { d.design = QS_DESIGN[g.id][0][0]; d.opening = qsT(QS_DESIGN[g.id][0]); }
       qbRender(); qbGo('#qb-edit');
     } else if (a === 'model') {
-      const d = qbReadItem(), g = grpById(d.grp), p = byProd(el.dataset.m);
+      const d = qbReadItem(), g = grpById(d.grp), p = byProd(el.dataset.m != null ? el.dataset.m : el.dataset.v);
       const first = !d.mp;
       d.model = p ? modelLabel(p) : ''; d.pid = p ? p.id : ''; d.mp = 1; d.cat = p ? p.cat : g ? g.cats[0] : 'custom';
       qbRender(); if (first) qbGo('#qb-spec');
     } else if (a === 'stype') { const d = qbReadItem(); d.cat = el.dataset.c; qbRender(); }
+    else if (a === 'design' || a === 'qcol' || a === 'qgl') {
+      const d = qbReadItem(), v = el.dataset.v;
+      if (a === 'design') { const was = d.design; d.design = v; d.opening = qsT(qsDesign(d)); if (d.grp === 'doors' && (was === 'glazed') !== (v === 'glazed')) { qbRender(); return; } }
+      else if (a === 'qcol') d.colour = v; else d.glass = v;
+      $$(`[data-qb="${a}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+      const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d);
+      qbSave();
+    }
     else if (a === 'qty-' || a === 'qty+') { const d = qbReadItem(); d.qty = Math.min(999, Math.max(1, (Math.round(+d.qty) || 1) + (a === 'qty+' ? 1 : -1))); const q = $('#qi-q'); if (q) q.value = d.qty; qbSave(); }
     else if (a === 'save-item') {
       const d = qbReadItem(), g = grpById(d.grp);
@@ -1437,7 +1575,8 @@
       if (grpModels(g).length && !d.mp) { if (er) er.textContent = u('qb_need_model'); return; }
       if (g.id === 'custom') { d.model = String(d.model || '').trim(); if (!d.model) { if (er) er.textContent = u('qb_need_pname'); const f = $('#qi-name'); if (f) f.focus(); return; } }
       if (g.id === 'custom') d.measure = d.width > 0 && d.height > 0 ? 0 : 1;
-      if (d.measure) { d.width = ''; d.height = ''; d.colour = ''; d.opening = ''; d.glass = ''; d.glassThk = ''; if (!d.cat || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need_qty'); const f = $('#qi-q'); if (f) f.focus(); return; } }
+      if (QS_DESIGN[d.grp]) d.opening = qsT(qsDesign(d));
+      if (d.measure) { d.width = ''; d.height = ''; if (!QS_DESIGN[d.grp]) { d.colour = ''; d.opening = ''; d.glass = ''; } d.glassThk = ''; if (!d.cat || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need_qty'); const f = $('#qi-q'); if (f) f.focus(); return; } }
       else if (!d.cat || !(d.width > 0) || !(d.height > 0) || !(d.qty >= 1)) { if (er) er.textContent = u('qb_need'); const f = !(d.width > 0) ? '#qi-w' : !(d.height > 0) ? '#qi-h' : '#qi-q'; if ($(f)) $(f).focus(); return; }
       d.catName = pcat(d.cat);
       if (QB.edit >= 0) QB.items[QB.edit] = d; else QB.items.push(d);
@@ -2040,10 +2179,29 @@
     };
   }
 
+  /* ---------- project process and why work with us, one section ---------- */
+  const PW = {
+    en: { eb: 'Project management', h: 'From consultation to handover', sub: 'One coordinated journey. Every project is different, so we only include the stages your project needs.', why: 'Why work with us',
+      steps: [['Consultation', 'We listen to what you want to achieve, look at photos or plans and advise on suitable systems.'], ['Planning', 'We visit, measure and agree the scope, options and budget with you.'], ['Technical confirmation', 'Systems, sizes, finishes and glass are confirmed in writing before anything is ordered.'], ['Sourcing / fabrication', 'Profiles, glass and hardware are sourced and fabricated to measure, by our team or specialist partners.'], ['Installation', 'Installation is planned and coordinated with you and, where needed, your builder or architect.'], ['Handover', 'We check the finished work with you and hand over the project.']],
+      pts: [['users', 'One point of contact', 'One person who knows your project and answers your questions.'], ['layers', 'Coordinated project management', 'Measurements, orders, partners and installation planned as one project.'], ['handshake', 'Our team and a specialist network', 'Our own capabilities, plus specialist partners where the work needs them.'], ['chat', 'Clear communication', 'English or Greek, by phone, WhatsApp or email, with written quotations.'], ['building', 'Residential and commercial', 'Homes and apartments as well as offices, shops and developments.']] },
+    el: { eb: 'Διαχείριση έργου', h: 'Από τη συνάντηση μέχρι την παράδοση', sub: 'Μία συντονισμένη διαδρομή. Κάθε έργο είναι διαφορετικό, γι’ αυτό περιλαμβάνουμε μόνο τα στάδια που χρειάζεται το δικό σας.', why: 'Γιατί να συνεργαστείτε μαζί μας',
+      steps: [['Συνάντηση', 'Ακούμε τι θέλετε να πετύχετε, βλέπουμε φωτογραφίες ή σχέδια και προτείνουμε κατάλληλα συστήματα.'], ['Σχεδιασμός', 'Επισκεπτόμαστε τον χώρο, μετράμε και συμφωνούμε μαζί σας το εύρος, τις επιλογές και τον προϋπολογισμό.'], ['Τεχνική επιβεβαίωση', 'Συστήματα, διαστάσεις, φινιρίσματα και γυαλιά επιβεβαιώνονται γραπτώς πριν από κάθε παραγγελία.'], ['Προμήθεια / κατασκευή', 'Προφίλ, γυαλιά και μηχανισμοί προμηθεύονται και κατασκευάζονται στα μέτρα σας, από την ομάδα μας ή εξειδικευμένους συνεργάτες.'], ['Τοποθέτηση', 'Η τοποθέτηση προγραμματίζεται και συντονίζεται μαζί σας και, όπου χρειάζεται, με τον εργολάβο ή τον αρχιτέκτονά σας.'], ['Παράδοση', 'Ελέγχουμε μαζί σας το τελικό αποτέλεσμα και παραδίδουμε το έργο.']],
+      pts: [['users', 'Ένα σημείο επαφής', 'Ένας άνθρωπος που γνωρίζει το έργο σας και απαντά στις ερωτήσεις σας.'], ['layers', 'Συντονισμένη διαχείριση έργου', 'Μετρήσεις, παραγγελίες, συνεργάτες και τοποθέτηση σχεδιασμένα ως ένα έργο.'], ['handshake', 'Η ομάδα μας και εξειδικευμένοι συνεργάτες', 'Οι δικές μας δυνατότητες, και εξειδικευμένοι συνεργάτες όπου τους χρειάζεται η εργασία.'], ['chat', 'Ξεκάθαρη επικοινωνία', 'Ελληνικά ή αγγλικά, τηλεφωνικά, μέσω WhatsApp ή email, με γραπτές προσφορές.'], ['building', 'Κατοικίες και επαγγελματικοί χώροι', 'Σπίτια και διαμερίσματα, αλλά και γραφεία, καταστήματα και αναπτύξεις.']] },
+  };
+  function processWhy() {
+    const L = PW[lang] || PW.en;
+    return `<section class="pw" id="process"><div class="wrap">
+      <div class="pw-head rv"><div><p class="eyebrow">${esc(L.eb)}</p><h2>${esc(L.h)}</h2></div><p>${esc(L.sub)}</p></div>
+      <ol class="pw-steps rv-kids">${L.steps.map(([h, p], i) => `<li style="--i:${i}"><small>${pad(i + 1)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
+      <h3 class="pw-why-h">${esc(L.why)}</h3>
+      <ul class="pw-why rv-kids">${L.pts.map(([ic, h, p], i) => `<li style="--i:${i}"><i>${icon(ic)}</i><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('')}</ul>
+    </div></section>`;
+  }
+
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + quickFind() + teasers('top') + products() + teasers('rest') + reviews() + quote() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : introHero()) + quickFind() + teasers('top') + products() + teasers('rest') + processWhy() + reviews() + quote() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2672,6 +2830,7 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.classList.contains('sq')) { runSearch(e.target.closest('[data-search]')); return; }
+    if (e.target.dataset && (e.target.dataset.qi === 'width' || e.target.dataset.qi === 'height')) { const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(qbReadItem()); return; }
     if (e.target.id === 'cfg-p' && current) { const st = CFG[current.slug]; st.touched = true; st.p = e.target.value / 100; drawCfg(current); }
   });
   document.addEventListener('focusin', (e) => { if (e.target.classList.contains('sq')) runSearch(e.target.closest('[data-search]')); });
