@@ -2809,3 +2809,44 @@ body:has(.hz) .hdr:not(.solid):not(.open-panel){background:linear-gradient(180de
   .hz2-btn,.hz2-ghost{height:44px;padding:0 18px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.hz2 :is(.hz2-l1,.hz2-l2)>span,.hz2-c,.hz2 :is(.hz2-tags,.hz2-sub,.hz2-cta){transform:none!important;opacity:1!important;transition:none!important}.hz2-l2>span{animation:none!important}}
+
+/* ===== palette (client brief): Forest Green #17251F · Champagne Gold #C9A96E · Warm White #F5F3ED · Charcoal #252A28 ===== */
+html.skin-glass{--bg:#f5f3ed;--surface:#fbfaf6;--ink:#252a28;--muted:#4a504d;--line:rgba(37,42,40,.12);--accent:#c9a96e;--accent-ink:#7d6431;
+  --forest:#17251f;--navy:#17251f;--navy-deep:#17251f;--silver:#7c837f;--mint:#c9a96e;--peach:#c9a96e}
+html.skin-glass body{background:var(--bg)}
+.sc-sec,html.skin-glass .sc-sec{background:var(--forest,#17251f)}
+.hz2-c,.hz2-l2 sup{border-color:#c9a96e;color:#c9a96e;-webkit-text-fill-color:#c9a96e}
+
+/* hero: the name on two lines (Alu MRK / TriEdge Ltd) and the two buttons, nothing else */
+.hz2-l1>span{font:300 clamp(30px,3.6vw,54px)/1 var(--display);letter-spacing:.02em;text-transform:none;color:#f5f3ed;padding-left:0}
+.hz2-cta{margin-top:26px}
+@media (max-width:760px){.hz2-l1>span{font-size:30px}}
+
+/* ===== Showcase: six photos (3 x 2 on computers, 2 across on tablets, one column on phones), gallery button below ===== */
+.sg-sec{padding-block:clamp(40px,4.4vw,64px)}
+.sg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sg-t{all:unset;box-sizing:border-box;position:relative;display:block;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in;background:#0f1915;isolation:isolate}
+.sg-t img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease-out),filter .5s}
+.sg-cap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:16px;text-align:center;background:rgba(23,37,31,.62);opacity:0;transition:opacity .4s}
+.sg-cap b{font:500 clamp(15px,1.4vw,20px)/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#f5f3ed}
+.sg-cap small{font-size:13.5px;font-weight:500;color:#c9a96e}
+.sg-t:hover img,.sg-t:focus-visible img{transform:scale(1.05)}
+.sg-t:hover .sg-cap,.sg-t:focus-visible .sg-cap{opacity:1}
+.sg-t:focus-visible{outline:3px solid #c9a96e;outline-offset:3px}
+.sg-more{display:flex;justify-content:center;margin-top:26px}
+.sg-btn{display:inline-flex;align-items:center;gap:12px;height:52px;padding:0 22px 0 8px;border-radius:999px;border:1px solid rgba(201,169,110,.55);color:#f5f3ed;text-decoration:none;font-weight:600;font-size:15px;transition:background .3s,border-color .3s}
+.sg-btn i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#c9a96e;color:#17251f}
+.sg-btn i .ic{width:19px;height:19px}
+.sg-btn>.ic{width:16px;height:16px;color:#c9a96e;transition:transform .3s var(--ease-out)}
+.sg-btn:hover{background:rgba(201,169,110,.12);border-color:#c9a96e}
+.sg-btn:hover>.ic{transform:translateX(3px)}
+.sg-btn:focus-visible{outline:2px solid #c9a96e;outline-offset:3px}
+@media (max-width:1000px){.sg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (hover:none),(max-width:760px){
+  .sg-cap{inset:auto 0 0 0;place-content:end start;justify-items:start;text-align:left;opacity:1;background:linear-gradient(180deg,transparent,rgba(23,37,31,.88));padding:40px 14px 12px}
+  .sg-cap b{font-size:15px;letter-spacing:.05em}
+}
+@media (max-width:640px){.sg-grid{grid-template-columns:1fr;gap:10px}.sg-t{aspect-ratio:16/11}}
+@media (prefers-reduced-motion:reduce){.sg-t img,.sg-cap{transition:none}}
+.hz2-l1{padding-bottom:.12em}
+.hz2-l1>span{line-height:1.12}

@@ -2110,15 +2110,13 @@
   }
   // gallery: showcase (cover flow). The middle card is big, the others step back at the sides; it moves on by itself
   function galReel() {
-    const W = works().slice(0, 9);
+    const W = works();
     if (!W.length) return '';
-    return `<section class="sc-sec" id="tz-gallery"><div class="wrap">
-      <div class="sc-head rv"><p class="eyebrow">${u('gal_eyebrow')}</p><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
-      <div class="sc rv" data-sc aria-roledescription="carousel" aria-label="${u('gallery')}">
-        <div class="sc-stage">${W.map((w, k) => { const meta = [catName(w.cat), workDate(w)].filter(Boolean).join(' · '); return `<button type="button" class="sc-card" data-k="${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}"><img src="${esc(src(w.images[0]))}" alt=""${k > 2 ? ' loading="lazy"' : ''}><span class="sc-cap">${meta ? `<small>${esc(meta)}</small>` : ''}<b>${esc(t(w.title))}</b>${t(w.place) ? `<em>${esc(t(w.place))}</em>` : ''}</span></button>`; }).join('')}</div>
-        ${W.length > 1 ? `        <div class="sc-dots" aria-hidden="true">${W.map(() => '<i></i>').join('')}</div>` : ''}
-      </div>
-      <div class="sc-more"><a class="srl-all" href="#gallery">${L2('Open gallery', 'Άνοιγμα συλλογής')}${icon('arrow')}</a></div>
+    const six = W.slice(0, 6);
+    return `<section class="sc-sec sg-sec" id="tz-gallery"><div class="wrap">
+      <div class="sc-head rv"><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
+      <div class="sg-grid rv-kids">${six.map((w, k) => { const sub = [catName(w.cat), t(w.place)].filter(Boolean).join(' · '); return `<button type="button" class="sg-t" style="--i:${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}${sub ? ', ' + esc(sub) : ''}"><img src="${esc(src(w.images[0]))}" alt="" loading="lazy" decoding="async"><span class="sg-cap"><b>${esc(t(w.title))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('')}</div>
+      <div class="sg-more"><a class="sg-btn" href="#gallery"><i>${icon('images')}</i><span>${W.length > 6 ? L2(`View all ${W.length} projects`, `Όλα τα ${W.length} έργα`) : L2('Open full showcase', 'Δείτε όλα τα έργα')}</span>${icon('arrow')}</a></div>
     </div></section>`;
   }
   // Drag with a finger (or the mouse): the cards follow the finger, holding still stops it, letting go snaps to the nearest card.
@@ -2244,8 +2242,6 @@
           <i class="hz2-c tl" aria-hidden="true"></i><i class="hz2-c tr" aria-hidden="true"></i><i class="hz2-c bl" aria-hidden="true"></i><i class="hz2-c br" aria-hidden="true"></i>
           <h1><span class="hz-sr">${esc(c.name)}</span><span class="hz2-name" aria-hidden="true"><span class="hz2-l1"><span>${esc(first)}</span></span><span class="hz2-l2"><span>${esc(last)}${ltd ? '<sup>Ltd</sup>' : ''}</span></span></span></h1>
         </div>
-        <ul class="hz2-tags"><li>${L2('Windows', 'Παράθυρα')}</li><li>${L2('Doors', 'Πόρτες')}</li><li>${L2('Glass façades', 'Γυάλινες προσόψεις')}</li><li>${L2('Cyprus', 'Κύπρος')}</li></ul>
-        ${sub ? `<p class="hz2-sub">${esc(sub)}</p>` : ''}
         <div class="hz2-cta"><a class="hz2-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a><a class="hz2-ghost" href="#aluminium-systems">${L2('Explore systems', 'Δείτε τα συστήματα')}</a></div>
       </div>
     </section>`;
