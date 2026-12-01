@@ -2850,3 +2850,4 @@ html.skin-glass body{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.sg-t img,.sg-cap{transition:none}}
 .hz2-l1{padding-bottom:.12em}
 .hz2-l1>span{line-height:1.12}
+.hz2-l2 sup{font-size:.26em;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.65)}
