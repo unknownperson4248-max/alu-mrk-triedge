@@ -1283,12 +1283,15 @@
   const QS_COL = ['#f1f0ec', '#1f2022', '#3b4045', '#c3c6c9', '#6b5640', 'wood'];
   // [tint, opacity, frosted] by the index in glass_opts
   const QS_GL = [['#bfe0ea', 0.16, 0], ['#a9d6c8', 0.3, 0], ['#d4e6ec', 0.08, 0], ['#e8dcc0', 0.14, 0], ['#cfe6ee', 0.1, 0], ['#f4f5f3', 0.86, 1], null, ['#bfe0ea', 0.16, 0]];
+  const QS_MODEL = [[/2075/, { design: 'flush', look: 'planks', col: 1 }], [/2000/, { design: 'glazed', look: 'fullglass', col: 2, gl: 5 }], [/3200/, { design: 's2', look: 'wide', col: 0 }], [/\b27\b|3000/, { design: 's2', look: 'slim', col: 1 }], [/114/, { design: 'lift', look: 'slim', col: 2 }]];
+  const qsModel = (d) => { const m = String(d.model || ''); const r = QS_MODEL.find(([re]) => re.test(m)); return r ? r[1] : null; };
   const qsT = (o) => (lang === 'el' ? o[2] : o[1]);
+  const qsDot = (c) => { const k = QS_COL[u('colour_opts').indexOf(c)]; return !k ? 'transparent' : k === 'wood' ? 'linear-gradient(90deg,#7a5636,#9a7048,#6c4a2d)' : k; };
   const qsDesign = (d) => { const L = QS_DESIGN[d.grp] || []; return L.find((x) => x[0] === d.design) || L[0]; };
   function qsSvg(d) {
     const g = d.grp, L = QS_DESIGN[g];
     if (!L) return '';
-    const des = qsDesign(d)[0];
+    const des = qsDesign(d)[0], mp = qsModel(d), look = mp && (mp.design === des || (mp.look === 'planks' && des === 'double')) ? mp.look : '';
     const ci = u('colour_opts').indexOf(d.colour), c = QS_COL[ci] || QS_COL[2];
     const wood = c === 'wood', fill = wood ? 'url(#qs-wood)' : c, light = c === '#f1f0ec' || c === '#c3c6c9';
     const edge = wood ? '#4e3420' : light ? '#9a9d9e' : '#0c0d0e', steel = light ? '#3b4045' : '#c9cdcf';
@@ -1307,16 +1310,22 @@
     if (g === 'doors') {
       const leaf = (x, y, w, h, kind, hx) => {
         let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-opacity=".5"/>`;
-        if (kind === 'glazed') o += glass(x + w * 0.2, y + h * 0.1, w * 0.6, h * 0.8) + `<rect x="${x + w * 0.2}" y="${y + h * 0.1}" width="${w * 0.6}" height="${h * 0.8}" fill="none" stroke="${edge}" stroke-opacity=".4"/>`;
-        else for (let i = 1; i <= 5; i++) o += `<rect x="${x + w * 0.12}" y="${y + h * (0.12 + i * 0.13)}" width="${w * 0.62}" height="${Math.max(2, h * 0.012)}" fill="${light ? '#8d8f8f' : '#e8e3d6'}"/>`;
-        const hl = kind === 'pivot' ? h * 0.6 : h * 0.32;
-        o += `<rect x="${hx - 2.5}" y="${y + h / 2 - hl / 2}" width="5" height="${hl}" rx="2.5" fill="${steel}"/>`;
+        let hl = kind === 'pivot' ? h * 0.6 : h * 0.32, hw = 5;
+        if (kind === 'glazed' && look === 'fullglass') {
+          o += glass(x + w * 0.09, y + h * 0.045, w * 0.82, h * 0.91) + `<rect x="${x + w * 0.09}" y="${y + h * 0.045}" width="${w * 0.82}" height="${h * 0.91}" fill="none" stroke="${edge}" stroke-opacity=".45"/>`;
+          hl = h * 0.07; hw = 4;
+        } else if (kind === 'glazed') o += glass(x + w * 0.2, y + h * 0.1, w * 0.6, h * 0.8) + `<rect x="${x + w * 0.2}" y="${y + h * 0.1}" width="${w * 0.6}" height="${h * 0.8}" fill="none" stroke="${edge}" stroke-opacity=".4"/>`;
+        else {
+          if (look === 'planks') { for (let k = 1; k < 13; k++) o += `<line x1="${x + 2}" x2="${x + w - 2}" y1="${y + (h * k) / 13}" y2="${y + (h * k) / 13}" stroke="${light ? '#7d8081' : '#000'}" stroke-opacity="${light ? 0.35 : 0.55}" stroke-width=".8"/>`; hl = h * 0.06; hw = 4; }
+          for (let i = 1; i <= 5; i++) o += `<rect x="${x + w * 0.12}" y="${y + h * (0.12 + i * 0.13)}" width="${w * (look === 'planks' ? 0.5 : 0.62)}" height="${Math.max(2, h * 0.012)}" fill="${light ? '#8d8f8f' : '#e8e3d6'}"/>`;
+        }
+        o += `<rect x="${hx - hw / 2}" y="${y + h / 2 - hl / 2}" width="${hw}" height="${hl}" rx="${hw / 2}" fill="${steel}"/>`;
         return o;
       };
-      art += box(x0, y0, bw, bh, ft);
-      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - ft;
-      if (des === 'double') art += leaf(ix, iy, iw / 2, ih, 'flush', ix + iw / 2 - iw * 0.08) + leaf(ix + iw / 2, iy, iw / 2, ih, 'flush', ix + iw / 2 + iw * 0.08);
-      else art += leaf(ix, iy, iw, ih, des, ix + iw * (des === 'pivot' ? 0.86 : 0.88));
+      art += box(x0, y0, bw, bh, look === 'fullglass' ? ft * 0.75 : ft);
+      const fd = look === 'fullglass' ? ft * 0.75 : ft, ix = x0 + fd, iy = y0 + fd, iw = bw - 2 * fd, ih = bh - fd;
+      if (des === 'double') art += leaf(ix, iy, iw / 2, ih, 'flush', ix + iw / 2 - iw * 0.06) + leaf(ix + iw / 2, iy, iw / 2, ih, 'flush', ix + iw / 2 + iw * 0.06);
+      else art += leaf(ix, iy, iw, ih, des, ix + iw * (des === 'pivot' ? 0.86 : look ? 0.9 : 0.88));
       if (des === 'pivot') art += `<circle cx="${ix + iw * 0.25}" cy="${iy + 4}" r="2.5" fill="${steel}"/><circle cx="${ix + iw * 0.25}" cy="${iy + ih - 4}" r="2.5" fill="${steel}"/>`;
     } else if (g === 'windows') {
       art += box(x0, y0, bw, bh, ft);
@@ -1334,9 +1343,9 @@
       else if (des === 'c2') art += sash(ix, iy, iw / 2, ih, 'L') + sash(ix + iw / 2, iy, iw / 2, ih, 'R');
       else art += sash(ix, iy, iw, ih, des === 'top' ? 'T' : des === 'tilt' ? 'LT' : 'L');
     } else if (g === 'sliding') {
-      const n = des === 's3' ? 3 : des === 's4' ? 4 : 2, t = des === 'lift' ? ft * 1.25 : ft * 0.85;
-      art += box(x0, y0, bw, bh, ft);
-      const ix = x0 + ft, iy = y0 + ft, iw = bw - 2 * ft, ih = bh - 2 * ft, pw = iw / n + t / 2;
+      const n = des === 's3' ? 3 : des === 's4' ? 4 : 2, t = look === 'slim' ? ft * 0.45 : look === 'wide' ? ft * 1.3 : des === 'lift' ? ft * 1.25 : ft * 0.85, fo = look === 'slim' ? ft * 0.6 : ft;
+      art += box(x0, y0, bw, bh, fo);
+      const ix = x0 + fo, iy = y0 + fo, iw = bw - 2 * fo, ih = bh - 2 * fo, pw = iw / n + t / 2;
       for (let i = 0; i < n; i++) {
         const px = Math.min(ix + i * (iw / n) - (i ? t / 2 : 0), ix + iw - pw);
         art += glass(px + t, iy + t, pw - 2 * t, ih - 2 * t) + box(px, iy, pw, ih, t);
@@ -1404,7 +1413,7 @@
     const showGlass = !(g.id === 'doors' && des[0] !== 'glazed');
     return `<div class="qs" id="qb-spec"><div class="qs-prev"><div id="qs-prev">${qsSvg(d)}</div><small>${el ? 'Τα χρώματα στην οθόνη είναι ενδεικτικά.' : 'Screen colours are approximate.'}</small></div><div class="qs-ctl">
       ${step(el ? 'Σχέδιο' : 'Design', `<div class="qs-chips">${QS_DESIGN[g.id].map((x) => chip('design', x[0], des[0] === x[0], esc(qsT(x)))).join('')}</div>`)}
-      ${step(u('qb_colour'), `<div class="qs-sw">${cols.slice(0, 6).map((c, i) => chip('qcol', c, d.colour === c, `<i style="background:${QS_COL[i] === 'wood' ? 'linear-gradient(90deg,#7a5636,#9a7048,#6c4a2d)' : QS_COL[i]}"></i><span>${esc(c)}</span>`)).join('')}${cols.slice(6).map((c) => chip('qcol', c, d.colour === c, esc(c), 'qs-txt')).join('')}</div>`)}
+      ${step(u('qb_colour'), `<div class="qs-colsel"><i id="qs-dot" style="background:${qsDot(d.colour)}"></i><select id="qs-col" data-qcol aria-label="${esc(u('qb_colour'))}"><option value="">${u('qb_choose')}</option>${cols.map((c) => `<option ${d.colour === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`)}
       ${ms.length ? step(u('qb_model'), `<div class="qs-chips">${ms.map((x) => chip('model', x.id, !!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model)), `<b>${esc(x.model)}</b> <small>${esc(t(x.name))}</small>`)).join('')}${chip('model', '', !!(d.mp && !d.model), esc(u('qb_not_sure')))}</div>
         ${g.id === 'sliding' && d.mp && !d.model ? `<div class="qs-chips qs-sub">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" data-qb="stype" data-c="${c}" aria-pressed="${d.cat === c}">${esc(pcat(c))}</button>`).join('')}</div>` : ''}`) : ''}
       ${step(el ? 'Διαστάσεις (mm)' : 'Size (mm)', `<label class="qb-measure${d.measure ? ' on' : ''}"><input type="checkbox" id="qi-ms" data-qb-measure ${d.measure ? 'checked' : ''}><span class="qb-sw" aria-hidden="true"><i></i></span><span><b>${el ? 'Δεν ξέρω ακόμη τις διαστάσεις' : 'I don’t know the size yet'}</b><small>${el ? 'Ερχόμαστε και μετράμε.' : 'We come and measure.'}</small></span></label>${sizes}`)}
@@ -1576,11 +1585,17 @@
       const d = qbReadItem(), g = grpById(d.grp), p = byProd(el.dataset.m != null ? el.dataset.m : el.dataset.v);
       const first = !d.mp;
       d.model = p ? modelLabel(p) : ''; d.pid = p ? p.id : ''; d.mp = 1; d.cat = p ? p.cat : g ? g.cats[0] : 'custom';
+      const mp = qsModel(d);
+      if (mp && QS_DESIGN[d.grp] && QS_DESIGN[d.grp].some((x) => x[0] === mp.design)) {
+        if (!d.designSet) { d.design = mp.design; d.opening = qsT(qsDesign(d)); }
+        if (!d.colour && mp.col != null) d.colour = u('colour_opts')[mp.col];
+        if (!d.glass && mp.gl != null) d.glass = u('glass_opts')[mp.gl];
+      }
       qbRender(); if (first) qbGo('#qb-spec');
     } else if (a === 'stype') { const d = qbReadItem(); d.cat = el.dataset.c; qbRender(); }
     else if (a === 'design' || a === 'qcol' || a === 'qgl') {
       const d = qbReadItem(), v = el.dataset.v;
-      if (a === 'design') { const was = d.design; d.design = v; d.opening = qsT(qsDesign(d)); if (d.grp === 'doors' && (was === 'glazed') !== (v === 'glazed')) { qbRender(); return; } }
+      if (a === 'design') { const was = d.design; d.design = v; d.designSet = 1; d.opening = qsT(qsDesign(d)); if (d.grp === 'doors' && (was === 'glazed') !== (v === 'glazed')) { qbRender(); return; } }
       else if (a === 'qcol') d.colour = v; else d.glass = v;
       $$(`[data-qb="${a}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
       const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d);
@@ -3077,6 +3092,7 @@
   document.addEventListener('focusin', (e) => { if (e.target.classList.contains('sq')) runSearch(e.target.closest('[data-search]')); });
   document.addEventListener('change', async (e) => {
     if (e.target.matches('[data-qb-measure]')) { const d = qbReadItem(); d.measure = e.target.checked ? 1 : 0; qbRender(); const f = $(d.measure ? '#qi-q' : '#qi-w'); if (f) f.focus({ preventScroll: true }); return; }
+    if (e.target.matches('[data-qcol]')) { const d = qbReadItem(); d.colour = e.target.value; const dot = $('#qs-dot'); if (dot) dot.style.background = qsDot(d.colour); const pv = $('#qs-prev'); if (pv) pv.innerHTML = qsSvg(d); qbSave(); return; }
     if (e.target.dataset && e.target.dataset.qi) { qbReadItem(); qbSave(); return; }
     if (e.target.dataset && e.target.dataset.qc) { qbReadCust(); qbSave(); return; }
     if (e.target.id === 'qb-file' && e.target.files[0]) { const d = qbReadItem(); const f = await qbUpload(e.target.files[0]); if (f) { d.files = [...(d.files || []), f].slice(0, 3); qbRender(); } return; }

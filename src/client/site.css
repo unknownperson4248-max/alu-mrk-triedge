@@ -2938,3 +2938,7 @@ html .qb-shell .qs .f :is(label,.lbl){color:rgba(241,238,229,.82)}
   .pw-why b{font-size:11.2px;line-height:1.2}
   .pw-why span{display:none}
 }
+.qs-colsel{display:flex;align-items:center;gap:10px;max-width:340px}
+.qs-colsel i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.qs-colsel select{flex:1;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid rgba(241,238,229,.28);background:#1f312a;color:#f1eee5;font:500 14.5px var(--body)}
+.qs-colsel select:focus{outline:2px solid #c9a96e;outline-offset:1px}
