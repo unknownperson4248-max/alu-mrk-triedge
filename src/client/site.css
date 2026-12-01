@@ -2851,3 +2851,18 @@ html.skin-glass body{background:var(--bg)}
 .hz2-l1{padding-bottom:.12em}
 .hz2-l1>span{line-height:1.12}
 .hz2-l2 sup{font-size:.26em;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+/* hero name: fully hidden until it comes in (no half letters peeking out of the mask), then fades and rises in */
+.hz2 :is(.hz2-l1,.hz2-l2)>span{opacity:0;transform:translateY(115%);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .6s ease-out}
+.hz2-l2 sup{opacity:inherit}
+.hz.vid.named .hz2 :is(.hz2-l1,.hz2-l2)>span,.hz:not(.vid).go .hz2 :is(.hz2-l1,.hz2-l2)>span{opacity:1;transform:none}
+.hz2-l2>span{transition-delay:.12s}
+.hz:not(.vid) .hz2 :is(.hz2-l1,.hz2-l2)>span{transition-delay:5.8s}
+@media (prefers-reduced-motion:reduce){.hz2 :is(.hz2-l1,.hz2-l2)>span{opacity:1!important;transform:none!important}}
+/* phones: showcase two across, six photos in three rows */
+@media (max-width:640px){
+  .sg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sg-t{aspect-ratio:1/1}
+  .sg-cap{padding:28px 9px 8px}
+  .sg-cap b{font-size:12.5px;letter-spacing:.03em;line-height:1.2}
+  .sg-cap small{font-size:11px}
+}
