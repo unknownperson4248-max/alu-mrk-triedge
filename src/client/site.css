@@ -1798,7 +1798,7 @@ html.skin-glass .mx-chips button[aria-pressed="true"]{background:var(--ink);colo
   @keyframes railOpen{0%{width:80px;opacity:0}25%{width:80px;opacity:1}100%{width:var(--mw)}}
   .mnav .sbox{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);border-radius:14px}
   .mnav .sbox input{color:#fff}.mnav .sbox input::placeholder{color:rgba(255,255,255,.6)}.mnav .sbox .ic{color:rgba(255,255,255,.7)}
-  .mnav-label{color:rgba(255,255,255,.55);letter-spacing:.2em}
+  .mnav-label{color:rgba(255,255,255,.78);letter-spacing:.2em}
   .mnav-main>li>a,.mnav-main .acc{color:#f2f4f6;border:1px solid transparent;font-size:16.5px}
   .mnav-main>li>a .ic,.mnav-main .acc>.ic{color:rgba(255,255,255,.6)}
   .mnav-main>li>a:hover,.mnav-main .acc:hover{background:rgba(255,255,255,.08)}
@@ -2950,3 +2950,28 @@ html .qb-shell .qs .f :is(label,.lbl){color:rgba(241,238,229,.82)}
 .pw .pw-why-h{color:var(--ink);font-weight:600}
 .pw .pw-why i{color:#8a6a33}
 .pw .pw-why i .ic{stroke-width:2}
+
+/* =====================================================================
+   Readable text everywhere (light style): no pale grey or pale gold text on light backgrounds.
+   Grey text is a dark charcoal, gold text a deeper shade of the accent, small labels bolder.
+   Labels that sit on photos stay light. The dark style is unchanged.
+   ===================================================================== */
+html.skin-glass{--muted:#3a403d;--silver:#575f5b;--accent-text:color-mix(in srgb,var(--accent) 48%,var(--ink))}
+html.skin-glass body{color:var(--ink)}
+html.skin-glass :is(p,li,dd,small,label,.muted){-webkit-font-smoothing:antialiased}
+html.skin-glass .eyebrow{font-weight:600}
+html.skin-glass :is(.qb-pill,.qb-link,.rv-rate .link-sm,.pcat-b .link-sm,.ab-partner .link-sm,.ab-two .link-sm,.about-more,.qb-check small a,.qb-pnote a,.al-foot,.al-switch small,.alp-card>b,.msk-b small,.pf-n,.pj-jump small,.sx-more,.px-f,.bx-no,.ab-tag,.link-sm){color:var(--accent-text)!important;font-weight:600}
+html.skin-glass .pj-no{color:var(--accent-text)}
+html.skin-glass .qb-more summary{color:var(--ink);font-weight:600}
+html.skin-glass .qb-more summary small,html.skin-glass .qb-opt{opacity:1;color:var(--muted);font-weight:500}
+html.skin-glass .qb-more summary .ic{color:var(--accent-text)}
+html.skin-glass ::placeholder,html.skin-glass .qb-shell .f :is(input,textarea)::placeholder{color:#5c6461;opacity:1}
+html.skin-glass .sp-band p{color:#2f3533}
+html.skin-glass .sp-band .btn-ghost{color:var(--ink)}
+html.skin-glass .chips button{font-weight:600;color:var(--ink)}
+html.skin-glass .qb-model-t span,html.skin-glass .qb-cat small{color:var(--muted)}
+html.skin-glass :is(.tb-l a,.tb-l span){color:var(--ink)}
+/* labels over photos and dark panels stay light */
+html.skin-glass .work-b small{color:rgba(255,255,255,.88);font-weight:600}
+html.skin-glass .ab2-in :is(.eyebrow,.ab2-eb){color:#e2c98f}
+html.skin-glass :is(.pg-hero-t,.ab-hero) .eyebrow{color:rgba(255,255,255,.9)}
