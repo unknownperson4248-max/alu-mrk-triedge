@@ -357,16 +357,19 @@
           ${printing ? `<strong>${esc(invoice.customer)}</strong><div>${esc(invoice.email)}</div>` : `<input aria-label="Customer name" data-invoice="customer" value="${esc(invoice.customer)}" placeholder="Customer name" maxlength="160" required><input aria-label="Customer email" data-invoice="email" type="email" value="${esc(invoice.email)}" placeholder="Customer email" maxlength="160">`}
         </div>
       </section>
-      <table class="inv-table"><colgroup><col class="inv-col-no"><col><col class="inv-col-price"><col class="inv-col-price"></colgroup>
-        <thead><tr><th scope="col">#</th><th scope="col">Description</th><th scope="col">Unit Price (€)</th><th scope="col">Total (€)</th></tr></thead>
+      <table class="inv-table"><colgroup><col class="inv-col-no"><col><col class="inv-col-price"></colgroup>
+        <thead><tr><th scope="col">#</th><th scope="col">Description</th><th scope="col">Unit Price (€)</th></tr></thead>
         <tbody>${invoice.rows.map((row, i) => `<tr>
-          <td>${i + 1}</td>
+          <td>${i + 1}${!printing && invoice.rows.length > 1 ? `<button class="b b-sm inv-remove" data-act="invoice-remove" data-i="${i}" type="button" aria-label="Remove item ${i + 1}">×</button>` : ''}</td>
           <td>${printing ? esc(row.description) : `<textarea required rows="2" maxlength="600" data-invoice-description="${i}" aria-label="Description ${i + 1}" placeholder="Product or service">${esc(row.description)}</textarea>`}</td>
           <td>${printing ? invoiceMoney(priceInCents(row.price)) : `<input data-invoice-price="${i}" aria-label="Unit price ${i + 1}" type="text" inputmode="decimal" pattern="(?:0|[1-9][0-9]{0,6})(?:[.][0-9]{1,2})?" maxlength="10" value="${esc(row.price)}" placeholder="0.00" required>`}</td>
-          <td><span data-invoice-line="${i}">${invoiceMoney(priceInCents(row.price))}</span>${!printing && invoice.rows.length > 1 ? `<button class="b b-sm inv-remove" data-act="invoice-remove" data-i="${i}" type="button" aria-label="Remove item ${i + 1}">×</button>` : ''}</td>
         </tr>`).join('')}</tbody>
+        <tfoot><tr class="inv-total"><th scope="row" colspan="2">Total</th><td><output id="invoice-total">€ ${invoiceMoney(invoiceTotal())}</output></td></tr></tfoot>
       </table>
-      <div class="inv-total"><strong>Total</strong><output id="invoice-total">€ ${invoiceMoney(invoiceTotal())}</output></div>
+      <footer class="inv-footer">
+        <p>Thanks for your business</p>
+        <p><span aria-hidden="true">🌐</span> alutridege.com</p>
+      </footer>
     </article>`;
   }
 
@@ -993,7 +996,6 @@
       if (el.dataset.invoicePrice !== undefined) {
         const index = el.dataset.invoicePrice;
         invoice.rows[index].price = el.value;
-        $(`[data-invoice-line="${index}"]`).textContent = invoiceMoney(priceInCents(el.value));
         $('#invoice-total').textContent = '€ ' + invoiceMoney(invoiceTotal());
       }
       return;
