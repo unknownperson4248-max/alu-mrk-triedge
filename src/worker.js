@@ -7,6 +7,7 @@ import ADMIN_HTML from './client/admin.html';
 import ADMIN_CSS from './client/admin.css';
 import ADMIN_JS from './client/admin.client.js';
 import { IMAGES } from './images.js';
+import { fastStart } from './faststart.js';
 import THREE_JS from './vendor/three.client.js';
 import F_sora_latin from './fonts/sora-latin.bin';
 import F_inter_latin from './fonts/inter-latin.bin';
@@ -27,7 +28,7 @@ const UPLOAD_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': 
 const VERSION = (() => {
   let h = 2166136261;
   const s = SITE_JS + SITE_CSS + ADMIN_JS + ADMIN_CSS;
-  for (let i = 0; i < s.length; i += 7) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36);
 })();
 
@@ -90,9 +91,15 @@ function tone(theme) {
 
 function renderIndex(site, url) {
   const t = (o) => (o && (o.en || '')) || '';
-  const title = `${site.company.name} · ${t(site.text.tagline)}`;
-  const desc = t(site.text.introBody) || t(site.text.introTitle);
-  const ogImg = new URL('/' + String(site.heroImage || (site.hero && site.hero[0] && site.hero[0].img) || 'img/house-windows.jpg').replace(/^\//, ''), url).href;
+  const seo = site.seo || {};
+  const clean = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const title = clean(seo.title, 120) || `${site.company.name} · ${t(site.text.tagline)}`;
+  const desc = clean(seo.description, 320) || t(site.text.introBody) || t(site.text.introTitle);
+  const siteName = clean(seo.siteName, 80) || site.company.name;
+  const keywords = clean(seo.keywords, 400);
+  const asset = (p) => '/' + String(p).replace(/^\//, '');
+  const iconPath = seo.logo && /^(img|media)\//.test(String(seo.logo).replace(/^\//, '')) ? asset(seo.logo) : '/img/icon-dark.png';
+  const ogImg = new URL('/' + String(seo.ogImage || site.heroImage || (site.hero && site.hero[0] && site.hero[0].img) || 'img/house-windows.jpg').replace(/^\//, ''), url).href;
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
@@ -103,7 +110,10 @@ function renderIndex(site, url) {
     telephone: site.company.phone || undefined,
     email: site.company.email || undefined,
     address: t(site.company.address) ? { '@type': 'PostalAddress', streetAddress: t(site.company.address), addressCountry: 'CY' } : { '@type': 'PostalAddress', addressCountry: 'CY' },
+    logo: new URL(iconPath, url).href,
   };
+  // the WebSite entry is where Google takes the site name shown above the link
+  const ldAll = { '@context': 'https://schema.org', '@graph': [{ ...ld, '@context': undefined }, { '@type': 'WebSite', name: siteName, alternateName: site.company.name !== siteName ? site.company.name : undefined, url: url.origin + '/' }] };
   const data = JSON.stringify(site).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const map = {
     '{{TITLE}}': escHtml(title),
@@ -111,7 +121,10 @@ function renderIndex(site, url) {
     '{{OG_IMAGE}}': escHtml(ogImg),
     '{{URL}}': escHtml(url.origin + '/'),
     '{{THEME}}': themeCss(site.theme),
-    '{{LD}}': JSON.stringify(ld).replace(/</g, '\\u003c'),
+    '{{LD}}': JSON.stringify(ldAll).replace(/</g, '\\u003c'),
+    '{{SITE_NAME}}': escHtml(siteName),
+    '{{KEYWORDS}}': escHtml(keywords),
+    '{{ICON}}': escHtml(iconPath),
     '{{DATA}}': data,
     '{{V}}': VERSION,
     '{{TONE}}': tone(site.theme),
@@ -718,6 +731,12 @@ async function handleAdminApi(req, env, url, path) {
     if (err) return json({ ok: false, error: err }, 400);
     s.updatedAt = Date.now();
     delete s.aluSpecLabels;
+    // the light WebM copies of the hero video are made outside the admin panel; an admin page opened before they
+    // were added does not know them, so they are kept as long as the hero video is still the same one
+    if (!s.heroVideoAlt) {
+      const old = await env.KV.get('site', 'json');
+      if (old && old.heroVideoAlt && old.heroVideoAlt.for && old.heroVideoAlt.for === s.heroVideo) s.heroVideoAlt = old.heroVideoAlt;
+    }
     await env.KV.put('site', JSON.stringify(s));
     return json({ ok: true, updatedAt: s.updatedAt });
   }
@@ -726,9 +745,11 @@ async function handleAdminApi(req, env, url, path) {
     const type = (req.headers.get('content-type') || '').split(';')[0].trim();
     const ext = UPLOAD_TYPES[type];
     if (!ext) return json({ ok: false, error: 'Only JPG, PNG, WebP, PDF, MP4 or WebM files' }, 415);
-    const buf = await req.arrayBuffer();
+    let buf = await req.arrayBuffer();
     if (!buf.byteLength) return json({ ok: false, error: 'Empty file' }, 400);
     if (buf.byteLength > MAX_UPLOAD_BYTES) return json({ ok: false, error: 'File is larger than 24 MB' }, 413);
+    // phone exports keep the MP4 index at the end; move it to the front so the video starts at once on phones
+    if (type === 'video/mp4') buf = fastStart(buf);
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16) + ext;
     const name = decodeURIComponent(req.headers.get('x-filename') || '').slice(0, 120);
     const meta = { type, name, size: buf.byteLength, ts: Date.now() };
@@ -747,6 +768,20 @@ async function handleAdminApi(req, env, url, path) {
     const r = await env.KV.list({ prefix: 'q:', limit: 200 });
     const items = await Promise.all(r.keys.map(async (k) => ({ key: k.name, ...((await env.KV.get(k.name, 'json')) || {}) })));
     return json({ items });
+  }
+
+  if (path === '/api/admin/quotes' && method === 'POST') {
+    let b;
+    try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request' }, 400); }
+    const c = (b && b.customer) || {};
+    const customer = { name: clip(c.name, 120), phone: clip(c.phone, 40), email: clip(c.email, 160), location: clip(c.location, 120) };
+    if (!customer.name) return json({ ok: false, error: 'Write the customer name' }, 400);
+    if (customer.email && !EMAIL_RE.test(customer.email)) return json({ ok: false, error: 'The email does not look right' }, 400);
+    const ts = Date.now(), ref = quoteRef();
+    const rec = { ref, ts, kind: '', source: 'admin', lang: 'en', customer, items: [] };
+    const key = `q:${String(9e15 - ts).padStart(16, '0')}:${rid(4)}`;
+    await env.KV.put(key, JSON.stringify(rec), { metadata: { name: customer.name, ts }, ...KEEP });
+    return json({ ok: true, key, ref });
   }
 
   const qdm = /^\/api\/admin\/quotes\/(.+)\/doc$/.exec(path);
@@ -1075,7 +1110,18 @@ export default {
         // JPG photos have a smaller WebP twin; browsers that accept WebP get it (link previews keep the JPG)
         const webp = /\.jpe?g$/i.test(name) && /image\/webp/.test(req.headers.get('accept') || '') && IMAGES[name.replace(/\.jpe?g$/i, '.webp')];
         const hit = webp || IMAGES[name];
-        if (hit) return new Response(hit[0], { headers: { 'content-type': hit[1], 'cache-control': 'public, max-age=604800', vary: 'Accept', ...BASE_HEADERS } });
+        if (hit) {
+          const h = { 'content-type': hit[1], 'cache-control': 'public, max-age=604800', vary: 'Accept', 'accept-ranges': 'bytes', ...BASE_HEADERS };
+          const total = hit[0].byteLength;
+          const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+          if (m && (m[1] !== '' || m[2] !== '')) {
+            const start = m[1] === '' ? Math.max(0, total - +m[2]) : +m[1];
+            const end = m[1] === '' || m[2] === '' ? total - 1 : Math.min(+m[2], total - 1);
+            if (start >= total || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}`, ...BASE_HEADERS } });
+            return new Response(hit[0].slice(start, end + 1), { status: 206, headers: { ...h, 'content-range': `bytes ${start}-${end}/${total}`, 'content-length': String(end - start + 1) } });
+          }
+          return new Response(hit[0], { headers: h });
+        }
       }
 
       if (path.startsWith('/media/')) {

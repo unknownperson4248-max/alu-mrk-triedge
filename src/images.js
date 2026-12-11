@@ -16,22 +16,26 @@ import i13 from './img/glass-stairs.webp';
 import i14 from './img/house-windows.jpg';
 import i15 from './img/house-windows.webp';
 import i16 from './img/icon-dark.png';
-import i17 from './img/lift-slide.jpg';
-import i18 from './img/lift-slide.webp';
-import i19 from './img/logo-dark.png';
-import i20 from './img/logo-light.png';
-import i21 from './img/office-partition.jpg';
-import i22 from './img/office-partition.webp';
-import i23 from './img/partition-door.jpg';
-import i24 from './img/partition-door.webp';
-import i25 from './img/sliding-door.jpg';
-import i26 from './img/sliding-door.webp';
-import i27 from './img/sliding-window.jpg';
-import i28 from './img/sliding-window.webp';
-import i29 from './img/tile-doors.jpg';
-import i30 from './img/tile-doors.webp';
-import i31 from './img/tile-windows.jpg';
-import i32 from './img/tile-windows.webp';
+import i17 from './img/intro-house-m.mp4';
+import i18 from './img/intro-house.jpg';
+import i19 from './img/intro-house.mp4';
+import i20 from './img/intro-house.webp';
+import i21 from './img/lift-slide.jpg';
+import i22 from './img/lift-slide.webp';
+import i23 from './img/logo-dark.png';
+import i24 from './img/logo-light.png';
+import i25 from './img/office-partition.jpg';
+import i26 from './img/office-partition.webp';
+import i27 from './img/partition-door.jpg';
+import i28 from './img/partition-door.webp';
+import i29 from './img/sliding-door.jpg';
+import i30 from './img/sliding-door.webp';
+import i31 from './img/sliding-window.jpg';
+import i32 from './img/sliding-window.webp';
+import i33 from './img/tile-doors.jpg';
+import i34 from './img/tile-doors.webp';
+import i35 from './img/tile-windows.jpg';
+import i36 from './img/tile-windows.webp';
 
 export const IMAGES = {
   'alu-profiles.jpg': [i0, 'image/jpeg'],
@@ -51,20 +55,24 @@ export const IMAGES = {
   'house-windows.jpg': [i14, 'image/jpeg'],
   'house-windows.webp': [i15, 'image/webp'],
   'icon-dark.png': [i16, 'image/png'],
-  'lift-slide.jpg': [i17, 'image/jpeg'],
-  'lift-slide.webp': [i18, 'image/webp'],
-  'logo-dark.png': [i19, 'image/png'],
-  'logo-light.png': [i20, 'image/png'],
-  'office-partition.jpg': [i21, 'image/jpeg'],
-  'office-partition.webp': [i22, 'image/webp'],
-  'partition-door.jpg': [i23, 'image/jpeg'],
-  'partition-door.webp': [i24, 'image/webp'],
-  'sliding-door.jpg': [i25, 'image/jpeg'],
-  'sliding-door.webp': [i26, 'image/webp'],
-  'sliding-window.jpg': [i27, 'image/jpeg'],
-  'sliding-window.webp': [i28, 'image/webp'],
-  'tile-doors.jpg': [i29, 'image/jpeg'],
-  'tile-doors.webp': [i30, 'image/webp'],
-  'tile-windows.jpg': [i31, 'image/jpeg'],
-  'tile-windows.webp': [i32, 'image/webp'],
+  'intro-house-m.mp4': [i17, 'video/mp4'],
+  'intro-house.jpg': [i18, 'image/jpeg'],
+  'intro-house.mp4': [i19, 'video/mp4'],
+  'intro-house.webp': [i20, 'image/webp'],
+  'lift-slide.jpg': [i21, 'image/jpeg'],
+  'lift-slide.webp': [i22, 'image/webp'],
+  'logo-dark.png': [i23, 'image/png'],
+  'logo-light.png': [i24, 'image/png'],
+  'office-partition.jpg': [i25, 'image/jpeg'],
+  'office-partition.webp': [i26, 'image/webp'],
+  'partition-door.jpg': [i27, 'image/jpeg'],
+  'partition-door.webp': [i28, 'image/webp'],
+  'sliding-door.jpg': [i29, 'image/jpeg'],
+  'sliding-door.webp': [i30, 'image/webp'],
+  'sliding-window.jpg': [i31, 'image/jpeg'],
+  'sliding-window.webp': [i32, 'image/webp'],
+  'tile-doors.jpg': [i33, 'image/jpeg'],
+  'tile-doors.webp': [i34, 'image/webp'],
+  'tile-windows.jpg': [i35, 'image/jpeg'],
+  'tile-windows.webp': [i36, 'image/webp'],
 };

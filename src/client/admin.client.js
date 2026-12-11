@@ -16,14 +16,18 @@
   // sidebar: every part of the website under its own heading
   const NAV = [
     ['Overview', [['dash', 'Dashboard', 'dash']]],
-    ['Customers', [['inbox', 'Quote requests', 'inbox'], ['reviews', 'Reviews', 'star']]],
-    ['Your work', [['works', 'Latest work', 'images'], ['cats', 'Gallery categories', 'tag']]],
-    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
+    ['Customers', [['inbox', 'Quote requests', 'inbox'], ['prices', 'Price list', 'tag'], ['reviews', 'Reviews', 'star']]],
+    ['Showcase', [['works', 'Showcase photos', 'images'], ['cats', 'Showcase categories', 'tag']]],
+    ['Website', [['hero', 'Front page video', 'home'], ['catalog', 'Catalogue', 'grid'], ['company', 'Company & About', 'building'], ['content', 'Key points & numbers', 'chart']]],
+    ['Settings', [['links', 'Contact & links', 'link'], ['seo', 'SEO & Google', 'globe']]],
     ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
     ['Account', [['account', 'Password', 'key']]],
   ];
-  const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
+  const NAV_NAME = { alu: 'Catalogue', products: 'Catalogue', systems: 'Catalogue', ...Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))) };
   const NI = {
+    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
@@ -106,12 +110,12 @@
     if (f && previewReady && f.contentWindow) f.contentWindow.postMessage({ type: 'preview', site }, location.origin);
   }
   // Preview follows what you are editing: each tab, and each card inside it, points at its part of the website.
-  const PV_TAB = { dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#projects', cats: '#projects', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
+  const PV_TAB = { catalog: '#systems', dash: 'top', inbox: '#quote', reviews: '#reviews', works: '#tz-gallery', cats: '#tz-gallery', hero: 'top', company: '#about', products: '#products', systems: '#systems', content: '#about', design: 'top', media: 'top', account: 'top' };
   const PV_CARD = [
     [/^Choose product pictures/, '#quote'],
     [/^Company details/, '#quote'], [/^Owner|founder/i, '.founder|#about'], [/^About section image|^Main text/, '#about'],
     [/^Hero/, 'top'], [/^About: key points/, '.about-feats|#about'], [/^Numbers/, '.about-stats|#about'],
-    [/^Gallery categories|^Latest work/, '#projects'], [/^Product categories|^Profile Systems/, '#products'],
+    [/^Showcase/, '#tz-gallery'], [/^Product categories|^Profile Systems/, '#products'],
     [/review/i, '#reviews'], [/^Systems/, '#systems'], [/^Website colours/, 'top'],
   ];
   function cardTarget(card) {
@@ -173,15 +177,68 @@
       <div class="colors">${COLORS.map(([k, l]) => `<div class="color"><small>${esc(l)}</small><div class="sw"><input type="color" data-path="theme.${k}" value="${esc(th[k])}" aria-label="${esc(l)}"><input type="text" data-path="theme.${k}" data-color value="${esc(th[k])}" maxlength="7" aria-label="${esc(l)} hex"></div></div>`).join('')}</div>
       <div><button type="button" class="b b-sm" data-act="reset-theme">Reset to default colours</button></div></div>`;
   }
+  /* ---------- SEO: what Google and link previews show ---------- */
+  function seoDefaults() {
+    const t = (o) => (o && o.en) || '';
+    return { siteName: site.company.name || '', title: `${site.company.name} · ${t(site.text.tagline)}`, description: t(site.text.introBody) || t(site.text.introTitle) };
+  }
+  function gprev() {
+    const d = seoDefaults(), s = site.seo || {};
+    const name = (s.siteName || '').trim() || d.siteName, title = (s.title || '').trim() || d.title, desc = (s.description || '').trim() || d.description;
+    const logo = s.logo ? src(s.logo) : '/img/icon-dark.png';
+    return `<div class="gprev" id="gprev"><div class="gp-top"><span class="gp-ic"><img src="${esc(logo)}" alt=""></span><div><b class="gp-name">${esc(name)}</b><small>${esc(location.origin)}</small></div><i>⋮</i></div>
+      <a class="gp-title">${esc(title)}</a><p class="gp-desc">${esc(desc.length > 160 ? desc.slice(0, 157) + '…' : desc)}</p></div>`;
+  }
+  function vSeo() {
+    const d = seoDefaults(), s = site.seo || {};
+    const n = (s.description || '').trim().length;
+    return `<div class="card"><h2>Google preview</h2><p class="hint">How the website looks in Google search. Google updates its copy on its own schedule, usually within a few days after you save.</p>${gprev()}</div>
+      <div class="card"><h2>Search & browser</h2>
+        ${txt('seo.siteName', 'Website name (small line above the link in Google)', 'text', d.siteName)}
+        ${txt('seo.title', 'Page title (browser tab and the big link in Google)', 'text', d.title, 'Best 50 to 60 characters.')}
+        ${fld('Description (the grey text under the title)', `<textarea data-path="seo.description" rows="3" placeholder="${esc(d.description)}">${esc(s.description || '')}</textarea><small class="muted"><span id="seo-n">${n}</span> characters. Best 120 to 160.</small>`)}
+        ${txt('seo.keywords', 'Keywords (comma separated)', 'text', 'aluminium windows Cyprus, sliding doors, glass railings')}
+        <p class="hint">Empty fields use the company name, tagline and About text.</p></div>
+      <div class="card"><h2>Logo & share picture</h2>
+        ${imgPick('seo.logo', 'Website logo / icon (square picture; browser tab and Google)', true)}
+        ${imgPick('seo.ogImage', 'Share picture (shown when the link is sent on WhatsApp or Facebook; 1200×630 is best)', true)}</div>`;
+  }
+  // the Google preview follows the typing
+  document.addEventListener('input', (e) => {
+    const p = e.target.dataset && e.target.dataset.path;
+    if (!p || !/^seo\./.test(p)) return;
+    setTimeout(() => { const g = document.getElementById('gprev'); if (g) g.outerHTML = gprev(); const c = document.getElementById('seo-n'); if (c) c.textContent = String(((site.seo || {}).description || '').trim().length); }, 0);
+  });
+  /* ---------- Contact & links: every number, address and social link the website shows ---------- */
+  const SOCIALS = [['facebook', 'Facebook', 'https://facebook.com/…'], ['instagram', 'Instagram', 'https://instagram.com/…'], ['tiktok', 'TikTok', 'https://tiktok.com/@…'], ['youtube', 'YouTube', 'https://youtube.com/@…'], ['linkedin', 'LinkedIn', 'https://linkedin.com/company/…']];
+  function linkState() {
+    const c = site.company || {}, so = c.socials || {};
+    const ok = (v) => /^https?:\/\/\S+\.\S+/i.test(String(v || '').trim());
+    return [['Phone', !!String(c.phone || '').trim()], ['WhatsApp', String(c.whatsapp || '').replace(/\D/g, '').length >= 8], ['Email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email || '')], ...SOCIALS.map(([k, l]) => [l, ok(so[k])])];
+  }
+  function linkChips() { return `<div class="lk-chips" id="lk-chips">${linkState().map(([l, on]) => `<span class="lk-chip${on ? ' on' : ''}">${on ? '✓' : '–'} ${esc(l)}</span>`).join('')}</div>`; }
+  function vLinks() {
+    return `<div class="card"><h2>Contact & links</h2><p class="hint">Shown in the header, the Contact card, the chat and the floating help button. Empty fields are hidden on the website. Press Save to put changes live.</p>${linkChips()}</div>
+      <div class="card"><h2>Phone & email</h2>
+        <div class="row">${txt('company.phone', 'Phone number (shown on the website)', 'tel', '+357 99 000000')}${txt('company.whatsapp', 'WhatsApp number (digits with country code)', 'tel', '35799000000', 'Example: 35799078280 (no + or spaces).')}</div>
+        ${txt('company.email', 'Email (Gmail or any address)', 'email', 'name@gmail.com')}</div>
+      <div class="card"><h2>Contact card: under the icons</h2><p class="hint">Turn on what the Contact card on the website shows under the round icons. Off = hidden (it stays saved here).</p>
+        <div class="sw-list">${[['cardPhone', 'Phone number', false], ['cardEmail', 'Email', true], ['cardAddress', 'Address', true], ['cardHours', 'Opening hours', true]].map(([k, l, def]) => { const v = site.company[k], on = def ? v !== false : v === true; return `<div class="sw-row"><span>${esc(l)}</span><label class="tgl" title="${esc(l)}"><input type="checkbox" data-path="company.${k}" ${on ? 'checked' : ''} aria-label="Show ${esc(l)}"><i></i></label></div>`; }).join('')}</div></div>
+      <div class="card"><h2>Social media</h2><p class="hint">Paste the full link of each page (starts with https://). They appear as buttons under “Follow us” in the Contact card and in the footer.</p>
+        <div class="lk-grid">${SOCIALS.map(([k, l, ph]) => txt('company.socials.' + k, l + ' link', 'url', ph)).join('')}</div></div>`;
+  }
+  document.addEventListener('input', (e) => {
+    const p = e.target.dataset && e.target.dataset.path;
+    if (!p || !/^company\.(phone|whatsapp|email|socials\.)/.test(p)) return;
+    setTimeout(() => { const el = document.getElementById('lk-chips'); if (el) el.outerHTML = linkChips(); }, 0);
+  });
   function vCompany() {
     return `<div class="card"><h2>Company details</h2>
-        <div class="row">${txt('company.name', 'Company name')}${txt('company.phone', 'Phone (shown on site)', 'tel', '+357 99 000000')}</div>
-        <div class="row">${txt('company.whatsapp', 'WhatsApp number (digits with country code)', 'tel', '35799000000')}${txt('company.email', 'Email', 'email')}</div>
+        ${txt('company.name', 'Company name')}
         ${pair('company.address', 'Address', true)}
         ${pair('company.hours', 'Opening hours', true)}
         ${check('company.chatOff', 'Turn off the AI chat on the website (customers then see your phone, WhatsApp and email instead)')}
-        <div class="row">${txt('company.socials.facebook', 'Facebook link', 'url', 'https://facebook.com/…')}${txt('company.socials.instagram', 'Instagram link', 'url', 'https://instagram.com/…')}${txt('company.socials.linkedin', 'LinkedIn link', 'url', 'https://linkedin.com/…')}</div>
-        <p class="hint">Empty fields are hidden on the website.</p></div>
+        <p class="hint">Phone, WhatsApp, email and social media links are under Settings → <button type="button" class="linkbtn" data-act="goto" data-tab="links">Contact & links</button>.</p></div>
       <div class="card"><h2>Owner / founder profile</h2><p class="hint">Shown in the About section. Hidden while the name is empty.</p>
         ${imgPick('founder.photo', 'Photo (portrait works best)', true)}
         ${txt('founder.name', 'Name')}
@@ -202,13 +259,13 @@
   }
   function vHero() {
     const v = site.heroVideo;
-    return `<div class="card"><h2>Hero background</h2><p class="hint">The full-screen picture at the top of the website. A video plays on a loop without sound. The photo shows while the video loads.</p>
+    return `<div class="card"><h2>Hero: front page video</h2><p class="hint">The full-screen picture at the top of the website. A video plays on a loop without sound. The photo shows while the video loads.</p>
         <div class="fld"><span class="lbl">Video (live wallpaper)</span>
           ${v ? `<video class="vprev" src="${esc(src(v))}" muted loop autoplay playsinline></video><div class="pick"><button type="button" class="b b-sm" data-act="upload-video">Replace video</button><button type="button" class="b b-sm b-danger" data-act="clear" data-path="heroVideo">Remove video</button></div>`
               : `<div><button type="button" class="b b-sm b-pri" data-act="upload-video">Upload video</button></div>`}
           <small class="muted">MP4, up to 24 MB. Best: 10 to 20 seconds, 1920×1080, no sound.</small></div>
-        ${imgPick('heroImage', 'Photo (shown when there is no video, and while the video loads)')}</div>
-      <div class="card"><h2>Hero text</h2>
+        ${imgPick('heroImage', 'Photo (shown only when there is no video; also used as the About banner)')}</div>
+      <div class="card"><h2>Hero: title on the video</h2>
         ${check('heroText', 'Show the headline and button on top of the video')}
         ${pair('text.heroTitle', 'Headline (first line)')}
         ${pair('text.heroAccent', 'Headline (accent line)')}
@@ -221,18 +278,18 @@
   function vWorks() {
     if (editWork != null && site.works[editWork]) return vWorkEdit(editWork);
     const L = site.works, C = site.galleryCats;
-    return `<div class="card"><div class="item-head"><h2 class="grow">Latest work</h2><button type="button" class="b b-pri" data-act="add-work">+ Add new work</button></div>
-        <p class="hint">Finished a job? Tap “Add new work”, choose the photos, add a title and category, then press Save. It goes first on the website with a NEW label for ${NEW_DAYS} days.</p>
+    return `<div class="card"><div class="item-head"><h2 class="grow">Showcase photos</h2><button type="button" class="b b-pri" data-act="add-work">+ Add new photos</button></div>
+        <p class="hint">Finished a job? Tap “Add new photos”, choose the photos, add a title and category, then press Save. It goes first on the website with a NEW label for ${NEW_DAYS} days.</p>
         <div class="list">${L.map((w, i) => `<div class="sys-row">
           <span class="mono muted">${String(i + 1).padStart(2, '0')}</span>
           ${w.images && w.images[0] ? `<img src="${esc(src(w.images[0]))}" alt="">` : '<span class="noimg" style="width:64px;height:48px">No photo</span>'}
           <div style="min-width:0"><div class="nm">${esc(w.title?.en || w.title?.el || 'Untitled')} ${isNew(w) ? '<em class="tag" style="background:#c98a3c;color:#1a1206">new</em>' : ''}</div><div class="sub">${esc(catLabel(w.cat))}${w.date ? ' · ' + esc(w.date) : ''} · ${(w.images || []).length} photo${(w.images || []).length === 1 ? '' : 's'}</div></div>
           <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-pri" data-act="edit-work" data-i="${i}">Edit</button></div>
-        </div>`).join('') || '<p class="empty">No work yet. The gallery is hidden until you add one.</p>'}</div></div>`;
+        </div>`).join('') || '<p class="empty">No photos yet. The Showcase is hidden until you add some.</p>'}</div></div>`;
   }
   function vCats() {
     const C = site.galleryCats;
-    return `<div class="card" id="cats-card"><h2>Gallery categories</h2><p class="hint">These are the filter buttons above the gallery. First add the name here. Then tap <b>“+ Add photos”</b> under that name to put a finished job in it (you can also do this from <b>Latest work</b> in the menu). A category shows on the website once it has at least one job.</p>
+    return `<div class="card" id="cats-card"><h2>Showcase categories</h2><p class="hint">These are the filter buttons on the Showcase (gallery) page. First add the name here. Then tap <b>“+ Add photos”</b> under that name to put a finished job in it (you can also do this from <b>Latest work</b> in the menu). A category shows on the website once it has at least one job.</p>
         <div class="list">${C.map((c, i) => `<div class="cat-row"><div class="cat-in"><input type="text" data-path="galleryCats.${i}.name.en" value="${esc(c.name?.en || '')}" placeholder="Category name" aria-label="Category ${i + 1}">${grLine(`galleryCats.${i}.name`)}<div class="cat-meta"><span>${(() => { const n = (site.works || []).filter((w) => w.cat === c.id).length; return n ? n + (n === 1 ? ' job' : ' jobs') + ' in this category' : 'No jobs yet'; })()}</span><button type="button" class="b b-sm b-pri" data-act="add-work" data-cat="${esc(c.id)}">+ Add photos</button></div></div>
           <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="1" ${i === C.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-icon b-danger" data-act="del" data-path="galleryCats" data-i="${i}" aria-label="Remove">${ni('trash')}</button></div></div>`).join('') || '<p class="empty">No categories.</p>'}</div>
         ${addBtn('galleryCats', 'cat', 'Add category')}</div>`;
@@ -288,8 +345,8 @@
       <div class="dgrid">
         ${card('inbox', 'inbox', 'Quote requests', quotes ? Q.length : '…', `${week} in the last 7 days`, 'gold')}
         ${card('reviews', 'star', 'Reviews', uRev ? all.length : '…', all.length ? `★ ${avg.toFixed(1)} average${pendCount ? ` · ${pendCount} waiting` : ''}${reported ? ` · ${reported} reported` : ''}` : 'No reviews yet', 'blue')}
-        ${card('works', 'images', 'Latest work', works, 'Projects in the gallery', 'green')}
-        ${card('products', 'layers', 'Profile Systems', prods, 'Models on the website', 'violet')}
+        ${card('works', 'images', 'Showcase', works, 'Jobs in the Showcase', 'green')}
+        ${card('catalog', 'layers', 'Catalogue', (site.aluSystems || []).reduce((a, f) => a + (f.products || []).length, 0), 'Products on the website', 'violet')}
       </div>
       <div class="card"><div class="item-head"><h2 class="grow">Latest quote requests</h2><button type="button" class="b b-sm" data-act="goto" data-tab="inbox">View all${ni('right')}</button></div>
         ${Q.length ? `<div class="dlist">${Q.slice(0, 5).map((q) => { const c = qCust(q); return `<button type="button" class="drow" data-act="goto" data-tab="inbox"><span class="drow-av">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="drow-b"><b>${esc(c.name || 'Customer')}</b><small>${esc(q.ref || '')} · ${(q.items || []).length} product${(q.items || []).length === 1 ? '' : 's'}${c.location ? ' · ' + esc(c.location) : ''}</small></span><time>${esc(when(q.ts))}</time></button>`; }).join('')}</div>` : `<p class="empty">${quotes ? 'No quote requests yet. They appear here as soon as a customer sends one.' : 'Loading…'}</p>`}</div>
@@ -340,6 +397,95 @@
   /* ---------- Products: the catalogue shown inside the Aluminium Systems pages ---------- */
   let editAlu = null, aluName = null;
   const aluOpen = new Set();
+  /* ---------- Catalogue: Category (website menu) → Sub-category (family) → Product, all in one tree ---------- */
+  const catOpen = new Set();
+  let catView = 'tree', catQ = '';
+  function catTree() {
+    const S2 = site.systems || [], F = site.aluSystems || [];
+    const q = norm(catQ).trim(), words = q.split(/\s+/).filter(Boolean);
+    const hit = (...t) => !words.length || words.every((w) => norm(t.join(' ')).includes(w));
+    const sw = (path, on, label) => `<label class="tgl" title="${label}"><input type="checkbox" data-path="${path}" ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
+    const sysName = (slug) => { const x = S2.find((y) => y.slug === slug); return x ? (x.name && x.name.en) || slug : ''; };
+    const prow = (x, ci, pi, here) => {
+      const other = (x.sys || []).filter((k) => k !== here).map(sysName).filter(Boolean);
+      return `<div class="ct-p${x.visible === false ? ' off' : ''}">
+        <button type="button" class="ct-pm" data-act="alu-edit" data-c="${ci}" data-i="${pi}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New product')}</b><small>${esc((x.name && x.name.en) || '')}</small>${other.length ? `<em class="ct-also">Also in: ${esc(other.join(', '))}</em>` : ''}</span></button>
+        <div class="ct-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit ${esc(x.model)}" title="Edit">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="prod" data-c="${ci}" data-i="${pi}" aria-label="Delete ${esc(x.model)}" title="Delete">${ni('trash')}</button></div>
+      </div>`;
+    };
+    const famBlock = (here, list) => {
+      // list: [{ f, ci, items: [[x, pi]] }]
+      return list.map(({ f, ci, items }) => { const fn = esc((f.name && f.name.en) || 'Sub-category'); return `<div class="ct-f"><div class="ct-fh"><span>${ni('layers')}<b>${fn}</b><small>${items.length}</small></span>
+          <span class="ct-acts"><button type="button" class="ib${aluName === f.id ? ' on' : ''}" data-act="alu-cname" data-id="${esc(f.id)}" aria-label="Rename ${fn}" title="Rename">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="fam" data-c="${ci}" aria-label="Delete ${fn}" title="Delete">${ni('trash')}</button></span></div>
+          ${aluName === f.id ? `<div class="ct-ren">${pair(`aluSystems.${ci}.name`, 'Sub-category name')}${pair(`aluSystems.${ci}.intro`, 'Short text', true)}<button type="button" class="b b-sm b-pri" data-act="alu-cname" data-id="${esc(f.id)}">Done</button></div>` : ''}
+          ${items.map(([x, pi]) => prow(x, ci, pi, here)).join('') || '<p class="ct-empty">No products yet.</p>'}
+          <button type="button" class="ct-addp" data-act="cat-add" data-c="${ci}" data-slug="${esc(here || '')}">${ni('plus')}Add product to ${fn}</button></div>`; }).join('');
+    };
+    let total = 0;
+    const blocks = S2.map((sy, si) => {
+      const fams = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => (x.sys || []).includes(sy.slug) && hit(x.model, x.name && x.name.en, f.name && f.name.en, sy.name && sy.name.en)) })).filter((g) => g.items.length || (!words.length && (g.f.homes || []).includes(sy.slug)));
+      const n = fams.reduce((a, g) => a + g.items.length, 0);
+      if (words.length && !n && !hit(sy.name && sy.name.en)) return '';
+      total += n;
+      const open = catOpen.has(sy.slug) || (words.length && n);
+      return `<section class="ct-c${open ? ' open' : ''}${sy.visible === false ? ' off' : ''}">
+        <div class="ct-ch">
+          <button type="button" class="ct-tog" data-act="cat-tog" data-slug="${esc(sy.slug)}" aria-expanded="${!!open}">${ni('right')}${sy.image ? `<img src="${esc(src(sy.image))}" alt="" loading="lazy">` : ''}<span><b>${esc((sy.name && sy.name.en) || sy.slug)}</b><small>${n} product${n === 1 ? '' : 's'} · ${fams.length} sub-categor${fams.length === 1 ? 'y' : 'ies'}${sy.visible === false ? ' · hidden' : ''}</small></span></button>
+          <div class="ct-acts">${sw(`systems.${si}.visible`, sy.visible !== false, 'Show on website')}
+            <button type="button" class="ib" data-act="edit-sys" data-i="${si}" aria-label="Edit category ${esc((sy.name && sy.name.en) || '')}" title="Edit category (photo, text)">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="cat" data-i="${si}" aria-label="Delete category ${esc((sy.name && sy.name.en) || '')}" title="Delete">${ni('trash')}</button>
+            <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="-1" ${si === 0 ? 'disabled' : ''} aria-label="Move up">${ni('up')}</button>
+            <button type="button" class="ib" data-act="move" data-path="systems" data-i="${si}" data-d="1" ${si === S2.length - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
+        </div>
+        ${open ? `<div class="ct-body">${famBlock(sy.slug, fams) || '<p class="empty">No products here yet.</p>'}
+          <div class="ct-addrow"><button type="button" class="b b-sm" data-act="cat-fadd" data-slug="${esc(sy.slug)}">${ni('plus')}New sub-category here</button><label><span>or add a product to an existing sub-category:</span><select data-act-change="cat-add" data-slug="${esc(sy.slug)}"><option value="">Choose…</option>${F.map((f, ci) => `<option value="${ci}">${esc((f.name && f.name.en) || 'Sub-category')}</option>`).join('')}</select></label></div></div>` : ''}
+      </section>`;
+    }).join('');
+    // products that are in no category yet (not on any website page)
+    const loose = F.map((f, ci) => ({ f, ci, items: (f.products || []).map((x, pi) => [x, pi]).filter(([x]) => !(x.sys || []).some((k) => S2.some((y) => y.slug === k)) && hit(x.model, x.name && x.name.en, f.name && f.name.en)) })).filter((g) => g.items.length);
+    const looseN = loose.reduce((a, g) => a + g.items.length, 0);
+    // Profile Systems (MUSKITA profile models) keep their own list
+    const P = (site.products || []).map((x, i) => [x, i]).filter(([x]) => hit(x.model, x.name && x.name.en, 'profile systems'));
+    const profOpen = catOpen.has('__profiles') || (words.length && P.length);
+    return `${looseN ? `<section class="ct-c open ct-warn"><div class="ct-ch"><span class="ct-tog"><span><b>Not in any category</b><small>${looseN} product${looseN === 1 ? '' : 's'} · not shown on the website until you tick a category in the product</small></span></span></div><div class="ct-body">${famBlock('', loose)}</div></section>` : ''}
+      ${blocks || (words.length ? '' : '<p class="empty">No categories yet.</p>')}
+      <section class="ct-c${profOpen ? ' open' : ''}">
+        <div class="ct-ch"><button type="button" class="ct-tog" data-act="cat-tog" data-slug="__profiles" aria-expanded="${!!profOpen}">${ni('right')}<span><b>Profile Systems</b><small>${P.length} MUSKITA profile model${P.length === 1 ? '' : 's'} · own page on the website</small></span></button>
+          <div class="ct-acts"><button type="button" class="b b-sm" data-act="add-prod">${ni('plus')}Profile</button></div></div>
+        ${profOpen ? `<div class="ct-body"><div class="ct-f">${P.map(([x, i]) => `<div class="ct-p${x.visible === false ? ' off' : ''}"><button type="button" class="ct-pm" data-act="edit-prod" data-i="${i}">${x.image ? `<img src="${esc(src(x.image))}" alt="" loading="lazy">` : '<span class="ct-noimg">No photo</span>'}<span><b>${esc(x.model || 'New profile')}</b><small>${esc((x.name && x.name.en) || '')}</small></span></button><div class="ct-acts">${sw(`products.${i}.visible`, x.visible !== false, 'Show on website')}<button type="button" class="ib" data-act="edit-prod" data-i="${i}" aria-label="Edit" title="Edit">${ni('pen')}</button><button type="button" class="ib del" data-act="cat-del" data-kind="profile" data-i="${i}" aria-label="Delete ${esc(x.model || 'profile')}" title="Delete">${ni('trash')}</button></div></div>`).join('') || '<p class="empty">Nothing found.</p>'}</div></div>` : ''}
+      </section>
+      ${words.length && !total && !looseN && !P.length ? `<p class="empty">Nothing found for “${esc(catQ)}”.</p>` : ''}`;
+  }
+  function vCatalog() {
+    if (editIdx != null && site.systems[editIdx]) return vSystemEdit(editIdx);
+    if (editAlu && site.aluSystems?.[editAlu[0]]?.products?.[editAlu[1]]) return vAluEdit(editAlu[0], editAlu[1]);
+    editAlu = null;
+    if (editProd != null && site.products[editProd]) return vProductEdit(editProd);
+    const nP = (site.aluSystems || []).reduce((a, f) => a + (f.products || []).length, 0);
+    const tabs = `<div class="ct-tabs" role="tablist"><button type="button" role="tab" data-act="cat-view" data-v="tree" aria-selected="${catView === 'tree'}">Categories & products</button><button type="button" role="tab" data-act="cat-view" data-v="fams" aria-selected="${catView === 'fams'}">Sub-categories</button></div>`;
+    if (catView === 'fams') return tabs + vAlu().replace('<h2>Products</h2>', '<h2>Sub-categories</h2>');
+    return `${tabs}<div class="card"><div class="item-head"><h2 class="grow">Catalogue</h2><button type="button" class="b b-sm" data-act="cat-all">${catOpen.size ? 'Close all' : 'Open all'}</button><button type="button" class="b b-sm b-pri" data-act="add-sys">${ni('plus')}Category</button></div>
+        <p class="hint"><b>Category</b> = a page in the website menu (Aluminium Windows, Doors…). <b>Sub-category</b> = the system family (Hinged, Sliding…). Tap a category to see its products. ${ni('pen')} edits (name, photo, text, technical data), the switch hides or shows. ${(site.systems || []).length} categories · ${(site.aluSystems || []).length} sub-categories · ${nP} products. Press <b>Save</b> when you are done.</p>
+        <label class="ct-q">${ni('search')}<input id="cat-q" type="search" value="${esc(catQ)}" placeholder="Find a product, e.g. MU2600, fence, pallet" autocomplete="off" aria-label="Find in catalogue"></label>
+        <div class="ct-tree" id="ct-tree">${catTree()}</div></div>`;
+  }
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'cat-q') return;
+    catQ = e.target.value;
+    const t = document.getElementById('ct-tree'); if (t) t.innerHTML = catTree();
+  });
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest && e.target.closest('[data-act-change="cat-add"]');
+    if (!sel || sel.value === '') return;
+    catAdd(+sel.value, sel.dataset.slug);
+  });
+  function catAdd(ci, slug) {
+    const f = site.aluSystems[ci];
+    if (!f) return;
+    f.products.unshift({ id: 'p' + Date.now().toString(36), model: 'New product', name: T(), desc: T(), specs: [], sys: slug ? [slug] : [], visible: true, source: '' });
+    aluOpen.add(f.id); if (slug) catOpen.add(slug);
+    editAlu = [ci, 0]; markDirty(); renderEditor(); scrollTo(0, 0);
+    toast('New product added. Fill in the name and photo, then press Save.', 'ok');
+  }
   function vAlu() {
     if (editAlu && site.aluSystems?.[editAlu[0]]?.products?.[editAlu[1]]) return vAluEdit(editAlu[0], editAlu[1]);
     editAlu = null;
@@ -453,16 +599,33 @@
   }
   const fmtD = (ts) => new Date(ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const qCust = (q) => q.customer || { name: q.name, email: q.email, phone: q.phone, location: q.area, message: q.message };
+  /* ---------- price list: the default unit price of each product, used when it is added to a quotation ---------- */
+  function catalogue() {
+    const out = [];
+    (site.aluSystems || []).forEach((s) => { const L = (s.products || []).filter((p) => p && p.id); if (L.length) out.push({ group: (s.name && s.name.en) || 'Aluminium systems', items: L.map((p) => ({ id: p.id, label: [p.model, p.name && p.name.en].filter(Boolean).join(' – ') })) }); });
+    const P = (site.products || []).filter((p) => p && p.id);
+    if (P.length) out.push({ group: 'Profile systems', items: P.map((p) => ({ id: p.id, label: [p.model, p.name && p.name.en].filter(Boolean).join(' – ') })) });
+    return out;
+  }
+  function vPrices() {
+    const C = catalogue(), cur = (site.quoteSettings || {}).currency || '€';
+    return `<div class="card"><h2>Price list</h2><p class="hint">Type your normal price for each product (per piece or per m², as you work). When you add the product to a quotation, this price is filled in; you can still change it on each quotation. Empty = you type the price yourself. Press Save.</p></div>
+      ${C.map((g) => `<div class="card"><h2>${esc(g.group)}</h2><div class="pl-list">${g.items.map((x) => `<label class="pl-row"><span>${esc(x.label)}</span><span class="pl-in"><em>${esc(cur)}</em><input type="number" min="0" step="0.01" inputmode="decimal" data-path="priceList.${esc(x.id)}" value="${esc((site.priceList || {})[x.id] ?? '')}" placeholder="–"></span></label>`).join('')}</div></div>`).join('') || '<div class="card"><p class="empty">No products yet.</p></div>'}`;
+  }
   function vInbox() {
     if (!quotes) { loadQuotes(); return '<div class="card"><p class="muted">Loading…</p></div>'; }
     const mailNote = (q) => !q.email ? '' : q.email === 'sent' ? '<span class="tag" style="background:#e2f3e8;color:#1f7a4a">emailed</span>' : q.email === 'not-configured' ? '<span class="tag">email not set up</span>' : `<span class="tag" style="background:#fbe9e7;color:#b3261e">email ${esc(q.email)}</span>`;
-    return `<div class="card"><div class="item-head"><h2 class="grow">Quotation requests (${quotes.length})</h2><button type="button" class="b b-sm" data-act="reload-q">Refresh</button></div>
+    return `<div class="card nq-card"><h2>New quotation</h2><p class="hint">For a customer who called, wrote on WhatsApp or came to the shop. Fill in who it is for, then add products from your price list.</p>
+        <form class="nq" id="nq-form"><div class="row"><div class="fld"><label>Customer name</label><input name="name" required maxlength="120" placeholder="Name"></div><div class="fld"><label>Phone</label><input name="phone" type="tel" maxlength="40" placeholder="+357 …"></div></div>
+          <div class="row"><div class="fld"><label>Email (optional)</label><input name="email" type="email" maxlength="160"></div><div class="fld"><label>Location (optional)</label><input name="location" maxlength="120" placeholder="e.g. Limassol"></div></div>
+          <button type="submit" class="b b-pri">Create quotation</button></form></div>
+      <div class="card"><div class="item-head"><h2 class="grow">Quotation requests (${quotes.length})</h2><button type="button" class="b b-sm" data-act="reload-q">Refresh</button></div>
       <p class="hint">Requests from the quotation form. Open “Create quotation” to prepare a priced quotation and save it as PDF. Requests are kept for about a year.</p>
-      <div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; return `<div class="q"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
+      <div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; return `<div class="q"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'admin' ? '<span class="tag" style="background:#dbe7f7;color:#173e72">Made by you</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
         <dl><dt>Phone</dt><dd>${esc(c.phone)}</dd>${c.email ? `<dt>Email</dt><dd>${esc(c.email)}</dd>` : ''}${c.company ? `<dt>Company</dt><dd>${esc(c.company)}</dd>` : ''}${c.location ? `<dt>Location</dt><dd>${esc(c.location)}</dd>` : ''}${c.type ? `<dt>Project</dt><dd>${esc(c.type)}</dd>` : ''}${c.message ? `<dt>Message</dt><dd>${esc(c.message)}</dd>` : ''}${q.system ? `<dt>System</dt><dd>${esc(q.system)}</dd>` : ''}</dl>
         ${items.length ? `<table class="qtab"><thead><tr><th>#</th><th>Product</th><th>W × H (mm)</th><th>Qty</th><th>Details</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${k + 1}</td><td><b>${esc(it.model || '—')}</b><br><small>${esc(it.catName)}</small></td><td>${it.measure ? '<span class="tag warn">Measure on site</span>' : `${it.width} × ${it.height}`}</td><td>${it.qty}</td><td><small>${esc([it.colour, it.glass, it.glassThk, it.opening].filter(Boolean).join(' · '))}${it.specs ? '<br>' + esc(it.specs) : ''}${it.notes ? '<br>' + esc(it.notes) : ''}</small>${(it.files || []).map((f) => `<br><a href="/api/admin/file/${esc(f.id)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join('')}</td></tr>`).join('')}</tbody></table>` : ''}
         ${q.doc ? `<p class="q-quoted">Quotation saved · <b>${esc((q.doc.currency || '€') + ' ' + qdFmt(q.doc.total || 0))}</b> · ${esc(fmtD(q.doc.savedAt))}</p>` : ''}
-        <div class="acts">${items.length ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>
+        <div class="acts">${items.length || q.source === 'admin' ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>
       <div class="card"><h2>Quotation document defaults</h2><p class="hint">Filled into every new quotation. Leave empty what you have not decided; you can still type it on each quotation.</p>
         <div class="row">${txt('quoteSettings.currency', 'Currency symbol', 'text', '€')}${txt('quoteSettings.vat', 'VAT rate %', 'text', 'e.g. 19')}${txt('quoteSettings.validity', 'Valid for', 'text', 'e.g. 30 days')}</div>
         ${area('quoteSettings.payment', 'Payment terms')}${area('quoteSettings.delivery', 'Delivery / installation')}${area('quoteSettings.terms', 'Terms and conditions')}</div>`;
@@ -482,7 +645,7 @@
     return qdShell(q, c, co, addr, cur, rows, q.ref || '', today, st.validity || '', st.vat || '', st.payment, st.delivery, st.terms, '');
   }
   function qdShell(q, c, co, addr, cur, rows, no, date, validity, vat, payment, delivery, terms, sign) {
-    return `<div class="qd-tools no-print"><b>Quotation ${esc(q.ref || '')}</b><span class="qd-state" id="qd-state">${q.doc ? 'Saved ' + esc(fmtD(q.doc.savedAt)) : 'Not saved yet'}</span><span class="sp"></span><button type="button" class="b b-sm" data-act="qd-row">+ Add line</button><button type="button" class="b b-sm b-acc" data-act="qd-save" data-key="${esc(q.key)}">Save</button><button type="button" class="b b-sm b-wa" data-act="qd-wa" data-key="${esc(q.key)}">WhatsApp</button><button type="button" class="b b-sm b-pri" data-act="qd-print" data-key="${esc(q.key)}">PDF / Print</button><button type="button" class="b b-sm" data-act="qd-close" data-key="${esc(q.key)}">Close</button></div>
+    return `<div class="qd-tools no-print"><b>Quotation ${esc(q.ref || '')}</b><span class="qd-state" id="qd-state">${q.doc ? 'Saved ' + esc(fmtD(q.doc.savedAt)) : 'Not saved yet'}</span><span class="sp"></span><select class="qd-pick" id="qd-pick" aria-label="Add a product"><option value="">+ Add product…</option>${catalogue().map((g) => `<optgroup label="${esc(g.group)}">${g.items.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}${(site.priceList || {})[x.id] !== undefined && (site.priceList || {})[x.id] !== '' ? ' · ' + esc(((site.quoteSettings || {}).currency || '€') + ' ' + (site.priceList || {})[x.id]) : ''}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="b b-sm" data-act="qd-row">+ Add line</button><button type="button" class="b b-sm b-acc" data-act="qd-save" data-key="${esc(q.key)}">Save</button><button type="button" class="b b-sm b-wa" data-act="qd-wa" data-key="${esc(q.key)}">WhatsApp</button><button type="button" class="b b-sm b-pri" data-act="qd-print" data-key="${esc(q.key)}">PDF / Print</button><button type="button" class="b b-sm" data-act="qd-close" data-key="${esc(q.key)}">Close</button></div>
       <article class="qdoc" id="qdoc" data-key="${esc(q.key)}">
         <header class="qd-head"><img src="/img/logo-dark.png" alt="${esc(co.name)}"><div class="qd-co"><b>${esc(co.name)}</b>${addr ? `<span>${esc(addr)}</span>` : ''}${co.phone ? `<span>${esc(co.phone)}</span>` : ''}${co.email ? `<span>${esc(co.email)}</span>` : ''}</div></header>
         <h1>QUOTATION</h1>
@@ -585,6 +748,7 @@
           <button type="button" class="b b-icon side-btn" data-act="side-open" aria-label="Open menu" aria-controls="side" aria-expanded="false">${ni('menu')}</button>
           <div class="top-t"><h1 id="page-title">${esc(NAV_NAME[tab] || '')}</h1><span class="state" id="state">All changes saved</span></div>
           <span class="sp"></span>
+          <button type="button" class="srch-open" data-act="srch-open" aria-label="Search the admin panel" title="Search (Ctrl+K)">${ni('search')}<span>Search everything…</span><kbd>Ctrl K</kbd></button>
           <a class="b b-sm hide-m" href="/" target="_blank" rel="noopener">${ni('ext')}View site</a>
           <button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">${ni('eye')}<span class="hide-s">Preview</span></button>
           <button type="button" class="b b-acc" data-act="save" id="save">Save</button>
@@ -672,7 +836,7 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, seo: vSeo, links: vLinks, prices: vPrices, catalog: vCatalog, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     $('#editor').innerHTML = views[tab]();
     $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');
@@ -768,12 +932,16 @@
     let bmp = null;
     try { bmp = await createImageBitmap(file); } catch (e) {}
     if (!bmp) { if (/^image\/(jpeg|png|webp)$/.test(file.type)) return { blob: file, type: file.type }; throw new Error(file.name + ': this image format is not supported. Use JPG or PNG.'); }
+    // every photo becomes WebP (at most 2000 px on the long side): much smaller, so the website loads faster.
+    // A small WebP is kept as it is. Browsers that cannot make WebP (older Safari) fall back to JPG / PNG.
     const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    if (k === 1 && file.size < 900 * 1024 && /^image\/(jpeg|png|webp)$/.test(file.type)) return { blob: file, type: file.type };
+    if (k === 1 && file.type === 'image/webp' && file.size < 900 * 1024) return { blob: file, type: file.type };
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k);
     c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const webp = await new Promise((r) => c.toBlob(r, 'image/webp', 0.82));
+    if (webp && webp.type === 'image/webp') return { blob: webp, type: 'image/webp', webp: true, before: file.size };
     const png = file.type === 'image/png' && file.size < 1.5e6;
     const type = png ? 'image/png' : 'image/jpeg';
     const blob = await new Promise((r) => c.toBlob(r, type, 0.84));
@@ -784,8 +952,10 @@
     for (const f of files) {
       try {
         toast('Uploading ' + f.name + '…');
-        const { blob, type } = await prepFile(f);
-        const j = await api('/api/admin/media', { method: 'POST', headers: { 'content-type': type, 'x-filename': encodeURIComponent(f.name) }, body: blob });
+        const { blob, type, webp, before } = await prepFile(f);
+        const name = webp ? f.name.replace(/\.[a-z0-9]+$/i, '') + '.webp' : f.name;
+        const j = await api('/api/admin/media', { method: 'POST', headers: { 'content-type': type, 'x-filename': encodeURIComponent(name) }, body: blob });
+        if (webp && before) toast(`${f.name}: saved as WebP, ${Math.round(before / 1024)} KB → ${Math.round(blob.size / 1024)} KB`, 'ok');
         media.unshift({ path: j.path, name: j.name, type: j.type, size: j.size, ts: j.ts });
         out.push(j.path);
       } catch (e) { toast(e.message, 'err'); }
@@ -876,6 +1046,7 @@
         break;
       case 'side-open': setSide(true); break;
       case 'side-close': setSide(false); break;
+      case 'srch-open': srchOpen(); break;
       case 'edit-prod': editProd = +b.dataset.i; renderEditor(); pgIn(); scrollTo(0, 0); previewGo(site.products[editProd].id); break;
       case 'back-prod': editProd = null; renderEditor(); pgIn(); previewGo('#products'); break;
       case 'pc-toggle': { const id = b.dataset.id; if (pcClosed.has(id)) pcClosed.delete(id); else pcClosed.add(id); renderEditor(); break; }
@@ -956,6 +1127,41 @@
         markDirty(); renderEditor(); scrollTo(0, 0);
         toast(b.dataset.cat ? 'Photos added to this category. Add a title, then press Save.' : 'Photos added. Add a title and category, then press Save.', 'ok');
         break;
+      }
+      case 'cat-tog': { const k = b.dataset.slug; if (catOpen.has(k)) catOpen.delete(k); else catOpen.add(k); renderEditor(); break; }
+      case 'cat-all': { if (catOpen.size) catOpen.clear(); else { (site.systems || []).forEach((x) => catOpen.add(x.slug)); catOpen.add('__profiles'); } renderEditor(); break; }
+      case 'cat-view': catView = b.dataset.v; editAlu = null; renderEditor(); break;
+      case 'cat-add': catAdd(+b.dataset.c, b.dataset.slug); break;
+      case 'cat-fadd': {
+        const id = 'c' + Date.now().toString(36);
+        site.aluSystems.push({ id, art: 'sliding', name: { en: 'New sub-category', el: '' }, intro: T(), products: [], homes: [b.dataset.slug] });
+        catOpen.add(b.dataset.slug); aluName = id; markDirty(); renderEditor();
+        toast('Sub-category added. Type its name, then add products to it.', 'ok'); break;
+      }
+      case 'cat-del': {
+        const k = b.dataset.kind;
+        const what = k === 'prod' ? (site.aluSystems[+b.dataset.c].products[+b.dataset.i] || {}).model
+          : k === 'fam' ? ((site.aluSystems[+b.dataset.c] || {}).name || {}).en
+          : k === 'cat' ? ((site.systems[+b.dataset.i] || {}).name || {}).en
+          : (site.products[+b.dataset.i] || {}).model;
+        if (!b.dataset.armed) {
+          b.dataset.armed = '1'; b.classList.add('armed');
+          const more = k === 'fam' ? ` and its ${(site.aluSystems[+b.dataset.c].products || []).length} products (in every category)` : k === 'cat' ? '. Its products are kept and move to “Not in any category” if they are in no other category' : '';
+          toast(`Tap the red bin again to delete “${what || 'this'}”${more}.`);
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('armed'); } }, 3500);
+          break;
+        }
+        if (k === 'prod') site.aluSystems[+b.dataset.c].products.splice(+b.dataset.i, 1);
+        else if (k === 'fam') site.aluSystems.splice(+b.dataset.c, 1);
+        else if (k === 'profile') site.products.splice(+b.dataset.i, 1);
+        else if (k === 'cat') {
+          const slug = site.systems[+b.dataset.i].slug;
+          site.systems.splice(+b.dataset.i, 1);
+          (site.aluSystems || []).forEach((f) => { (f.products || []).forEach((x) => { if (x.sys) x.sys = x.sys.filter((y) => y !== slug); }); if (f.homes) f.homes = f.homes.filter((y) => y !== slug); });
+          catOpen.delete(slug);
+        }
+        editAlu = null; editProd = null; editIdx = null;
+        markDirty(); renderEditor(); toast(`“${what || 'Item'}” deleted. Press Save to put it live.`, 'ok'); break;
       }
       case 'alu-tog': { const id = b.dataset.id; if (aluOpen.has(id)) aluOpen.delete(id); else aluOpen.add(id); renderEditor(); break; }
       case 'alu-cname': aluName = aluName === b.dataset.id ? null : b.dataset.id; renderEditor(); break;
@@ -1129,6 +1335,20 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'nq-form') {
+      e.preventDefault();
+      const f = e.target, d = Object.fromEntries(new FormData(f).entries()), btn = f.querySelector('button');
+      btn.disabled = true;
+      try {
+        const j = await api('/api/admin/quotes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ customer: d }) });
+        quotes = null; await loadQuotes(); renderEditor();
+        const open = document.querySelector(`[data-act="q-doc"][data-key="${j.key}"]`);
+        if (open) open.click();
+        toast('Quotation ' + j.ref + ' created.', 'ok');
+      } catch (err) { toast(err.message, 'err'); }
+      finally { btn.disabled = false; }
+      return;
+    }
     if (e.target.id === 'login-form') {
       e.preventDefault();
       const msg = $('#login-msg'), btn = e.target.querySelector('button');
@@ -1178,7 +1398,153 @@
     clearInterval(pollT);
     pollT = setInterval(() => { if (!document.hidden && site && tab !== 'inbox') loadQuotes(true); }, 60000);
   }
+
+  /* ---------- search the whole admin panel (pages, cards, settings, products, photos, showcase, quotes) ---------- */
+  const SRCH_VIEWS = () => ({ hero: vHero, company: vCompany, links: vLinks, seo: vSeo, prices: vPrices, catalog: vCatalog, content: vContent, works: vWorks, cats: vCats, design: vDesign });
+  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function srchIndex() {
+    const out = [], seen = new Set();
+    const add = (o) => { const k = o.kind + '|' + o.title + '|' + o.sub; if (!o.title || seen.has(k)) return; seen.add(k); o.hay = norm([o.title, o.sub, o.keys].join(' ')); out.push(o); };
+    // 1. pages of the menu
+    NAV.forEach(([head, items]) => items.forEach(([k, l, ic]) => add({ kind: 'Pages', title: l, sub: head, ic, go: { tab: k } })));
+    // 2. every card title and field label on the settings pages
+    const box = document.createElement('div');
+    const keep = { editAlu, editIdx, editWork, editProd };
+    editAlu = editIdx = editWork = editProd = null;
+    Object.entries(SRCH_VIEWS()).forEach(([k, fn]) => {
+      try { box.innerHTML = fn(); } catch (e) { return; }
+      const page = NAV_NAME[k] || k;
+      box.querySelectorAll('.card').forEach((card) => {
+        const h = card.querySelector('h2'); const ht = h ? h.textContent.trim() : '';
+        if (ht) add({ kind: 'Settings', title: ht, sub: page, ic: 'right', go: { tab: k, find: ht } });
+        card.querySelectorAll('.fld > label, .fld > .lbl, .sw-row > span, label.check').forEach((l) => {
+          const t = l.textContent.replace(/\s+/g, ' ').trim();
+          if (t && t.length < 120) add({ kind: 'Settings', title: t, sub: page + (ht ? ' › ' + ht : ''), ic: 'right', go: { tab: k, find: t } });
+        });
+      });
+    });
+    editAlu = keep.editAlu; editIdx = keep.editIdx; editWork = keep.editWork; editProd = keep.editProd;
+    // 3. products, systems, showcase photos
+    (site.aluSystems || []).forEach((f, ci) => (f.products || []).forEach((x, pi) => add({ kind: 'Products', title: x.model || '(no name)', sub: [(x.name && x.name.en) || '', (f.name && f.name.en) || ''].filter(Boolean).join(' · '), keys: x.id, thumb: x.image, art: !x.image, go: { tab: 'catalog', alu: [ci, pi], fam: f.id } })));
+    (site.products || []).forEach((x, i) => add({ kind: 'Products', title: x.model || '(no name)', sub: 'Profile Systems · ' + ((x.name && x.name.en) || ''), keys: x.id, thumb: x.image, go: { tab: 'catalog', prod: i } }));
+    (site.systems || []).forEach((x, i) => add({ kind: 'Products', title: (x.name && x.name.en) || x.slug, sub: 'Category (website menu page)', keys: x.slug, thumb: x.image, go: { tab: 'catalog', sys: i } }));
+    (site.works || []).forEach((w, i) => add({ kind: 'Showcase', title: (w.title && (w.title.en || w.title.el)) || 'Untitled', sub: ['Showcase photos', (w.place && w.place.en) || '', w.date || ''].filter(Boolean).join(' · '), thumb: (w.images || [])[0], go: { tab: 'works', work: i } }));
+    (site.galleryCats || []).forEach((c) => add({ kind: 'Showcase', title: (c.name && c.name.en) || c.id, sub: 'Showcase categories', ic: 'tag', go: { tab: 'cats', find: (c.name && c.name.en) || '' } }));
+    // 4. photos and files
+    [...media, ...builtin].forEach((m) => add({ kind: 'Photos & files', title: m.name || m.path, sub: (m.builtin ? 'Built-in · ' : 'Uploaded · ') + m.path, keys: m.path, thumb: /\.(jpe?g|png|webp)$/i.test(m.path) ? m.path : '', ic: 'folder', go: { tab: 'media', find: m.name || m.path } }));
+    // 5. quote requests (when they are loaded)
+    (quotes || []).forEach((q) => { const c = qCust(q); add({ kind: 'Quotes', title: c.name || q.ref || 'Customer', sub: [q.ref, c.phone, c.email].filter(Boolean).join(' · '), keys: (q.items || []).map((it) => it.model).join(' '), ic: 'inbox', go: { tab: 'inbox', find: c.name || '' } }); });
+    return out;
+  }
+  let srchIdx = null, srchSel = 0, srchRes = [];
+  function srchOpen() {
+    srchIdx = srchIndex();
+    let m = document.getElementById('srch');
+    if (!m) { m = document.createElement('div'); m.id = 'srch'; m.className = 'srch-m'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Search'); document.body.appendChild(m); }
+    m.innerHTML = `<div class="srch-box"><div class="srch-bar"><button type="button" class="srch-back" data-srch="close" aria-label="Close search">‹</button>
+        <label class="srch-in">${ni('search')}<input id="srch-q" type="search" autocomplete="off" placeholder="Search pages, settings, products, photos…" aria-label="Search"></label>
+        <button type="button" class="srch-x" data-srch="clear" aria-label="Clear">${ni('x')}</button></div>
+      <div class="srch-list" id="srch-list" role="listbox"></div></div>`;
+    m.hidden = false;
+    document.documentElement.classList.add('srch-on');
+    srchShow('');
+    setTimeout(() => { const i = document.getElementById('srch-q'); if (i) i.focus(); }, 30);
+  }
+  function srchClose() { const m = document.getElementById('srch'); if (m) { m.hidden = true; m.innerHTML = ''; } document.documentElement.classList.remove('srch-on'); }
+  function srchHi(text, q) {
+    const t = esc(text); if (!q) return t;
+    const words = norm(q).split(/\s+/).filter(Boolean); const n = norm(text);
+    const marks = [];
+    words.forEach((w) => { let i = n.indexOf(w); if (i >= 0) marks.push([i, i + w.length]); });
+    if (!marks.length) return t;
+    marks.sort((a, b) => a[0] - b[0]);
+    let out = '', p = 0;
+    marks.forEach(([a, b]) => { if (a < p) return; out += esc(text.slice(p, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; p = b; });
+    return out + esc(text.slice(p));
+  }
+  function srchShow(q) {
+    const L = document.getElementById('srch-list'); if (!L) return;
+    const words = norm(q).trim().split(/\s+/).filter(Boolean);
+    let res;
+    if (!words.length) res = srchIdx.filter((x) => x.kind === 'Pages');
+    else {
+      res = srchIdx.filter((x) => words.every((w) => x.hay.includes(w))).map((x) => { const tn = norm(x.title); const sc = (tn === norm(q).trim() ? -1 : tn.startsWith(words[0]) ? 0 : tn.includes(words[0]) ? 1 : 2) + (x.kind === 'Pages' ? -0.5 : 0) + (x.kind === 'Photos & files' ? 0.3 : 0); return [sc, x]; }).sort((a, b) => a[0] - b[0]).map((a) => a[1]).slice(0, 80);
+    }
+    srchRes = res; srchSel = 0;
+    if (!res.length) { L.innerHTML = `<p class="srch-none">Nothing found for “${esc(q)}”. Try another word, e.g. phone, video, MU2600, price.</p>`; return; }
+    // groups follow their best match (a product search shows Products first)
+    const order = [...new Set(res.map((x) => x.kind))];
+    let k = 0;
+    L.innerHTML = order.map((g) => { const G = res.filter((x) => x.kind === g); if (!G.length) return ''; return `<section class="srch-g"><p>${esc(g)} <small>${G.length}</small></p>${G.map((x) => { const i = res.indexOf(x); k++; return `<button type="button" class="srch-r${i === 0 ? ' on' : ''}" data-srch="go" data-i="${i}" role="option"><span class="srch-ic">${x.thumb ? `<img src="${esc(src(x.thumb))}" alt="" loading="lazy">` : ni(x.ic || 'right')}</span><span class="srch-t"><b>${srchHi(x.title, q)}</b>${x.sub ? `<small>${srchHi(x.sub, q)}</small>` : ''}</span>${ni('right')}</button>`; }).join('')}</section>`; }).join('');
+  }
+  function srchGo(x) {
+    srchClose();
+    const g = x.go || {};
+    tabTok++;
+    editAlu = null; editIdx = null; editWork = null; editProd = null;
+    tab = g.tab;
+    if (g.alu) { editAlu = g.alu; if (g.fam) aluOpen.add(g.fam); }
+    if (g.prod != null) editProd = g.prod;
+    if (g.sys != null) editIdx = g.sys;
+    if (g.work != null) editWork = g.work;
+    setSide(false);
+    renderTabs();
+    const pt = $('#page-title'); if (pt) pt.textContent = NAV_NAME[tab] || '';
+    const ed = $('#editor'); if (ed) ed.classList.remove('pg-out');
+    renderEditor();
+    scrollTo(0, 0);
+    if (tab === 'inbox' && !quotes) return;
+    if (g.find) {
+      const want = norm(g.find);
+      const el = $$('#editor h2, #editor .fld > label, #editor .fld > .lbl, #editor .sw-row > span, #editor label.check, #editor .pl-row > span:first-child, #editor .meta span, #editor .q-top b, #editor input[type=text]').find((n) => norm(n.value != null && n.tagName === 'INPUT' ? n.value : n.textContent).trim() === want) ||
+        $$('#editor h2, #editor label, #editor .lbl, #editor .meta span, #editor .q-top b').find((n) => norm(n.textContent).includes(want));
+      const box = el && (el.closest('.fld, .sw-row, .pl-row, .m, .q, .cat-row') || el.closest('.card'));
+      if (box) { setTimeout(() => { box.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); box.classList.remove('srch-hit'); void box.offsetWidth; box.classList.add('srch-hit'); const inp = box.querySelector('input:not([type=checkbox]), textarea'); if (inp && !/^(media)$/.test(tab)) inp.focus({ preventScroll: true }); }, 60); }
+    }
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'srch-q') srchShow(e.target.value); });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-srch]'); if (!b) { if (e.target.id === 'srch') srchClose(); return; }
+    const a = b.dataset.srch;
+    if (a === 'close') srchClose();
+    else if (a === 'clear') { const i = document.getElementById('srch-q'); i.value = ''; srchShow(''); i.focus(); }
+    else if (a === 'go') { const x = srchRes[+b.dataset.i]; if (x) srchGo(x); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const open = document.getElementById('srch') && !document.getElementById('srch').hidden;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (site) (open ? srchClose : srchOpen)(); return; }
+    if (!open && e.key === '/' && site && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !document.activeElement.isContentEditable) { e.preventDefault(); srchOpen(); return; }
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); srchClose(); return; }
+    const rows = $$('#srch-list .srch-r');
+    if (!rows.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const cur = rows.findIndex((r) => r.classList.contains('on'));
+      const nx = Math.max(0, Math.min(rows.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
+      rows.forEach((r, i) => r.classList.toggle('on', i === nx)); rows[nx].scrollIntoView({ block: 'nearest' });
+    }
+    if (e.key === 'Enter' && e.target.id === 'srch-q') { e.preventDefault(); const on = rows.find((r) => r.classList.contains('on')) || rows[0]; on.click(); }
+  });
   let pollT = null;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('side-open')) setSide(false); });
   boot();
 })();
+
+// quotation: picking a product adds a line with its name and the price from the price list
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest && e.target.closest('#qd-pick');
+  if (!sel || !sel.value) return;
+  const btn = document.querySelector('[data-act="qd-row"]');
+  if (!btn) return;
+  const label = sel.options[sel.selectedIndex].text.replace(/ · [^·]*$/, '');
+  const price = sel.options[sel.selectedIndex].text.match(/ · \S+ ([\d.]+)$/);
+  btn.click();
+  const tr = document.querySelector('#qd-rows [data-row]:last-child');
+  if (tr) {
+    const ed = tr.querySelector('.qd-ed'); if (ed) ed.textContent = label;
+    const pr = tr.querySelector('.qd-price'); if (pr && price) { pr.value = price[1]; pr.dispatchEvent(new Event('input', { bubbles: true })); }
+    const sz = tr.querySelector('.qd-size'); if (sz) sz.focus();
+  }
+  sel.value = '';
+});
