@@ -487,7 +487,6 @@
   function alProdPage(p, s) {
     const specs = p.specs || [];
     const sib = s.products.filter((x) => x.id !== p.id);
-    const wa = waLink() ? waLink(`${u('ask_wa_msg', { c: S.company.name })}\n${p.model} · ${t(p.name)}\n${location.origin}/#alp-${p.id}`) : '';
     return `<div class="sp-bar"><div class="wrap">
         <a class="sp-back" href="#${esc(homeSys(p.id) || 'top')}">${icon('back')}${esc(homeSys(p.id) ? t(bySlug(homeSys(p.id)).name) : u('back_home'))}</a>
         <span class="sp-title">${esc(p.model)}</span>
@@ -503,7 +502,6 @@
           ${(p.versions || []).length ? `<p class="al-vh">${u('al_versions')}</p><ul class="sp-apps">${p.versions.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}
           <div class="sp-cta">
             <button type="button" class="btn btn-navy" data-cart="${esc(p.id)}">${icon('cart')}${u('cart_add')}</button>
-            ${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${waIcon}${u('ask_price')}</a>` : ''}
           </div>
         </div>
         <div class="sp-hero-media">${alImg(p, s) ? `<figure class="sp-hero-img"><img src="${esc(src(alImg(p, s)))}" alt="${esc(p.model)}">${p.credit && p.credit.t ? `<figcaption class="sp-cr">${p.credit.u && /^https:\/\//.test(p.credit.u) ? `<a href="${esc(p.credit.u)}" target="_blank" rel="noopener nofollow">${esc(p.credit.t)}</a>` : esc(p.credit.t)}</figcaption>` : ''}</figure>` : `<div class="al-p-art">${alArt(s.art)}</div>`}</div>
@@ -635,7 +633,6 @@
           ${t(x.desc) ? `<p class="prod-desc">${esc(t(x.desc))}</p>` : ''}
           <div class="sp-cta">
             <button type="button" class="btn btn-navy" data-addq="${esc(x.id)}">${icon('file')}${u('add_quote')}</button>
-            ${waLink() ? `<a class="btn btn-wa" href="${esc(askWa('m', x.id, x.model + ' · ' + t(x.name)))}" target="_blank" rel="noopener">${waIcon}${u('ask_price')}</a>` : ''}
           </div>
           ${apps.length ? `<ul class="sp-apps" aria-label="${u('applications')}">${apps.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
         </div>

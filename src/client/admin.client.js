@@ -15,13 +15,12 @@
 
   const NAV = [
     ['Overview', [['dash', 'Dashboard', 'dash']]],
-    ['Business', [['customers', 'Customers', 'building'], ['inbox', 'Quotations', 'inbox'], ['invoices', 'Invoices', 'tag'], ['projects', 'Projects & Measurements', 'folder'], ['alu', 'Products & Price List', 'grid']]],
+    ['Business', [['customers', 'Customers', 'building'], ['inbox', 'Quotations', 'inbox'], ['invoices', 'Invoices', 'tag'], ['projects', 'Projects & Measurements', 'folder'], ['alu', 'Products', 'grid']]],
     ['Website', [['works', 'Showcase / Gallery', 'images'], ['reviews', 'Reviews', 'star'], ['hero', 'Website Editor', 'home']]],
     ['System', [['account', 'Settings', 'key']]],
   ];
   const SUBNAV = [
-    [['alu', 'Catalogue'], ['products', 'Profile Systems'], ['systems', 'Aluminium Systems'], ['prices', 'Price list']],
-    [['inbox', 'Quote requests'], ['prices', 'Price list']],
+    [['alu', 'Catalogue'], ['products', 'Profile Systems'], ['systems', 'Aluminium Systems']],
     [['works', 'Showcase projects'], ['cats', 'Categories']],
     [['hero', 'Homepage'], ['company', 'Company & contact'], ['content', 'Business highlights']],
     [['account', 'Account & notifications'], ['quote-settings', 'Quotation defaults'], ['media', 'Media library'], ['design', 'Advanced settings']],
@@ -29,7 +28,7 @@
   const NAV_NAME = Object.fromEntries([...SUBNAV.flat().map(([k, l]) => [k, l]), ...NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))]);
   const privatePaths = { invoices: '/admin/invoices', projects: '/admin/projects', customers: '/admin/customers' };
   const navClosed = new Set();
-  const noPreview = ['dash', 'inbox', 'media', 'account', 'quote-settings', 'prices', ...Object.keys(privatePaths)];
+  const noPreview = ['dash', 'inbox', 'media', 'account', 'quote-settings', ...Object.keys(privatePaths)];
   let customers = null, customerError = '', editCustomer = null;
   let editLanguage = 'en';
   let quoteSearch = '', quoteFilter = '', productSearch = '', productFilter = '', mediaSearch = '';
@@ -579,10 +578,6 @@
         <div class="acts">${items.length ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm" data-act="customer-from-quote" data-key="${esc(q.key)}">Add to customer directory</button><button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>`;
   }
 
-  function vPrices() {
-    return `<section class="card"><h2>Quotation pricing</h2><p>Enter line prices in each quotation. Set shared currency, VAT and terms under Quotation defaults.</p><div class="acts"><button type="button" class="b" data-act="goto" data-tab="inbox">Open quote requests</button><button type="button" class="b" data-act="goto" data-tab="quote-settings">Quotation defaults</button></div></section>`;
-  }
-
   function vQuoteSettings() {
     return `<div class="card"><h2>Quotation document defaults</h2><p class="hint">Filled into every new quotation. Leave empty what you have not decided; you can still type it on each quotation.</p>
         <div class="row">${txt('quoteSettings.currency', 'Currency symbol', 'text', '€')}${txt('quoteSettings.vat', 'VAT rate %', 'text', 'e.g. 19')}${txt('quoteSettings.validity', 'Valid for', 'text', 'e.g. 30 days')}</div>
@@ -799,10 +794,10 @@
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { customers: vCustomers, invoices: vInvoices, projects: vProjects, prices: vPrices, 'quote-settings': vQuoteSettings, alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { customers: vCustomers, invoices: vInvoices, projects: vProjects, 'quote-settings': vQuoteSettings, alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
     const groups = SUBNAV.filter((group) => group.some(([key]) => key === tab));
-    const links = (tab === 'prices' ? [SUBNAV[0]] : groups).flat().filter(([key], i, all) => all.findIndex(([other]) => other === key) === i);
+    const links = groups.flat();
     const language = noPreview.includes(tab) ? '' : `<div class="workspace-tabs" role="group" aria-label="Content language"><button class="b b-sm" type="button" data-act="edit-language" data-lang="en" aria-pressed="${editLanguage === 'en'}">English</button><button class="b b-sm" type="button" data-act="edit-language" data-lang="el" aria-pressed="${editLanguage === 'el'}">Ελληνικά</button></div>`;
     $('#editor').innerHTML = (links.length ? `<nav class="workspace-tabs" aria-label="Workspace">${links.map(([key, label]) => `<button class="b b-sm" type="button" data-act="goto" data-tab="${key}"${key === tab ? ' aria-current="page"' : ''}>${esc(label)}</button>`).join('')}</nav>` : '') + language + views[tab]();
     const hidePreview = noPreview.includes(tab);
