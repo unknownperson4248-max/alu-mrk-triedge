@@ -34,6 +34,9 @@
   let editLanguage = 'en';
   let quoteSearch = '', quoteFilter = '', productSearch = '', productFilter = '', mediaSearch = '';
   const NI = {
+    phone: '<path d="M5 4h4l2 5-2 2c1 2 2 3 4 4l2-2 5 2v4c0 1-1 2-2 2C10 20 4 14 3 6c0-1 1-2 2-2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    person: '<circle cx="12" cy="8" r="3" fill="currentColor"/><path d="M5 20v-1a7 5 0 0 1 14 0v1z" fill="currentColor"/>',
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
@@ -325,12 +328,58 @@
     return `<div class="module-grid">${items.map(([name, text]) => `<section class="card"><h2>${esc(name)}</h2><p class="hint">${esc(text)}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
   }
 
-  const vInvoices = () => moduleShell([
-    ['New Invoice', 'Available after the company invoice template is approved.'],
-    ['Saved Invoices', 'Saved records will appear here once invoice creation is available.'],
-    ['Scan Invoice', 'Camera upload and review are planned.'],
-    ['Bulk Import', 'Importing older invoices is planned.'],
-  ]);
+  let invoice = null;
+  const invoiceRow = () => ({ description: '', price: '' });
+  const priceInCents = (price) => {
+    const [whole, fraction = ''] = String(price).split('.');
+    return /^(?:0|[1-9]\d{0,6})$/.test(whole) && /^\d{0,2}$/.test(fraction)
+      ? Number(whole) * 100 + Number(fraction.padEnd(2, '0')) : 0;
+  };
+  const invoiceMoney = (cents) => (cents / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const invoiceTotal = () => invoice.rows.reduce((total, row) => total + priceInCents(row.price), 0);
+
+  function invoiceSheet(printing = false) {
+    const company = site.company;
+    const field = (name, label, type = 'text', required = false) => {
+      const value = invoice[name];
+      const shown = type === 'date' ? value.split('-').reverse().join('/') : value;
+      return `<label class="inv-field"><span>${label}</span>${printing ? `<strong>${esc(shown)}</strong>` : `<input data-invoice="${name}" type="${type}" value="${esc(value)}" maxlength="160"${required ? ' required' : ''}>`}</label>`;
+    };
+    return `<article class="inv-sheet" aria-label="Invoice document">
+      <header class="inv-head">
+        <img src="/img/logo-dark.png" alt="${esc(company.name)}">
+        <div class="inv-contact">${company.phone ? `<span>${ni('phone')}${esc(company.phone)}</span>` : ''}${company.email ? `<span>${ni('mail')}${esc(company.email)}</span>` : ''}</div>
+      </header>
+      <h2 class="inv-title">INVOICE</h2>
+      <div class="inv-meta">${field('number', 'Invoice No.', 'text', true)}${field('tax', 'Tax No.')}${field('date', 'Invoice Date', 'date', true)}</div>
+      <section class="inv-bill">
+        <span class="inv-avatar">${ni('person')}</span>
+        <div><h3>Bill To</h3>
+          ${printing ? `<strong>${esc(invoice.customer)}</strong><div>${esc(invoice.email)}</div>` : `<input aria-label="Customer name" data-invoice="customer" value="${esc(invoice.customer)}" placeholder="Customer name" maxlength="160" required><input aria-label="Customer email" data-invoice="email" type="email" value="${esc(invoice.email)}" placeholder="Customer email" maxlength="160">`}
+        </div>
+      </section>
+      <table class="inv-table"><colgroup><col class="inv-col-no"><col><col class="inv-col-price"><col class="inv-col-price"></colgroup>
+        <thead><tr><th scope="col">#</th><th scope="col">Description</th><th scope="col">Unit Price (€)</th><th scope="col">Total (€)</th></tr></thead>
+        <tbody>${invoice.rows.map((row, i) => `<tr>
+          <td>${i + 1}</td>
+          <td>${printing ? esc(row.description) : `<textarea required rows="2" maxlength="600" data-invoice-description="${i}" aria-label="Description ${i + 1}" placeholder="Product or service">${esc(row.description)}</textarea>`}</td>
+          <td>${printing ? invoiceMoney(priceInCents(row.price)) : `<input data-invoice-price="${i}" aria-label="Unit price ${i + 1}" type="text" inputmode="decimal" pattern="(?:0|[1-9][0-9]{0,6})(?:[.][0-9]{1,2})?" maxlength="10" value="${esc(row.price)}" placeholder="0.00" required>`}</td>
+          <td><span data-invoice-line="${i}">${invoiceMoney(priceInCents(row.price))}</span>${!printing && invoice.rows.length > 1 ? `<button class="b b-sm inv-remove" data-act="invoice-remove" data-i="${i}" type="button" aria-label="Remove item ${i + 1}">×</button>` : ''}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div class="inv-total"><strong>Total</strong><output id="invoice-total">€ ${invoiceMoney(invoiceTotal())}</output></div>
+    </article>`;
+  }
+
+  function vInvoices() {
+    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">Back to Invoices</button><button class="b" data-act="invoice-add" type="button">Add line</button><button class="b b-pri" type="submit">Print / Save PDF</button></div>${invoiceSheet()}</form>`;
+    return `<div class="module-grid"><section class="card"><h2>New Invoice</h2><p class="hint">Enter the invoice number, customer and line prices.</p><div><button class="b b-pri" data-act="invoice-open" type="button">New Invoice</button></div></section>
+      ${[
+        ['Saved Invoices', 'Saving invoices to the admin panel is pending.'],
+        ['Scan Invoice', 'Camera upload and review are planned.'],
+        ['Bulk Import', 'Importing older invoices is planned.'],
+      ].map(([name, text]) => `<section class="card"><h2>${name}</h2><p class="hint">${text}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
+  }
 
   const vProjects = () => moduleShell([
     ['Project List', 'Private working projects will appear here.'],
@@ -943,6 +992,17 @@
   });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (invoice && el.closest('#invoice-form')) {
+      if (el.dataset.invoice) invoice[el.dataset.invoice] = el.value;
+      if (el.dataset.invoiceDescription !== undefined) invoice.rows[el.dataset.invoiceDescription].description = el.value;
+      if (el.dataset.invoicePrice !== undefined) {
+        const index = el.dataset.invoicePrice;
+        invoice.rows[index].price = el.value;
+        $(`[data-invoice-line="${index}"]`).textContent = invoiceMoney(priceInCents(el.value));
+        $('#invoice-total').textContent = '€ ' + invoiceMoney(invoiceTotal());
+      }
+      return;
+    }
     if (el.id === 'quote-search') quoteSearch = el.value;
     if (el.id === 'quote-filter') quoteFilter = el.value;
     if (el.id === 'media-search') mediaSearch = el.value;
@@ -996,6 +1056,27 @@
         editLanguage = b.dataset.lang;
         renderEditor();
         $('[data-act="edit-language"][aria-pressed=true]').focus();
+        break;
+      case 'invoice-open':
+        invoice = { number: '', tax: '', date: '', customer: '', email: '', rows: [invoiceRow()] };
+        renderEditor();
+        $('[data-invoice="number"]').focus();
+        break;
+      case 'invoice-back':
+        if (Object.entries(invoice).some(([field, value]) => field !== 'rows' && value) || invoice.rows.some((row) => row.description || row.price)) {
+          if (!confirm('Close this invoice and discard the current draft?')) break;
+        }
+        invoice = null;
+        renderEditor();
+        break;
+      case 'invoice-add':
+        invoice.rows.push(invoiceRow());
+        renderEditor();
+        $(`[data-invoice-description="${invoice.rows.length - 1}"]`).focus();
+        break;
+      case 'invoice-remove':
+        invoice.rows.splice(Number(b.dataset.i), 1);
+        renderEditor();
         break;
       case 'customer-from-quote': {
         const quote = quotes?.find((record) => record.key === b.dataset.key);
@@ -1280,6 +1361,22 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'invoice-form') {
+      e.preventDefault();
+      if (!invoice.number.trim() || !invoice.customer.trim() || invoice.rows.some((row) => !row.description.trim())) {
+        return toast('Enter the invoice number, customer name and every line description.', 'err');
+      }
+      const printable = document.createElement('div');
+      printable.className = 'inv-print';
+      printable.innerHTML = invoiceSheet(true);
+      document.body.append(printable);
+      document.documentElement.classList.add('invoice-printing');
+      try { window.print(); }
+      finally {
+        document.documentElement.classList.remove('invoice-printing');
+        printable.remove();
+      }
+    }
     if (e.target.id === 'customer-form') {
       e.preventDefault();
       const form = e.target;
