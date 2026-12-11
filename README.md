@@ -50,18 +50,36 @@ src/client/admin.*       admin panel
 ## Develop
 
 ```
-npm install
+npm ci
 printf 'ADMIN_PASSWORD=choose-one\nSESSION_SECRET=any-long-random-string\n' > .dev.vars
 npm run dev
 ```
 
-## Deploy
+## Check and deploy
 
-```
-npx wrangler deploy
+GitHub Actions checks that Wrangler can build both Worker environments. Run the same
+checks locally from the branch you intend to deploy.
+
+```sh
+npm run deploy -- --dry-run
+npm run deploy -- --env preview --dry-run
 ```
 
-Secrets (set once):
+Deploy to the preview Worker first, then check the homepage and admin panel at
+[the preview URL](https://alu-mrk-triedge-preview.rahatwize.workers.dev/).
+Preview uses its own KV namespace and Worker secrets.
+
+```sh
+npm run deploy -- --env preview
+```
+
+Run the production deployment from the branch that contains the intended live site.
+
+```sh
+npm run deploy
+```
+
+Set these secrets once for each Worker. For preview, add `--env preview` to each command.
 
 ```
 npx wrangler secret put ADMIN_PASSWORD
