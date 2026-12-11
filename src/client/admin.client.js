@@ -13,16 +13,26 @@
   const pcClosed = new Set();
   let dirty = false, tab = 'dash', editIdx = null, editWork = null, quotes = null, quoteCount = 0, previewReady = false;
 
-  // sidebar: every part of the website under its own heading
   const NAV = [
     ['Overview', [['dash', 'Dashboard', 'dash']]],
-    ['Customers', [['inbox', 'Quote requests', 'inbox'], ['reviews', 'Reviews', 'star']]],
-    ['Your work', [['works', 'Latest work', 'images'], ['cats', 'Gallery categories', 'tag']]],
-    ['Website', [['hero', 'Hero', 'home'], ['company', 'Company & About', 'building'], ['alu', 'Products', 'grid'], ['products', 'Profile Systems', 'layers'], ['systems', 'Aluminium Systems', 'grid'], ['content', 'Key points & numbers', 'chart']]],
-    ['Design & files', [['design', 'Colours', 'palette'], ['media', 'Images & files', 'folder']]],
-    ['Account', [['account', 'Password', 'key']]],
+    ['Business', [['customers', 'Customers', 'building'], ['inbox', 'Quotations', 'inbox'], ['invoices', 'Invoices', 'tag'], ['projects', 'Projects & Measurements', 'folder'], ['alu', 'Products & Price List', 'grid']]],
+    ['Website', [['works', 'Showcase / Gallery', 'images'], ['reviews', 'Reviews', 'star'], ['hero', 'Website Editor', 'home']]],
+    ['System', [['account', 'Settings', 'key']]],
   ];
-  const NAV_NAME = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l])));
+  const SUBNAV = [
+    [['alu', 'Catalogue'], ['products', 'Profile Systems'], ['systems', 'Aluminium Systems'], ['prices', 'Price list']],
+    [['inbox', 'Quote requests'], ['prices', 'Price list']],
+    [['works', 'Showcase projects'], ['cats', 'Categories']],
+    [['hero', 'Homepage'], ['company', 'Company & contact'], ['content', 'Business highlights']],
+    [['account', 'Account & notifications'], ['quote-settings', 'Quotation defaults'], ['media', 'Media library'], ['design', 'Advanced settings']],
+  ];
+  const NAV_NAME = Object.fromEntries([...SUBNAV.flat().map(([k, l]) => [k, l]), ...NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))]);
+  const privatePaths = { invoices: '/admin/invoices', projects: '/admin/projects', customers: '/admin/customers' };
+  const navClosed = new Set();
+  const noPreview = ['dash', 'inbox', 'media', 'account', 'quote-settings', 'prices', ...Object.keys(privatePaths)];
+  let customers = null, customerError = '', editCustomer = null;
+  let editLanguage = 'en';
+  let quoteSearch = '', quoteFilter = '', productSearch = '', productFilter = '', mediaSearch = '';
   const NI = {
     dash: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
     inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
@@ -153,7 +163,13 @@
     if (grOpen.has(p)) return `<div class="gr open"><span class="gr-l">ΕΛ</span><input type="text" data-path="${p}.el" value="${esc(elv)}" aria-label="Greek"><button type="button" class="gr-b" data-act="gr-done" data-p="${p}">Done</button></div>`;
     return `<div class="gr"><span class="gr-l">ΕΛ</span><span class="gr-t${elv && !pend ? '' : ' none'}" data-grt="${p}">${esc(pend ? 'Greek updates when you save' : elv || 'Greek is added when you save')}</span><button type="button" class="gr-b" data-act="gr-edit" data-p="${p}">Edit</button></div>`;
   };
-  const pair = (p, label, multi) => fld(label, `${multi ? `<textarea data-path="${p}.en" rows="3">${esc(val(p + '.en'))}</textarea>` : `<input type="text" data-path="${p}.en" value="${esc(val(p + '.en'))}">`}${grLine(p)}`);
+  const pair = (p, label, multi) => {
+    const path = p + '.' + editLanguage;
+    const field = multi
+      ? `<textarea data-path="${path}" aria-label="${esc(label)}" rows="3">${esc(val(path))}</textarea>`
+      : `<input type="text" data-path="${path}" value="${esc(val(path))}" aria-label="${esc(label)}">`;
+    return fld(label, field, editLanguage === 'el' && needTr.has(getP(site, p)) ? 'Greek updates when you publish unless you edit this field.' : '');
+  };
   const check = (p, label) => `<label class="check"><input type="checkbox" data-path="${p}" ${val(p) ? 'checked' : ''}>${esc(label)}</label>`;
   const sel = (p, label, opts) => fld(label, `<select data-path="${p}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(val(p)) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`);
   const imgPick = (p, label, removable) => fld(label, `<div class="pick">${val(p) ? `<img src="${esc(src(val(p)))}" alt="">` : '<span class="noimg">No photo</span>'}<button type="button" class="b b-sm" data-act="pick" data-path="${p}">${val(p) ? 'Change' : 'Choose'} photo</button>${removable && val(p) ? `<button type="button" class="b b-sm b-danger" data-act="clear" data-path="${p}">Remove</button>` : ''}</div>`);
@@ -248,6 +264,8 @@
         ${pair(`${p}.project`, 'Project (optional), e.g. Villa in Limassol. Jobs with the same project name show together as one project')}
         <div class="row">${sel(`${p}.cat`, 'Category', [['', 'No category'], ...site.galleryCats.map((c) => [c.id, c.name.en || c.name.el || c.id])])}${fld('Month finished', `<input type="month" data-path="${p}.date" value="${esc(w.date || '')}">`)}</div>
         ${pair(`${p}.place`, 'Place (optional), e.g. Limassol')}
+        ${pair(`${p}.description`, 'Description (optional)', true)}
+        <details><summary>New gallery category</summary><div class="acts"><input type="text" id="new-gallery-category" aria-label="English category name" placeholder="Category name" maxlength="80"><button type="button" class="b b-sm" data-act="add-work-category">Add and select</button></div></details>
         <label class="check"><input type="checkbox" data-act="toggle-new" ${isNew(w) ? 'checked' : ''}>Show the NEW label (${NEW_DAYS} days from today)</label></div>
       <div class="card"><h2>Delete</h2><div><button type="button" class="b b-danger" data-act="del-work" data-i="${i}">Delete this work</button></div></div>`;
   }
@@ -280,24 +298,70 @@
     const all = [...U, ...L], avg = all.length ? all.reduce((a, r) => a + (+r.rating || 5), 0) / all.length : 0;
     const week = Q.filter((q) => Date.now() - q.ts < 7 * 864e5).length;
     const reported = (uRev || []).filter((r) => r.reports && !r.hidden).length;
-    const works = (site.works || []).length, prods = (site.products || []).filter((x) => x.visible !== false).length;
-    const mail = Q.length ? Q[0].email : '';
+    const works = (site.works || []).length;
+    const prods = (site.aluSystems || []).reduce((total, category) => total + category.products.length, 0);
     const card = (k, ic, label, big, sub, tone) => `<button type="button" class="dcard ${tone || ''}" data-act="goto" data-tab="${k}"><span class="dcard-ic">${ni(ic)}</span><span class="dcard-l">${esc(label)}</span><b>${big}</b><small>${sub}</small></button>`;
     const when = (ts) => new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    return `<div class="dash-hi"><h2>Hello 👋</h2><p class="hint">Here is what is happening on your website.</p></div>
+    return `
       <div class="dgrid">
         ${card('inbox', 'inbox', 'Quote requests', quotes ? Q.length : '…', `${week} in the last 7 days`, 'gold')}
         ${card('reviews', 'star', 'Reviews', uRev ? all.length : '…', all.length ? `★ ${avg.toFixed(1)} average${pendCount ? ` · ${pendCount} waiting` : ''}${reported ? ` · ${reported} reported` : ''}` : 'No reviews yet', 'blue')}
         ${card('works', 'images', 'Latest work', works, 'Projects in the gallery', 'green')}
-        ${card('products', 'layers', 'Profile Systems', prods, 'Models on the website', 'violet')}
+        ${card('alu', 'grid', 'Catalogue products', prods, 'Across all categories', 'violet')}
       </div>
       <div class="card"><div class="item-head"><h2 class="grow">Latest quote requests</h2><button type="button" class="b b-sm" data-act="goto" data-tab="inbox">View all${ni('right')}</button></div>
         ${Q.length ? `<div class="dlist">${Q.slice(0, 5).map((q) => { const c = qCust(q); return `<button type="button" class="drow" data-act="goto" data-tab="inbox"><span class="drow-av">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="drow-b"><b>${esc(c.name || 'Customer')}</b><small>${esc(q.ref || '')} · ${(q.items || []).length} product${(q.items || []).length === 1 ? '' : 's'}${c.location ? ' · ' + esc(c.location) : ''}</small></span><time>${esc(when(q.ts))}</time></button>`; }).join('')}</div>` : `<p class="empty">${quotes ? 'No quote requests yet. They appear here as soon as a customer sends one.' : 'Loading…'}</p>`}</div>
-      <div class="card"><h2>Setup</h2><div class="dlist">
-        <div class="drow"><span class="dot ${mail === 'sent' ? 'ok' : mail ? 'warn' : ''}"></span><span class="drow-b"><b>Email notifications</b><small>${mail === 'sent' ? 'On: new requests are emailed to you.' : mail === 'not-configured' ? 'Not set up yet: requests are only shown here. Add RESEND_API_KEY in Cloudflare to get emails.' : mail ? 'The last email could not be sent (' + esc(mail) + ').' : 'Shown after the first quote request.'}</small></span></div>
-        <button type="button" class="drow" data-act="goto" data-tab="account"><span class="dot"></span><span class="drow-b"><b>Admin password</b><small>Use your own password that only you know.</small></span>${ni('right')}</button>
+      <div class="card"><h2>Quick actions</h2><div class="acts">
+        <button class="b" type="button" data-act="goto" data-tab="inbox">Create quotation from a request</button>
+        <button class="b" type="button" data-act="goto" data-tab="alu">Add product</button>
+        <button class="b" type="button" data-act="goto" data-tab="works">Add showcase project</button>
+        <button class="b" type="button" data-act="goto" data-tab="hero">Edit website</button>
+        <button class="b" type="button" data-act="goto" data-tab="invoices">Invoices</button>
+        <button class="b" type="button" data-act="goto" data-tab="projects">Projects & Measurements</button>
       </div></div>`;
   }
+
+  function moduleShell(items) {
+    return `<div class="module-grid">${items.map(([name, text]) => `<section class="card"><h2>${esc(name)}</h2><p class="hint">${esc(text)}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
+  }
+
+  const vInvoices = () => moduleShell([
+    ['New Invoice', 'Available after the company invoice template is approved.'],
+    ['Saved Invoices', 'Saved records will appear here once invoice creation is available.'],
+    ['Scan Invoice', 'Camera upload and review are planned.'],
+    ['Bulk Import', 'Importing older invoices is planned.'],
+  ]);
+
+  const vProjects = () => moduleShell([
+    ['Project List', 'Private working projects will appear here.'],
+    ['New Project', 'Project creation is pending.'],
+    ['Measurements', 'Window and door measurement fields are pending.'],
+  ]);
+
+  const browseField = (id, label, value, options) => `<label class="fld"><span class="lbl">${esc(label)}</span>${options
+    ? `<select id="${id}">${options.map(([key, name]) => `<option value="${esc(key)}"${key === value ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select>`
+    : `<input id="${id}" type="search" value="${esc(value)}"></label>`}${options ? '</label>' : ''}`;
+
+  function vCustomers() {
+    const record = editCustomer || {};
+    const field = (key, label, type, max, required = false) => `<label class="fld"><span class="lbl">${label}</span><input name="${key}" type="${type}" maxlength="${max}" value="${esc(record[key])}"${required ? ' required' : ''}></label>`;
+    return `<section class="card"><h2>${editCustomer?.id ? 'Edit customer' : 'New customer'}</h2><form id="customer-form" class="list">
+      <div class="row">${field('name', 'Name', 'text', 100, true)}${field('phone', 'Phone', 'tel', 40)}${field('email', 'Email', 'email', 160)}${field('address', 'Address', 'text', 240)}</div>
+      <div class="acts"><button class="b b-pri" type="submit">Save customer</button>${editCustomer ? '<button class="b" type="button" data-act="customer-cancel">Cancel</button>' : ''}</div>
+    </form></section><section class="card"><h2>Customer directory</h2>
+      ${browseField('customer-search', 'Search customers', '')}
+      <div class="list">${(customers || []).map((c) => `<div class="q" data-match="${esc([c.name, c.phone, c.email, c.address].join(' ').toLowerCase())}"><div class="item-head"><strong class="grow">${esc(c.name)}</strong><button type="button" class="b b-sm" data-act="customer-edit" data-id="${esc(c.id)}">Edit</button></div><p>${esc([c.phone, c.email, c.address].filter(Boolean).join(' · '))}</p></div>`).join('') || `<p class="empty">${esc(customerError || (customers ? 'No customers saved yet.' : 'Loading…'))}</p>`}</div>
+    </section>`;
+  }
+
+  async function loadCustomers() {
+    try {
+      customers = (await api('/api/admin/customers')).customers;
+      customerError = '';
+    } catch (error) { customerError = error.message; }
+    if (tab === 'customers') renderEditor();
+  }
+
   /* ---------- aluminium profile systems (models) ---------- */
   function vProducts() {
     if (editProd != null && site.products[editProd]) return vProductEdit(editProd);
@@ -345,7 +409,7 @@
     editAlu = null;
     const C = site.aluSystems || (site.aluSystems = []);
     const sw = (path, on, label) => `<label class="tgl" title="${label}"><input type="checkbox" data-path="${path}" ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
-    const row = (x, ci, pi, n) => `<div class="pp${x.visible === false ? ' off' : ''}">
+    const row = (x, ci, pi, n) => `<div data-match="${esc([x.model, x.name?.en, x.name?.el, C[ci].name?.en].join(' ').toLowerCase())}" data-kind="${esc(String(ci))}" class="pp${x.visible === false ? ' off' : ''}">
         <button type="button" class="pp-main" data-act="alu-edit" data-c="${ci}" data-i="${pi}">${x.image ? `<img src="${esc(src(x.image))}" alt="">` : '<span class="noimg" style="width:52px;height:40px">No photo</span>'}<span><b>${esc(x.model || 'New product')}</b><small>${esc(x.name?.en || '')}${x.visible === false ? ' · <em>Hidden</em>' : ''}</small></span></button>
         <div class="pp-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}
           <button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit">${ni('pen')}</button>
@@ -354,7 +418,8 @@
           <button type="button" class="ib" data-act="move" data-path="aluSystems.${ci}.products" data-i="${pi}" data-d="1" ${pi === n - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
       </div>`;
     return `<div class="card"><h2>Products</h2><p class="hint">These products show inside your <b>Aluminium Systems</b> pages. Tap a category to open it. ${ni('trash')} deletes a product, ${ni('pen')} edits it (name, text, photo, where it shows), the switch hides or shows it. Press <b>Save</b> at the top when you are done.</p>
-      <div class="pcs">${C.map((c, ci) => { const open = aluOpen.has(c.id), ed = aluName === c.id; return `<div class="pc${open ? ' open' : ''}">
+      <div class="row">${browseField('product-search', 'Search products', productSearch)}${browseField('product-filter', 'Category', productFilter, [['', 'All categories'], ...C.map((category, index) => [String(index), category.name?.en || 'Untitled'])])}</div>
+      <div class="pcs">${C.map((c, ci) => { const open = Boolean(aluOpen.has(c.id) || productSearch || productFilter === String(ci)), ed = aluName === c.id; return `<div class="pc${open ? ' open' : ''}" data-product-group data-category="${ci}">
         <div class="pc-head">
           <button type="button" class="pc-tog" data-act="alu-tog" data-id="${esc(c.id)}" aria-expanded="${open}">${ni('right')}<span><b>${esc(c.name?.en || 'New category')}</b><small>${c.products.length} product${c.products.length === 1 ? '' : 's'}</small></span></button>
           <div class="pp-acts">
@@ -364,8 +429,8 @@
             <button type="button" class="ib" data-act="move" data-path="aluSystems" data-i="${ci}" data-d="1" ${ci === C.length - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
         </div>
         ${ed ? `<div class="pc-name">${pair(`aluSystems.${ci}.name`, 'Category name')}${pair(`aluSystems.${ci}.intro`, 'Short text', true)}<button type="button" class="b b-sm b-pri" data-act="alu-cname" data-id="${esc(c.id)}">Done</button></div>` : ''}
-        ${open ? `<div class="pc-body"><button type="button" class="pc-add" data-act="alu-add" data-c="${ci}">${ni('plus')}Add product</button>
-          ${c.products.map((x, pi) => row(x, ci, pi, c.products.length)).join('') || '<p class="empty">No products in this category yet.</p>'}</div>` : ''}
+        <div class="pc-body" data-category-products ${open ? '' : 'hidden'}><button type="button" class="pc-add" data-act="alu-add" data-c="${ci}">${ni('plus')}Add product</button>
+          ${c.products.map((x, pi) => row(x, ci, pi, c.products.length)).join('') || '<p class="empty">No products in this category yet.</p>'}</div>
       </div>`; }).join('')}</div>
       <div><button type="button" class="b b-sm" data-act="alu-cadd">${ni('plus')}Add category</button></div></div>`;
   }
@@ -381,10 +446,10 @@
         ${imgPick(`${p}.image`, 'Photo (if empty, a matching photo or drawing is used)', true)}</div>
       <div class="card"><h2>Show in these Aluminium Systems</h2><p class="hint">Tick every system page this product should appear in.</p>
         ${(site.systems || []).map((sy) => `<label class="check"><input type="checkbox" data-act="alu-sys" data-slug="${esc(sy.slug)}" ${(x.sys || []).includes(sy.slug) ? 'checked' : ''}>${esc(sy.name?.en || sy.slug)}</label>`).join('')}</div>
-      <div class="card"><h2>Technical data</h2><p class="hint">Copy only from the manufacturer (MUSKITA). Delete a row with ${ni('trash')}.</p>
+      <details class="card technical"><summary>Technical data</summary><p class="hint">Copy only from the manufacturer (MUSKITA). Delete a row with ${ni('trash')}.</p>
         <div class="list">${(x.specs || []).map((r, k) => `<div class="item"><div class="row">${fld('Label', `<select data-path="${p}.specs.${k}.0">${lab.map(([v, l]) => `<option value="${esc(v)}" ${r[0] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`)}${txt(`${p}.specs.${k}.1`, 'Value', 'text', 'e.g. 200 kg')}</div><div><button type="button" class="b b-sm b-danger" data-act="del" data-path="${p}.specs" data-i="${k}" data-now="1">${ni('trash')} Delete row</button></div></div>`).join('')}</div>
         <div><button type="button" class="b b-sm" data-act="alu-spec-add">+ Add row</button></div>
-        ${txt(`${p}.source`, 'Source link (manufacturer page)', 'url', 'https://')}</div>
+        ${txt(`${p}.source`, 'Source link (manufacturer page)', 'url', 'https://')}</details>
       <div class="card"><h2>Delete</h2><div><button type="button" class="b b-danger" data-act="alu-pdel" data-c="${ci}" data-i="${pi}">Delete ${esc(x.model || 'product')}</button></div></div>`;
   }
   function vProductEdit(i) {
@@ -458,12 +523,19 @@
     const mailNote = (q) => !q.email ? '' : q.email === 'sent' ? '<span class="tag" style="background:#e2f3e8;color:#1f7a4a">emailed</span>' : q.email === 'not-configured' ? '<span class="tag">email not set up</span>' : `<span class="tag" style="background:#fbe9e7;color:#b3261e">email ${esc(q.email)}</span>`;
     return `<div class="card"><div class="item-head"><h2 class="grow">Quotation requests (${quotes.length})</h2><button type="button" class="b b-sm" data-act="reload-q">Refresh</button></div>
       <p class="hint">Requests from the quotation form. Open “Create quotation” to prepare a priced quotation and save it as PDF. Requests are kept for about a year.</p>
-      <div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; return `<div class="q"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
+      <div class="row">${browseField('quote-search', 'Search requests', quoteSearch)}${browseField('quote-filter', 'Quotation', quoteFilter, [['', 'All requests'], ['request', 'No saved quotation'], ['saved', 'Saved quotation']])}</div><div class="list">${quotes.map((q) => { const c = qCust(q); const items = q.items || []; const match = [c.name, c.phone, c.email, q.ref].join(' ').toLowerCase(); return `<div class="q" data-match="${esc(match)}" data-kind="${q.doc ? 'saved' : 'request'}"><div class="q-top"><b>${esc(c.name)}</b>${q.kind === 'order' ? '<span class="tag" style="background:#2fbf71;color:#06210f">ORDER</span>' : q.kind ? '<span class="tag">Wants to know</span>' : ''}${q.source === 'chat' ? '<span class="tag" style="background:#e8dcb5;color:#3a2f0b">AI chat</span>' : ''}${q.ref ? `<span class="tag mono">${esc(q.ref)}</span>` : ''}${mailNote(q)}<time>${esc(fmtD(q.ts))}</time></div>
         <dl><dt>Phone</dt><dd>${esc(c.phone)}</dd>${c.email ? `<dt>Email</dt><dd>${esc(c.email)}</dd>` : ''}${c.company ? `<dt>Company</dt><dd>${esc(c.company)}</dd>` : ''}${c.location ? `<dt>Location</dt><dd>${esc(c.location)}</dd>` : ''}${c.type ? `<dt>Project</dt><dd>${esc(c.type)}</dd>` : ''}${c.message ? `<dt>Message</dt><dd>${esc(c.message)}</dd>` : ''}${q.system ? `<dt>System</dt><dd>${esc(q.system)}</dd>` : ''}</dl>
         ${items.length ? `<table class="qtab"><thead><tr><th>#</th><th>Product</th><th>W × H (mm)</th><th>Qty</th><th>Details</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${k + 1}</td><td><b>${esc(it.model || '—')}</b><br><small>${esc(it.catName)}</small></td><td>${it.measure ? '<span class="tag warn">Measure on site</span>' : `${it.width} × ${it.height}`}</td><td>${it.qty}</td><td><small>${esc([it.colour, it.glass, it.glassThk, it.opening].filter(Boolean).join(' · '))}${it.specs ? '<br>' + esc(it.specs) : ''}${it.notes ? '<br>' + esc(it.notes) : ''}</small>${(it.files || []).map((f) => `<br><a href="/api/admin/file/${esc(f.id)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join('')}</td></tr>`).join('')}</tbody></table>` : ''}
         ${q.doc ? `<p class="q-quoted">Quotation saved · <b>${esc((q.doc.currency || '€') + ' ' + qdFmt(q.doc.total || 0))}</b> · ${esc(fmtD(q.doc.savedAt))}</p>` : ''}
-        <div class="acts">${items.length ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>
-      <div class="card"><h2>Quotation document defaults</h2><p class="hint">Filled into every new quotation. Leave empty what you have not decided; you can still type it on each quotation.</p>
+        <div class="acts">${items.length ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm" data-act="customer-from-quote" data-key="${esc(q.key)}">Add to customer directory</button><button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>`;
+  }
+
+  function vPrices() {
+    return `<section class="card"><h2>Quotation pricing</h2><p>Enter line prices in each quotation. Set shared currency, VAT and terms under Quotation defaults.</p><div class="acts"><button type="button" class="b" data-act="goto" data-tab="inbox">Open quote requests</button><button type="button" class="b" data-act="goto" data-tab="quote-settings">Quotation defaults</button></div></section>`;
+  }
+
+  function vQuoteSettings() {
+    return `<div class="card"><h2>Quotation document defaults</h2><p class="hint">Filled into every new quotation. Leave empty what you have not decided; you can still type it on each quotation.</p>
         <div class="row">${txt('quoteSettings.currency', 'Currency symbol', 'text', '€')}${txt('quoteSettings.vat', 'VAT rate %', 'text', 'e.g. 19')}${txt('quoteSettings.validity', 'Valid for', 'text', 'e.g. 30 days')}</div>
         ${area('quoteSettings.payment', 'Payment terms')}${area('quoteSettings.delivery', 'Delivery / installation')}${area('quoteSettings.terms', 'Terms and conditions')}</div>`;
   }
@@ -544,7 +616,7 @@
     const all = [...media, ...builtin];
     return `<div class="card"><div class="item-head"><h2 class="grow">Images & files</h2><button type="button" class="b b-sm b-pri" data-act="upload">Upload images</button></div>
       <p class="hint">Photos are resized automatically before upload. Uploaded files can be deleted when no page uses them.</p>
-      <div class="media">${all.map((m) => mediaTile(m, used.includes(m.path))).join('')}</div></div>`;
+      ${browseField('media-search', 'Search files', mediaSearch)}<div class="media">${all.map((m) => `<div data-match="${esc((m.name || m.path).toLowerCase())}">${mediaTile(m, used.includes(m.path))}</div>`).join('')}</div></div>`;
   }
   function mediaTile(m, inUse, selectable) {
     const pdf = /\.pdf$/.test(m.path), vid = /\.(mp4|webm)$/.test(m.path);
@@ -560,7 +632,7 @@
         ${fld('Repeat new password', '<input type="password" id="pw-rep" autocomplete="new-password" minlength="8" required>')}
         <div><button type="submit" class="b b-pri">Change password</button></div>
       </form></div>
-      <div class="card"><h2>Sign out</h2><div><button type="button" class="b" data-act="logout">Sign out</button></div></div>`;
+      <div class="card"><h2>Notifications</h2><p>Email delivery is configured through the Worker. Delivery status is shown on each quote request.</p></div>`;
   }
 
   /* ---------- shell ---------- */
@@ -586,8 +658,8 @@
           <div class="top-t"><h1 id="page-title">${esc(NAV_NAME[tab] || '')}</h1><span class="state" id="state">All changes saved</span></div>
           <span class="sp"></span>
           <a class="b b-sm hide-m" href="/" target="_blank" rel="noopener">${ni('ext')}View site</a>
-          <button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">${ni('eye')}<span class="hide-s">Preview</span></button>
-          <button type="button" class="b b-acc" data-act="save" id="save">Save</button>
+          <button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">${ni('eye')}<span>Preview</span></button>
+          <button type="button" class="b b-acc" data-act="save" id="save">Publish changes</button>
         </div></header>
         <div class="main" id="main"><div class="editor" id="editor"></div>
           <aside class="preview" id="preview" aria-label="Preview"><div class="preview-bar"><span>Live preview</span><span class="sp"></span><div class="pv-mode" role="group" aria-label="Preview size"><button type="button" data-act="pv-mode" data-m="desk" aria-pressed="${pvMode === 'desk'}">Desktop</button><button type="button" data-act="pv-mode" data-m="mob" aria-pressed="${pvMode === 'mob'}">Mobile</button></div><button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">Close</button></div><div class="pv-wrap" id="pv-wrap"><iframe id="pv" src="/?preview=1" title="Website preview"></iframe></div></aside></div>
@@ -610,9 +682,11 @@
   }
   addEventListener('resize', () => requestAnimationFrame(fitPreview));
   function setSide(open) {
+    const focusTarget = open ? $('.side-x') : $('.side-btn');
     document.documentElement.classList.toggle('side-open', open);
     const b = $('.side-btn');
     if (b) b.setAttribute('aria-expanded', String(open));
+    if (open || document.activeElement?.closest('#side')) focusTarget?.focus();
   }
   // moving between tabs: the old page blurs out, the new one sharpens in card by card, numbers count up
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -641,6 +715,8 @@
     });
   }
   function goTab(k) {
+    const path = privatePaths[k] || '/admin';
+    if (location.pathname !== path) history.pushState(null, '', path);
     editAlu = null;
     const ed = $('#editor'), tok = ++tabTok, anim = !!ed && !calm() && k !== tab;
     tab = k;
@@ -658,6 +734,7 @@
       pgIn();
       scrollTo(0, 0);
       if (tab === 'inbox') loadQuotes();
+      if (tab === 'customers') loadCustomers();
       if (tab === 'reviews') { loadReviews(); loadUReviews(); }
       if (tab === 'dash') { loadQuotes(true); loadReviews(); loadUReviews(); }
       previewGo(PV_TAB[tab] || 'top');
@@ -667,22 +744,31 @@
   function renderTabs() {
     const nav = $('#side-nav');
     const reported = (uRev || []).filter((r) => r.reports && !r.hidden).length;
+    const active = SUBNAV.find((group) => group.some(([key]) => key === tab))?.[0][0] || tab;
     const badge = (k) => (k === 'inbox' && quoteCount ? quoteCount : k === 'reviews' && pendCount + reported ? pendCount + reported : 0);
-    if (nav) nav.innerHTML = NAV.map(([head, items]) => `<div class="side-g"><p>${esc(head)}</p>${items.map(([k, l, ic]) => `<button type="button" data-act="goto" data-tab="${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${ni(ic)}<span>${esc(l)}</span>${badge(k) ? `<em class="badge">${badge(k)}</em>` : ''}</button>`).join('')}</div>`).join('');
+    if (nav) nav.innerHTML = NAV.map(([head, items]) => `<details class="side-g" data-nav-group="${esc(head)}"${!navClosed.has(head) || items.some(([key]) => key === active) ? ' open' : ''}><summary>${esc(head)}</summary>${items.map(([k, l, ic]) => `<button type="button" data-act="goto" data-tab="${k}" class="${k === active ? 'on' : ''}"${k === active ? ' aria-current="page"' : ''}>${ni(ic)}<span>${esc(l)}</span>${badge(k) ? `<em class="badge">${badge(k)}</em>` : ''}</button>`).join('')}</details>`).join('');
     document.title = (quoteCount ? '(' + quoteCount + ') ' : '') + 'Admin · Alu MRK TriEdge';
   }
   function renderEditor() {
-    const views = { alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
+    const views = { customers: vCustomers, invoices: vInvoices, projects: vProjects, prices: vPrices, 'quote-settings': vQuoteSettings, alu: vAlu, cats: vCats, dash: vDash, design: vDesign, company: vCompany, hero: vHero, systems: vSystems, works: vWorks, products: vProducts, reviews: vReviews, content: vContent, inbox: vInbox, media: vMedia, account: vAccount };
     const y = scrollY;
-    $('#editor').innerHTML = views[tab]();
-    $('#main').classList.toggle('no-prev', tab === 'dash' || tab === 'inbox' || tab === 'media' || tab === 'account');
+    const groups = SUBNAV.filter((group) => group.some(([key]) => key === tab));
+    const links = (tab === 'prices' ? [SUBNAV[0]] : groups).flat().filter(([key], i, all) => all.findIndex(([other]) => other === key) === i);
+    const language = noPreview.includes(tab) ? '' : `<div class="workspace-tabs" role="group" aria-label="Content language"><button class="b b-sm" type="button" data-act="edit-language" data-lang="en" aria-pressed="${editLanguage === 'en'}">English</button><button class="b b-sm" type="button" data-act="edit-language" data-lang="el" aria-pressed="${editLanguage === 'el'}">Ελληνικά</button></div>`;
+    $('#editor').innerHTML = (links.length ? `<nav class="workspace-tabs" aria-label="Workspace">${links.map(([key, label]) => `<button class="b b-sm" type="button" data-act="goto" data-tab="${key}"${key === tab ? ' aria-current="page"' : ''}>${esc(label)}</button>`).join('')}</nav>` : '') + language + views[tab]();
+    const hidePreview = noPreview.includes(tab);
+    $('#main').classList.toggle('no-prev', hidePreview);
+    if (hidePreview) $('#preview').classList.remove('show');
+    $('.top .prev-toggle').hidden = hidePreview;
+    $('#save').hidden = !dirty && ['dash', ...Object.keys(privatePaths)].includes(tab);
+    filterRows();
     requestAnimationFrame(fitPreview);
     scrollTo(0, y);
     lastCard = null;
     { const el = performance.now() - pgAt; if (el < 1300) pgIn(el); }
     countNums();
     // an eye button on every card that has a matching part on the website
-    if (!['dash', 'inbox', 'media', 'account'].includes(tab)) $$('#editor .card').forEach((c) => { if (!/Delete|Sign out/.test((c.querySelector('h2') || {}).textContent || '')) c.insertAdjacentHTML('afterbegin', `<button type="button" class="card-pv" data-act="pv-card" title="Show this part in the preview">${ni('eye')}<span>Preview</span></button>`); });
+    if (!noPreview.includes(tab)) $$('#editor .card').forEach((c) => { if (!/Delete|Sign out/.test((c.querySelector('h2') || {}).textContent || '')) c.insertAdjacentHTML('afterbegin', `<button type="button" class="card-pv" data-act="pv-card" title="Show this part in the preview">${ni('eye')}<span>Preview</span></button>`); });
   }
 
   /* ---------- data actions ---------- */
@@ -747,14 +833,14 @@
       const s = $('#state');
       s.textContent = 'All changes saved';
       s.classList.remove('dirty');
-      toast('Saved. The live website is updated.', 'ok');
+      toast('Saved. The website is updated.', 'ok');
       return true;
     } catch (e) {
       toast('Not saved: ' + e.message, 'err');
       return false;
     } finally {
       b.disabled = false;
-      b.textContent = 'Save';
+      b.textContent = 'Publish changes';
     }
   }
   async function prepFile(file) {
@@ -829,8 +915,40 @@
   }
 
   /* ---------- events ---------- */
+  function filterRows() {
+    const term = ({ inbox: quoteSearch, media: mediaSearch, alu: productSearch, customers: $('#customer-search')?.value })[tab] || '';
+    const kind = ({ inbox: quoteFilter, alu: productFilter })[tab] || '';
+    if (tab === 'alu') $$('[data-product-group]').forEach((group) => {
+      const index = group.dataset.category;
+      const open = Boolean(term || kind || aluOpen.has(site.aluSystems[index].id));
+      group.hidden = Boolean(kind && kind !== index);
+      group.classList.toggle('open', open);
+      $('[data-category-products]', group).hidden = !open;
+      $('.pc-tog', group).setAttribute('aria-expanded', String(open));
+    });
+    $$('#editor [data-match]').forEach((row) => {
+      row.hidden = !row.dataset.match.includes(term.trim().toLowerCase()) || Boolean(kind && row.dataset.kind !== kind);
+    });
+  }
+
+  document.addEventListener('toggle', (event) => {
+    const group = event.target.dataset?.navGroup;
+    if (!group || !event.target.isConnected) return;
+    if (event.target.open) navClosed.delete(group);
+    else navClosed.add(group);
+  }, true);
+
+  addEventListener('popstate', () => {
+    if (site && !$('#app').hidden) goTab(Object.keys(privatePaths).find((key) => privatePaths[key] === location.pathname) || 'dash');
+  });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'quote-search') quoteSearch = el.value;
+    if (el.id === 'quote-filter') quoteFilter = el.value;
+    if (el.id === 'media-search') mediaSearch = el.value;
+    if (el.id === 'product-search') productSearch = el.value;
+    if (el.id === 'product-filter') productFilter = el.value;
+    if (['quote-search', 'quote-filter', 'media-search', 'product-search', 'product-filter', 'customer-search'].includes(el.id)) return filterRows();
     if (el.closest && el.closest('#qdoc')) { qdCalc(); qdDirty(true); return; }
     const p = el.dataset && el.dataset.path;
     if (!p || !site) return;
@@ -873,6 +991,39 @@
       case 'goto':
         setSide(false);
         goTab(b.dataset.tab);
+        break;
+      case 'edit-language':
+        editLanguage = b.dataset.lang;
+        renderEditor();
+        $('[data-act="edit-language"][aria-pressed=true]').focus();
+        break;
+      case 'customer-from-quote': {
+        const quote = quotes?.find((record) => record.key === b.dataset.key);
+        if (!quote) break;
+        const customer = qCust(quote);
+        editCustomer = { name: customer.name, email: customer.email, phone: customer.phone };
+        goTab('customers');
+        break;
+      }
+      case 'customer-edit':
+        editCustomer = customers?.find((customer) => customer.id === b.dataset.id);
+        renderEditor();
+        $('#customer-form [name=name]').focus();
+        break;
+      case 'add-work-category': {
+        const name = $('#new-gallery-category').value.trim();
+        if (!name || editWork == null) break;
+        const category = TPL.cat();
+        category.name.en = name;
+        site.galleryCats.push(category);
+        site.works[editWork].cat = category.id;
+        markDirty();
+        renderEditor();
+        break;
+      }
+      case 'customer-cancel':
+        editCustomer = null;
+        renderEditor();
         break;
       case 'side-open': setSide(true); break;
       case 'side-close': setSide(false); break;
@@ -1129,6 +1280,22 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'customer-form') {
+      e.preventDefault();
+      const form = e.target;
+      const button = form.querySelector('[type=submit]');
+      button.disabled = true;
+      const record = Object.fromEntries(new FormData(form));
+      if (editCustomer?.id) record.id = editCustomer.id;
+      try {
+        await api('/api/admin/customers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(record) });
+        editCustomer = null;
+        toast('Customer saved.', 'ok');
+        await loadCustomers();
+      } catch (error) {
+        toast(error.message, 'err');
+      } finally { button.disabled = false; }
+    }
     if (e.target.id === 'login-form') {
       e.preventDefault();
       const msg = $('#login-msg'), btn = e.target.querySelector('button');
@@ -1171,7 +1338,11 @@
     site.quoteSettings = { ...(defaults.quoteSettings || {}), ...(site.quoteSettings || {}) };
     site.reviewSettings = { ...(defaults.reviewSettings || {}), ...(site.reviewSettings || {}) };
     if (!site.heroBadge) site.heroBadge = { en: '', el: '' };
+    const requestedPath = new URLSearchParams(location.search).get('next') || location.pathname;
+    tab = Object.keys(privatePaths).find((key) => privatePaths[key] === requestedPath) || 'dash';
+    if (privatePaths[tab] && location.pathname !== privatePaths[tab]) history.replaceState(null, '', privatePaths[tab]);
     shell();
+    if (tab === 'customers') loadCustomers();
     loadQuotes();
     loadReviews();
     loadUReviews();

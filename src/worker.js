@@ -699,6 +699,42 @@ async function handleAdminApi(req, env, url, path) {
     return json({ ok: false, error: 'forbidden' }, 403);
   }
 
+  if (path === '/api/admin/customers' && method === 'GET') {
+    const customers = [];
+    let cursor;
+    do {
+      const page = await env.KV.list({ prefix: 'customer:', limit: 100, cursor });
+      const records = await Promise.all(page.keys.map(({ name }) => env.KV.get(name, 'json')));
+      customers.push(...records.filter(Boolean));
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+    return json({ customers: customers.sort((a, b) => a.name.localeCompare(b.name)) }, 200, { 'cache-control': 'private, no-store' });
+  }
+
+  if (path === '/api/admin/customers' && method === 'POST') {
+    const raw = await req.text();
+    if (raw.length > 3000) return json({ error: 'Customer record is too large' }, 413);
+    let fields;
+    try { fields = JSON.parse(raw); } catch { return json({ error: 'Invalid customer record' }, 400); }
+    const limits = { name: 100, phone: 40, email: 160, address: 240 };
+    const customer = {};
+    for (const [field, max] of Object.entries(limits)) {
+      const value = fields?.[field] ?? '';
+      if (typeof value !== 'string' || value.length > max) return json({ error: 'Invalid ' + field }, 400);
+      customer[field] = value.trim();
+    }
+    if (!customer.name || (customer.email && !EMAIL_RE.test(customer.email))) return json({ error: 'Enter a name and a valid email address if supplied' }, 400);
+    const id = fields.id;
+    if (id !== undefined && (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id))) return json({ error: 'Invalid customer ID' }, 400);
+    const previous = id ? await env.KV.get('customer:' + id, 'json') : null;
+    if (id && !previous) return json({ error: 'Customer was not found' }, 404);
+    customer.id = id || rid(16);
+    customer.createdAt = previous?.createdAt || Date.now();
+    customer.updatedAt = Date.now();
+    await env.KV.put('customer:' + customer.id, JSON.stringify(customer));
+    return json({ customer }, id ? 200 : 201, { 'cache-control': 'private, no-store' });
+  }
+
   if (path === '/api/admin/site' && method === 'GET') {
     const [site, media] = await Promise.all([getSite(env), listMedia(env)]);
     const builtin = Object.keys(IMAGES).filter((n) => n.endsWith('.jpg')).map((n) => ({ path: 'img/' + n, name: n, builtin: true }));
@@ -739,6 +775,8 @@ async function handleAdminApi(req, env, url, path) {
   if (path.startsWith('/api/admin/media/') && method === 'DELETE') {
     const id = path.slice('/api/admin/media/'.length);
     if (!/^[a-z0-9]{16}\.(jpg|png|webp|pdf|mp4|webm)$/.test(id)) return json({ ok: false }, 400);
+    if (JSON.stringify(await getSite(env)).includes('media/' + id)) return json({ error: 'This file is used by the website' }, 409);
+    if ((await urvAll(env)).some((review) => (review.photos || []).includes('media/' + id))) return json({ error: 'This file is used by a review' }, 409);
     await env.KV.delete('media:' + id);
     return json({ ok: true });
   }
@@ -1064,7 +1102,11 @@ export default {
       if (path === '/vendor/three-0.170.0.js') return text(THREE_JS, 'text/javascript; charset=utf-8', 'public, max-age=31536000, immutable');
       { const fm = /^\/fonts\/([a-z-]+)\.woff2$/.exec(path); if (fm && FONTS[fm[1]]) return text(FONTS[fm[1]], 'font/woff2', 'public, max-age=31536000, immutable', 200, { 'access-control-allow-origin': '*' }); }
 
-      if (path === '/admin' || path === '/admin/') {
+      const privateAdminPage = ['/admin/customers', '/admin/invoices', '/admin/projects'].includes(path);
+      if (privateAdminPage && !(await isAuthed(req, env))) {
+        return new Response(null, { status: 302, headers: { location: '/admin?next=' + encodeURIComponent(path), 'cache-control': 'no-store' } });
+      }
+      if (path === '/admin' || path === '/admin/' || privateAdminPage) {
         return text(ADMIN_HTML.replace(/\{\{V\}\}/g, VERSION), 'text/html; charset=utf-8', 'no-store', 200, { 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex' });
       }
       if (path === '/admin.css') return text(ADMIN_CSS, 'text/css; charset=utf-8', 'public, max-age=31536000, immutable');

@@ -335,77 +335,40 @@ button.drow:hover{background:#fafbfc}
 .side-g button{transition:background .25s,color .25s}
 @media (prefers-reduced-motion:reduce){.editor{transition:none}.a-in{animation:none}.dcard:hover{transform:none}}
 
-/* ---------- glass look (client's reference video): teal-blue backdrop, floating frosted sidebar, top bar and main panel ---------- */
-html{background:#0d3550}
-body{background:transparent;position:relative}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:
-  radial-gradient(900px 620px at 12% 8%,rgba(92,190,230,.55),transparent 62%),
-  radial-gradient(800px 640px at 92% 18%,rgba(40,120,170,.55),transparent 60%),
-  radial-gradient(900px 700px at 70% 100%,rgba(26,150,170,.45),transparent 62%),
-  linear-gradient(155deg,#103f5f 0%,#1a6488 48%,#0c2f4a 100%)}
-:root{--glass:rgba(255,255,255,.14);--glass-b:rgba(255,255,255,.26);--glass-blur:blur(22px) saturate(1.35);--cyan:#36b4e5}
-/* login */
-.login-card{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.7);border-radius:22px;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:0 30px 70px -30px rgba(0,20,40,.6)}
-/* sidebar */
-.side{inset:14px auto 14px 14px;border:1px solid var(--glass-b);border-radius:22px;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:0 20px 50px -20px rgba(0,20,40,.5);color:#fff;overflow:hidden}
-.side-brand,.side-top,.side-foot{border-color:rgba(255,255,255,.16)}
-.side-brand img{background:rgba(255,255,255,.9)}
-.side-brand b{color:#fff}
-.side-brand small{color:#9fe0fa}
-.side-g p{color:rgba(255,255,255,.55)}
-.side-nav button,.side-foot a,.side-foot button{color:rgba(255,255,255,.86)}
-.side-nav button:hover,.side-foot a:hover,.side-foot button:hover{background:rgba(255,255,255,.12);color:#fff}
-.side-nav button.on{background:linear-gradient(180deg,#4cc3ef,#2499cf);color:#fff;box-shadow:0 8px 22px -8px rgba(54,180,229,.9),inset 0 1px 0 rgba(255,255,255,.35)}
-.side-nav button.on .ni{color:#fff}
-.side-nav .badge{background:#fff;color:#1d7fae}
-.side-foot .out{color:#ffb4ac}
-.side-x{color:#fff}
-.side-x:hover{background:rgba(255,255,255,.12)}
-.shell{margin-left:calc(var(--side) + 28px);padding-right:14px}
-/* top bar */
-.top{top:14px;margin-top:14px;border:1px solid var(--glass-b);border-radius:18px;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:0 16px 40px -22px rgba(0,20,40,.55);color:#fff}
-.top-in{min-height:60px}
-.top .state{color:rgba(255,255,255,.7)}
-.top .state.dirty{color:#ffd28a}
-.top .b:not(.b-acc){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
-.top .b:not(.b-acc):hover{background:rgba(255,255,255,.24)}
-.top .b-acc{border-radius:999px;box-shadow:0 8px 20px -10px rgba(201,138,60,.9)}
-/* the main frosted panel */
-.main{gap:14px;padding-top:14px;padding-bottom:14px}
-.editor{background:rgba(255,255,255,.13);border:1px solid var(--glass-b);border-radius:26px;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:0 30px 70px -40px rgba(0,20,40,.6);padding:22px 20px 40px;max-width:none}
-.main.no-prev .editor{max-width:1100px}
-.card{background:rgba(255,255,255,.8);border-color:rgba(255,255,255,.7);border-radius:20px;box-shadow:0 14px 36px -24px rgba(0,30,60,.45)}
-.dash-hi h2{color:#fff;font-size:26px}
-.dash-hi .hint{color:rgba(255,255,255,.75)}
-.dcard{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.7);border-radius:20px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.dcard:hover{background:rgba(255,255,255,.86);box-shadow:0 16px 36px -18px rgba(0,30,60,.5)}
-.b-pri{background:#0d1824;border-color:#0d1824;border-radius:999px}
-/* preview pane */
-.preview{top:88px;height:calc(100vh - 102px);border:1px solid var(--glass-b);border-radius:22px;overflow:hidden;background:rgba(255,255,255,.12);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-.preview-bar{background:rgba(255,255,255,.85)}
-/* page change: the panel stays, its content frosts out and in */
-.editor,.editor.pg-out{opacity:1;filter:none;transform:none}
-.editor>*{transition:opacity .2s ease,filter .2s ease,transform .2s ease}
-.editor.pg-out>*{opacity:0;filter:blur(12px);transform:translateY(8px) scale(.99)}
-@media (max-width:1100px){
-  .side{inset:10px auto 10px 10px;width:min(84vw,310px);background:rgba(16,62,92,.72)}
-  .shell{margin-left:0;padding-inline:10px}
-  .top{top:10px;margin-top:10px}
-  .main{padding-top:10px}
-  .editor{padding:16px 12px 32px;border-radius:22px}
-  .side-btn{background:rgba(255,255,255,.18)!important;color:#fff}
-  .preview{top:auto;height:72vh;border-radius:22px 22px 0 0;background:rgba(255,255,255,.9)}
+/* Business workspace */
+:root{--bg:#f3f6f8;--pri:#142b39;--acc:#c49a55}
+.side{background:var(--pri);color:#e9f1f5;border:0}
+.side-brand,.side-top,.side-foot{border-color:#ffffff26}
+.side-brand b,.side-x{color:#fff}
+.side-brand small,.side-g summary{color:#b4c7d2}
+.side-brand img{background:#fff}
+.side-nav button,.side-foot a,.side-foot button{color:#e9f1f5}
+.side-nav button:hover,.side-foot a:hover,.side-foot button:hover,.side-x:hover{background:#ffffff19;color:#fff}
+.side-nav button.on{background:#f1ddbb;color:#142b39}
+.side-nav button.on .ni{color:inherit}
+.side-g summary{padding:9px 10px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.top{background:#fff;backdrop-filter:none}
+.top .b-acc{font-weight:600}
+.top-t{min-width:0}
+.top-t h1{overflow-wrap:anywhere}
+.main{grid-template-columns:minmax(0,1fr)}
+.editor,.main.no-prev .editor{max-width:1180px;padding-top:24px}
+.card,.dcard{border-radius:12px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.workspace-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.workspace-tabs [aria-current=page]{background:var(--pri);border-color:var(--pri);color:white}
+.fld input[type=search]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.preview{display:none;position:fixed;inset:auto 0 0 var(--side);height:78dvh;z-index:30;border:1px solid var(--line);border-radius:14px 14px 0 0;background:#f3f6f8;box-shadow:0 -8px 28px #142b3929;overflow:hidden}
+.preview.show{display:grid;visibility:visible;transform:none}
+.prev-toggle{display:inline-flex}
+.q{overflow-wrap:anywhere}
+@media (max-width:1100px){.preview{left:0;height:74dvh}}
+@media (max-width:560px){
+  .editor,.main.no-prev .editor{padding-top:14px}
+  .top .b-acc,.top .prev-toggle{font-size:12px;padding-inline:8px}
+  .top-t h1{font-size:15px}
+  .side-nav button,.side-foot a,.side-foot button,.top .b,.workspace-tabs .b{min-height:44px}
 }
-@media (prefers-reduced-motion:reduce){.editor>*{transition:none}}
-
-/* performance: same glass look without live blur (the backdrop is a soft gradient, so it looks the same) and no blur in the animations */
-.side,.top,.editor,.preview,.login-card,.dcard,.scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.top{background:linear-gradient(180deg,rgba(38,112,150,.97),rgba(30,96,132,.97))}
-.editor.pg-out>*{opacity:0;filter:none;transform:translateY(8px)}
-.editor>*{transition:opacity .18s ease,transform .18s ease}
-@keyframes a-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.a-in{animation-duration:.5s}
-@media (max-width:1100px){.side{background:rgba(18,66,96,.98)}.scrim{background:rgba(6,20,32,.6)}}
 
 .cat-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}
 .tile-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -454,3 +417,9 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:
 
 .qd-terms .qd-ed{min-height:2.4em;padding:8px 10px;border:1px dashed #cfd4da;border-radius:8px;background:#fafbfc}
 @media print{.qd-terms .qd-ed{border:0;padding:0;background:none;min-height:0}.qd-sum>div:has(#qd-vat:placeholder-shown){display:none}}
+.workspace-tabs [aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.technical > summary{font-weight:600;cursor:pointer}
+.technical[open] > summary{margin-bottom:14px}
+@media (max-width:1100px){
+  html:not(.side-open) .side{visibility:hidden}
+}
