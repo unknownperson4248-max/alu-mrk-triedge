@@ -30,7 +30,8 @@ hash are stored in Workers KV (binding `KV`).
   (AMT-YYMMDD-XXXX) and private attachments. "Create quotation (PDF)" opens an editable, printable
   quotation; prices, VAT, validity and terms are typed in by hand (defaults are editable, empty by default).
 
-The showcase photo viewer can open a WhatsApp price inquiry with the project name and link.
+"Ask the price" buttons open WhatsApp with the item's name and a link to its page (the link preview shows
+the photo). Nothing is sent automatically.
 - **Images & files**: upload photos (resized in the browser before upload) and PDFs.
 - **Password**: change the admin password.
 

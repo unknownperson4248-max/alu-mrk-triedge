@@ -460,6 +460,7 @@ button.drow:hover{background:#fafbfc}
 .inv-remove{min-height:24px;padding:0 5px;margin:2px;color:#a42d29}
 .inv-table .inv-total th,.inv-table .inv-total td{background:none;color:var(--inv-navy);border:0;border-top:1px solid var(--inv-navy);font-weight:700}
 .inv-table .inv-total th{text-align:right}
+.inv-table .inv-total td{text-align:center}
 .inv-footer{margin-top:19px;padding-top:12px;border-top:1px solid #d5deea;text-align:center;color:var(--inv-navy);break-inside:avoid}
 .inv-footer p{margin:0 0 4px}
 .inv-footer p:first-child{font-weight:600}
