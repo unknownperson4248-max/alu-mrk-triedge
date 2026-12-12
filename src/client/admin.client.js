@@ -431,7 +431,7 @@
         ? `<a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${ni('ext')}Open</a>`
         : `<button class="b" data-act="invoice-read" data-id="${esc(item.id)}">${ni('eye')}Open</button>`;
       return `<article class="record">${ni(scan ? 'scan' : 'receipt')}
-        <div><strong>${esc(item.reference)}</strong><small>${scan ? 'Scanned original' : esc(item.customer + ' · ' + item.date + ' · € ' + invoiceMoney(item.total))}</small></div>
+        <div><strong>${esc(item.reference || item.customer)}</strong><small>${scan ? 'Scanned original' : esc((item.reference ? item.customer + ' · ' : '') + item.date + ' · € ' + invoiceMoney(item.total))}</small></div>
         <div class="acts">${open}<button class="b b-danger" data-act="invoice-delete" data-id="${esc(item.id)}">${ni('trash')}Delete</button></div></article>`;
     }).join('') || `<p class="empty">${query ? 'No matching invoices.' : 'No invoices saved yet.'}</p>`;
   }
@@ -440,7 +440,7 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'delete-dialog';
     dialog.setAttribute('aria-labelledby', 'delete-title');
-    dialog.innerHTML = `<h2 id="delete-title">Delete ${esc(item.reference)}?</h2>
+    dialog.innerHTML = `<h2 id="delete-title">Delete ${esc(item.reference || item.customer)}?</h2>
       <p>${item.kind === 'scans' ? 'Scanned original' : esc(item.customer + ' · ' + item.date)}. This action is permanent.</p>
       <div class="acts"><button class="b" autofocus>Cancel</button><button class="b confirm-delete" disabled>Confirm (3)</button></div>`;
     document.body.append(dialog);
@@ -460,6 +460,12 @@
       dialog.oncancel = event => event.preventDefault();
       try {
         await api('/api/admin/' + item.kind + '/' + item.id, { method: 'DELETE' });
+        if (item.kind === 'projects') {
+          projectList = projectList.filter(p=>p.id!==item.id);
+          showProjects();
+          toast('Project deleted.', 'ok');
+          return;
+        }
         ++recordRequest;
         invoiceRecords = invoiceRecords.filter(entry => entry.id !== item.id);
         showRecords();
@@ -493,7 +499,7 @@
         <div class="inv-contact">${company.phone ? `<span>${ni('phone')}${esc(company.phone)}</span>` : ''}${company.email ? `<span>${ni('mail')}${esc(company.email)}</span>` : ''}</div>
       </header>
       <h2 class="inv-title">INVOICE</h2>
-      <div class="inv-meta">${field('number', 'Invoice No.', 'text', true)}${field('tax', 'Tax No.')}${field('date', 'Invoice Date', 'date', true)}</div>
+      <div class="inv-meta">${printing && !invoice.number.trim() ? '<span></span>' : field('number', printing ? 'Invoice No.' : 'Invoice No. (optional)')}${field('tax', 'Tax No.')}${field('date', 'Invoice Date', 'date', true)}</div>
       <section class="inv-bill">
         <span class="inv-avatar">${ni('person')}</span>
         <div><h3>Bill To</h3>
@@ -546,17 +552,159 @@
       </section></div>`;
   }
 
-  const vProjects = () => `<div class="module-grid billing project-board">
+  let project = null, projectList = [], projectDirty = false, projectBusy = false;
+  const projectPath = '/api/admin/projects';
+  const opening = type => ({type,label:'',iw:'',ih:'',ow:'',oh:'',notes:'',photo:''});
+  const projectButton = (action,icon,title,extra='') => `<button type="button" class="b" data-act="project-${action}" ${extra}>${ni(icon)}${title}</button>`;
+  function showProjects() {
+    const target = $('#project-list');
+    if (!target) return;
+    const q = $('#project-search').value.toLowerCase().trim();
+    target.innerHTML = projectList.filter(p=>[p.name,p.customer,p.date].join(' ').toLowerCase().includes(q)).map(p=>
+      `<article class="pm-record"><div><strong>${esc(p.name)}</strong><small>${esc([p.customer,p.date,p.count+' openings'].filter(Boolean).join(' · '))}</small></div>
+      <div class="acts">${projectButton('edit','pen','Open','data-id="'+p.id+'"')}${projectButton('delete','trash','Delete','data-id="'+p.id+'"')}</div></article>`
+    ).join('') || `<p class="empty">${q ? 'No matching projects.' : 'No saved projects yet.'}</p>`;
+  }
+  async function loadProjects() {
+    const target = $('#project-list');
+    try {
+      const result = await api(projectPath);
+      if (!target?.isConnected) return;
+      projectList = result.items;
+      showProjects();
+    } catch (e) { if(target) target.textContent = e.message; }
+  }
+  const pmField = (obj,key,title,required=false,type='text',max=80) =>
+    `<label class="fld"><span class="lbl">${title}</span><input data-pm="${key}" type="${type}" maxlength="${max}" value="${esc(obj[key])}" ${required?'required':''}></label>`;
+  function pmRow(r,i) {
+    return `<section class="card pm-row" data-row="${i}">
+      <div class="item-head"><h2 class="grow">${ni('grid')} Opening ${i+1}</h2>${project.rows.length>1 ? projectButton('remove','trash','Remove') : ''}</div>
+      <div class="pm-grid">${['Window','Door'].map(t=>`<button type="button" class="pm-type" data-act="project-type" data-type="${t}" aria-pressed="${t===r.type}"><img alt="" src="/img/tile-${t.toLowerCase()}s.jpg">${t}</button>`).join('')}</div>
+      ${pmField(r,'label','Room / position (optional)')}
+      <div class="pm-sizes"><b>mm</b><b>Width</b><b>Height</b>${['Inside','Outside'].map(side=>`<strong>${side}</strong>${['Width','Height'].map(dim=>{
+        const key=(side[0]+dim[0]).toLowerCase();
+        return `<input data-pm="${key}" aria-label="${side} ${dim} (mm)" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999.99" required placeholder="mm" value="${esc(r[key])}">`;
+      }).join('')}`).join('')}</div>
+      <label class="fld"><span class="lbl">Notes</span><textarea rows="2" data-pm="notes" maxlength="1000" placeholder="Colour, glass, fittings…">${esc(r.notes)}</textarea></label>
+      <div class="acts">${r.photo?`<img class="pm-photo" alt="Opening ${i+1}" src="${esc(r.photo)}">${projectButton('clear','trash','Remove photo')}`:''}
+      <label class="b">${ni('camera')}Camera<input hidden type="file" accept="image/*" capture="environment"></label>
+      <label class="b">${ni('upload')}Choose photo<input hidden type="file" accept="image/*"></label></div></section>`;
+  }
+  function projectEditor() {
+    return `<form id="pm-form"><div class="acts">${projectButton('back','folder','Projects')}<small id="pm-status">${projectDirty?'Unsaved changes':project.id?'Saved':'New project'}</small></div>
+      <section class="card"><h2>${ni('folder')} Project details</h2>
+      ${pmField(project,'name','Project name *',true)}
+      <div class="pm-grid">${pmField(project,'customer','Customer name')}${pmField(project,'phone','Phone',false,'tel',40)}</div>
+      ${pmField(project,'location','Site address',false,'text',120)}${pmField(project,'date','Date',true,'date')}</section>
+      ${project.rows.map(pmRow).join('')}
+      <div class="acts">${projectButton('add','plus','Add window','data-type="Window"')}${projectButton('add','plus','Add door','data-type="Door"')}</div>
+      <div class="pm-bar"><button type="submit" class="b">${ni('receipt')}Print / PDF</button><button class="b b-pri" type="submit" value="save">${ni('folder')}Save project</button></div></form>`;
+  }
+  function printProject() {
+    const holder=document.createElement('div');
+    holder.className='inv-print pm-print';
+    holder.innerHTML=`<h3>${esc(site.company.name)} · Measurements · mm</h3><h1>${esc(project.name)}</h1>
+      <p>${esc([project.customer,project.phone,project.location,project.date].filter(Boolean).join(' · '))}</p>
+      ${project.rows.map((r,i)=>`<section>${r.photo?`<img src="${esc(r.photo)}" alt="">`:''}<h2>${i+1}. ${esc(r.type)} · ${esc(r.label)}</h2>
+        <table><tr><th>Side</th><th>Width (mm)</th><th>Height (mm)</th></tr>
+        <tr><td>Inside</td><td>${esc(r.iw)}</td><td>${esc(r.ih)}</td></tr>
+        <tr><td>Outside</td><td>${esc(r.ow)}</td><td>${esc(r.oh)}</td></tr></table><p>${esc(r.notes)}</p></section>`).join('')}`;
+    document.body.append(holder);
+    document.documentElement.classList.add('invoice-printing');
+    try { window.print(); } finally { document.documentElement.classList.remove('invoice-printing'); holder.remove(); }
+  }
+  function pmChanged() {
+    projectDirty=true;
+    if (tab==='projects' && $('#state')) $('#state').textContent='Unsaved changes';
+    if ($('#pm-status')) $('#pm-status').textContent='Unsaved changes';
+  }
+  document.addEventListener('change',async e=>{
+    const f=e.target;
+    if (!f.matches('#pm-form input[type=file]') || !f.files[0] || projectBusy) return;
+    const row=project.rows[f.closest('[data-row]').dataset.row];
+    projectBusy=true;
+    try {
+      const file=f.files[0];
+      if (!file.type.startsWith('image/')) throw Error('Choose a photo.');
+      const {blob}=await prepFile(file);
+      if (!blob || blob.size>2200000) throw Error('Choose a smaller photo.');
+      const reader=new FileReader();
+      row.photo=await new Promise((resolve,reject)=>{
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(Error('Could not read photo.'));
+        reader.readAsDataURL(blob);
+      });
+      pmChanged();
+      if(tab==='projects') renderEditor();
+    } catch(err){toast(err.message,'err');} finally {projectBusy=false;f.value='';}
+  });
+  async function projectAction(b) {
+    if(projectBusy) return toast('Please wait…');
+    const {act,id,type}=b.dataset;
+    const i=Number(b.closest('[data-row]')?.dataset.row);
+    if(act==='project-delete'){
+      const item=projectList.find(p=>p.id===id);
+      if(item) confirmDeletion({...item,kind:'projects',reference:item.name});
+      return;
+    }
+    if(act==='project-new'){
+      const now=new Date();
+      project={name:'',customer:'',phone:'',location:'',date:new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10),rows:[opening(type||'Window')]};
+    } else if(act==='project-edit'){
+      try {
+        const saved=await api(projectPath+'/'+id);
+        if(!b.isConnected) return;
+        project={...saved,id};
+      }catch(err){return toast(err.message,'err');}
+    } else if(act==='project-back'){
+      if(projectDirty && !confirm('Discard unsaved changes?')) return;
+      project=null;
+      projectDirty=false;
+    } else {
+      if(act==='project-add'){
+        if(project.rows.length>=100) return toast('Limit: 100 openings.','err');
+        project.rows.push(opening(type));
+      }
+      if(act==='project-type') project.rows[i].type=type;
+      if(act==='project-clear') project.rows[i].photo='';
+      if(act==='project-remove'){
+        if(!confirm('Remove opening '+(i+1)+' from this draft?')) return;
+        project.rows.splice(i,1);
+      }
+      pmChanged();
+    }
+    renderEditor();
+    if(act==='project-add') $('.pm-row:last-of-type').scrollIntoView({block:'start'});
+    if(['project-new','project-edit','project-back'].includes(act)) scrollTo(0,0);
+  }
+  async function submitProject(e) {
+    e.preventDefault();
+    if(projectBusy) return toast('Please wait…');
+    if(!project.name.trim()) return toast('Enter the project name.','err');
+    if(e.submitter && e.submitter.value!=='save') return printProject();
+    projectBusy=true;
+    const form=e.target;
+    form.inert=true;
+    try {
+      await api(projectPath+(project.id?'/'+project.id:''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(project)});
+      project=null;
+      projectDirty=false;
+      if(tab==='projects'){ renderEditor();scrollTo(0,0); }
+      toast('Project saved.','ok');
+    }catch(err){toast(err.message,'err');}finally{projectBusy=false;form.inert=false;}
+  }
+
+  const vProjects = () => project ? projectEditor() : `<div class="module-grid billing project-board">
     <section class="card invoice-start">
       <img src="/img/logo-light.png" alt="${esc(site.company.name)}">
       <h2>New project</h2><p>Private projects for window and door installations.</p>
-      <button class="b" disabled>${ni('plus')}New project · Pending</button>
+      <button class="b b-acc" data-act="project-new">${ni('plus')}New project</button>
     </section>
     <section class="card"><h2>${ni('grid')}Measurements</h2>
-      <div class="measure-types">${['Windows', 'Doors'].map((name,i) => `<div><img src="/img/tile-${i ? 'doors' : 'windows'}.jpg" alt=""><strong>${name}</strong></div>`).join('')}</div>
-      <small class="muted">Measurement entry pending</small>
+      <div class="measure-types">${['Windows', 'Doors'].map((name,i) => `<button class="pm-type" data-act="project-new" data-type="${i ? 'Door' : 'Window'}"><img src="/img/tile-${i ? 'doors' : 'windows'}.jpg" alt=""><strong>${name}</strong></button>`).join('')}</div>
+      <small class="muted">Choose a type to start a project in mm.</small>
     </section>
-    <section class="card scan-archive"><h2>${ni('folder')}Project list</h2><p class="empty">Project storage pending</p></section>
+    <section class="card scan-archive"><h2>${ni('folder')}Project list</h2><label class="fld"><input id="project-search" type="search" placeholder="Search by project, customer or date" aria-label="Search projects"></label><div id="project-list">Loading…</div></section>
   </div>`;
 
   const browseField = (id, label, value, options) => `<label class="fld"><span class="lbl">${esc(label)}</span>${options
@@ -1117,6 +1265,9 @@
     $('#save').hidden = !dirty && ['dash', ...Object.keys(privatePaths)].includes(tab);
     filterRows();
     if (tab === 'invoices' && !invoice) loadRecords();
+    if (!dirty && $('#state')) $('#state').textContent =
+      tab==='projects' && projectDirty || tab==='invoices' && invoiceChanged ? 'Unsaved changes' : 'All changes saved';
+    if (tab === 'projects' && !project) loadProjects();
     requestAnimationFrame(fitPreview);
     scrollTo(0, y);
     lastCard = null;
@@ -1304,9 +1455,17 @@
   });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'project-search') return showProjects();
+    if (el.dataset.pm && el.closest('#pm-form')) {
+      const row=el.closest('[data-row]');
+      (row ? project.rows[row.dataset.row] : project)[el.dataset.pm]=el.value;
+      pmChanged();
+      return;
+    }
     if (el.id === 'invoice-search') return showRecords();
     if (invoice && el.closest('#invoice-form')) {
       invoiceChanged = true;
+      $('#state').textContent='Unsaved changes';
       if (el.dataset.invoice) invoice[el.dataset.invoice] = el.value;
       if (el.dataset.invoiceDescription !== undefined) invoice.rows[el.dataset.invoiceDescription].description = el.value;
       if (el.dataset.invoicePrice !== undefined) {
@@ -1359,6 +1518,7 @@
     const b = e.target.closest('[data-act]');
     if (!b || !site) return;
     const act = b.dataset.act, p = b.dataset.path;
+    if (act.startsWith('project-')) return projectAction(b);
     switch (act) {
       case 'tab':
       case 'goto':
@@ -1390,7 +1550,7 @@
       case 'invoice-open':
         invoice = { number: '', tax: '', date: '', customer: '', email: '', rows: [invoiceRow()] };
         renderEditor();
-        $('[data-invoice="number"]').focus();
+        $('[data-invoice="customer"]').focus();
         break;
       case 'invoice-back':
         if (invoiceChanged) {
@@ -1734,6 +1894,7 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'pm-form') return submitProject(e);
     if (e.target.id === 'archive-form') {
       e.preventDefault();
       const f = e.target, files = [...f.elements.camera.files, ...f.elements.file.files];
@@ -1751,8 +1912,8 @@
     }
     if (e.target.id === 'invoice-form') {
       e.preventDefault();
-      if (!invoice.number.trim() || !invoice.customer.trim() || invoice.rows.some((row) => !row.description.trim())) {
-        return toast('Enter the invoice number, customer name and every line description.', 'err');
+      if (!invoice.customer.trim() || invoice.rows.some((row) => !row.description.trim())) {
+        return toast('Enter the customer name and every line description.', 'err');
       }
       if (e.submitter?.value === 'save') {
         const form = e.target;
@@ -1832,7 +1993,7 @@
   addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data && e.data.type === 'preview-ready') { previewReady = true; sendPreview(); previewGo(pvPending || pvTarget()); pvPending = ''; }
   });
-  addEventListener('beforeunload', (e) => { if (dirty || invoiceChanged) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', (e) => { if (dirty || invoiceChanged || projectDirty) { e.preventDefault(); e.returnValue = ''; } });
   addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && site) { e.preventDefault(); save(); } });
 
   async function boot() {

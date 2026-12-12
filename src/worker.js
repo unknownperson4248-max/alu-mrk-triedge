@@ -699,6 +699,60 @@ async function handleAdminApi(req, env, url, path) {
     return json({ ok: false, error: 'forbidden' }, 403);
   }
 
+  // Private site measurements. Photos stay inside the authenticated project record.
+  if (path === '/api/admin/projects' || path.startsWith('/api/admin/projects/')) {
+    const base = '/api/admin/projects';
+    const id = path.slice(base.length + 1);
+    const headers = { 'cache-control': 'private, no-store' };
+    const prefix = 'measurement:';
+    if (path !== base && !/^[a-f0-9-]{36}$/.test(id)) return json({error:'Invalid project'},400);
+    if (method === 'GET' && !id) {
+      const items = [];
+      let cursor;
+      do {
+        const page = await env.KV.list({prefix, cursor});
+        for (const k of page.keys) items.push({id:k.name.slice(prefix.length), ...k.metadata});
+        cursor = page.list_complete ? undefined : page.cursor;
+      } while (cursor);
+      return json({items:items.sort((a,b)=>b.saved-a.saved)},200,headers);
+    }
+    if (id && method === 'GET') {
+      const record = await env.KV.get(prefix+id,'json');
+      return record ? json(record,200,headers) : json({error:'Project not found'},404);
+    }
+    if (id && method === 'DELETE') {
+      await env.KV.delete(prefix+id);
+      return json({ok:true},200,headers);
+    }
+    if (method !== 'POST') return json({error:'Invalid method'},405);
+    const limit = 12 * 1024 * 1024;
+    if (+req.headers.get('content-length') > limit) return json({error:'Project exceeds 12 MB'},413);
+    const raw = await req.text();
+    if (raw.length > limit) return json({error:'Project exceeds 12 MB'},413);
+    let d;
+    try { d = JSON.parse(raw); } catch { return json({error:'Invalid data'},400); }
+    const textOK = (s,max) => typeof s === 'string' && s.length <= max;
+    const photoOK = s => {
+      if (!s) return s === '';
+      if (!textOK(s,3000000)) return false;
+      const [head,body] = s.split(',',2);
+      const signature = { 'data:image/jpeg;base64':'/9j/', 'data:image/png;base64':'iVBORw0KGgo', 'data:image/webp;base64':'UklGR' }[head];
+      return typeof signature === 'string' && body?.startsWith(signature) && /^[A-Za-z0-9+/]+={0,2}$/.test(body) && s.length === head.length+body.length+1;
+    };
+    if (!d || !textOK(d.name,80) || !d.name.trim() || !textOK(d.customer,80) || !textOK(d.location,120) ||
+      !textOK(d.phone,40) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !Number.isFinite(Date.parse(d.date)) ||
+      new Date(d.date).toISOString().slice(0,10)!==d.date || !Array.isArray(d.rows) || !d.rows.length || d.rows.length>100 ||
+      !d.rows.every(r=>['Window','Door'].includes(r?.type) && textOK(r.label,80) && textOK(r.notes,1000) &&
+        ['iw','ih','ow','oh'].every(k=>textOK(r[k],10) && /^\d{1,7}(?:\.\d{1,2})?$/.test(r[k]) && +r[k]>0) && photoOK(r.photo)))
+      return json({error:'Check project details, photos and all four measurements in mm.'},400);
+    const key = id || crypto.randomUUID();
+    const saved = Date.now();
+    const {name,customer,phone,location,date,rows} = d;
+    const metadata = {name,customer,date,count:rows.length,saved};
+    await env.KV.put(prefix+key,JSON.stringify({name,customer,phone,location,date,rows}),{metadata});
+    return json({id:key,...metadata},200,headers);
+  }
+
   if (path === '/api/admin/scans' && method === 'POST') {
     const reference = decodeURIComponent(req.headers.get('x-reference') || '').trim();
     if (!reference || reference.length > 100) return json({error:'Enter an invoice reference'},400);
@@ -727,13 +781,13 @@ async function handleAdminApi(req, env, url, path) {
     const data = await req.json().catch(() => null);
     const valid = (value, limit) => typeof value === 'string' && value.length <= limit;
     if (!data || !['number','customer','tax','email'].every(k => valid(data[k], 160)) ||
-        !data.number.trim() || !data.customer.trim() || (data.email && !EMAIL_RE.test(data.email)) ||
+        !data.customer.trim() || (data.email && !EMAIL_RE.test(data.email)) ||
         !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date)) ||
         new Date(data.date).toISOString().slice(0, 10) !== data.date ||
         !Array.isArray(data.rows) || !data.rows.length || data.rows.length > 200 ||
         !data.rows.every(row => valid(row?.description, 600) && row.description.trim() &&
           valid(row.price, 10) && /^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(row.price))) {
-      return json({ error: 'Check the reference, customer, date and prices. Maximum 200 lines.' }, 400);
+      return json({ error: 'Check the customer, date and prices. Maximum 200 lines.' }, 400);
     }
     const { number, customer, date, tax, email } = data;
     const rows = data.rows.map(({ description, price }) => ({ description, price }));
