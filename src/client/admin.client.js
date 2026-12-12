@@ -15,24 +15,28 @@
 
   const NAV = [
     ['Overview', [['dash', 'Dashboard', 'dash']]],
-    ['Business', [['customers', 'Customers', 'building'], ['inbox', 'Quotations', 'inbox'], ['invoices', 'Invoices', 'tag'], ['projects', 'Projects & Measurements', 'folder'], ['alu', 'Products', 'grid']]],
+    ['Business', [['inbox', 'Quotations', 'inbox'], ['invoices', 'Invoices', 'receipt'], ['projects', 'Projects & Measurements', 'folder'], ['catalog', 'Products', 'grid']]],
     ['Website', [['works', 'Showcase / Gallery', 'images'], ['reviews', 'Reviews', 'star'], ['hero', 'Website Editor', 'home']]],
     ['System', [['account', 'Settings', 'key']]],
   ];
   const SUBNAV = [
-    [['alu', 'Products'], ['catalog', 'Catalogue'], ['products', 'Profile Systems'], ['systems', 'Aluminium Systems']],
     [['works', 'Showcase projects'], ['cats', 'Categories']],
     [['hero', 'Homepage'], ['company', 'Company & contact'], ['content', 'Business highlights']],
     [['account', 'Account & notifications'], ['quote-settings', 'Quotation defaults'], ['media', 'Media library'], ['design', 'Colours'], ['seo', 'SEO & Google'], ['links', 'Contact & links']],
   ];
   const NAV_NAME = Object.fromEntries([...SUBNAV.flat().map(([k, l]) => [k, l]), ...NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))]);
-  const privatePaths = { invoices: '/admin/invoices', projects: '/admin/projects', customers: '/admin/customers' };
+  const privatePaths = { invoices: '/admin/invoices', projects: '/admin/projects' };
   const navClosed = new Set();
   const noPreview = ['dash', 'inbox', 'media', 'account', 'quote-settings', ...Object.keys(privatePaths)];
   let customers = null, customerError = '', editCustomer = null;
   let editLanguage = 'en';
   let quoteSearch = '', quoteFilter = '', productSearch = '', productFilter = '', mediaSearch = '';
   const NI = {
+    upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+    camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+    receipt: '<path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 4h6"/>',
+    scan: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20M8 8h8m-8 8h5"/>',
+    publish: '<path d="m3 12 6 6L21 6"/>',
     phone: '<path d="M5 4h4l2 5-2 2c1 2 2 3 4 4l2-2 5 2v4c0 1-1 2-2 2C10 20 4 14 3 6c0-1 1-2 2-2z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     person: '<circle cx="12" cy="8" r="3" fill="currentColor"/><path d="M5 20v-1a7 5 0 0 1 14 0v1z" fill="currentColor"/>',
@@ -177,7 +181,11 @@
   };
   const check = (p, label) => `<label class="check"><input type="checkbox" data-path="${p}" ${val(p) ? 'checked' : ''}>${esc(label)}</label>`;
   const sel = (p, label, opts) => fld(label, `<select data-path="${p}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(val(p)) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`);
-  const imgPick = (p, label, removable) => fld(label, `<div class="pick">${val(p) ? `<img src="${esc(src(val(p)))}" alt="">` : '<span class="noimg">No photo</span>'}<button type="button" class="b b-sm" data-act="pick" data-path="${p}">${val(p) ? 'Change' : 'Choose'} photo</button>${removable && val(p) ? `<button type="button" class="b b-sm b-danger" data-act="clear" data-path="${p}">Remove</button>` : ''}</div>`);
+  const imgPick = (p, label, removable) => fld(label, `<div class="photo-field">
+    ${val(p) ? `<img src="${esc(src(val(p)))}" alt="${esc(label)}">` : ni('images')}
+    <div><button type="button" class="b b-pri" data-act="pick" data-path="${p}">${ni('upload')}${val(p) ? 'Replace photo' : 'Upload photo'}</button>
+    <button type="button" class="b" data-act="choose-library" data-path="${p}">${ni('images')}Media library</button>
+    ${removable && val(p) ? `<button type="button" class="b b-danger" data-act="clear" data-path="${p}">${ni('trash')}Remove</button>` : ''}</div></div>`);
   const itemHead = (listPath, i, len, title) => `<div class="item-head"><span class="grow">${esc(title)}</span>
     <button type="button" class="b b-sm b-icon" data-act="move" data-path="${listPath}" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
     <button type="button" class="b b-sm b-icon" data-act="move" data-path="${listPath}" data-i="${i}" data-d="1" ${i === len - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
@@ -222,6 +230,22 @@
   }
   // the Google preview follows the typing
   document.addEventListener('input', (e) => {
+    if (e.target.matches('#archive-form input[type=file]')) {
+      const field = e.target;
+      const preview = $('#scan-preview');
+      const file = field.files[0];
+      if (!file) return;
+      const other = field.form.elements[field.name === 'camera' ? 'file' : 'camera'];
+      other.value = '';
+      other.previousElementSibling.textContent = other.name === 'camera' ? 'Take a photo' : 'Choose an image or PDF';
+      field.previousElementSibling.textContent = file.name;
+      preview.hidden = !file.type.startsWith('image/');
+      if (!preview.hidden) {
+        const url = URL.createObjectURL(file);
+        preview.onload = preview.onerror = () => URL.revokeObjectURL(url);
+        preview.src = url;
+      }
+    }
     const p = e.target.dataset && e.target.dataset.path;
     if (!p || !/^seo\./.test(p)) return;
     setTimeout(() => { const g = document.getElementById('gprev'); if (g) g.outerHTML = gprev(); const c = document.getElementById('seo-n'); if (c) c.textContent = String(((site.seo || {}).description || '').trim().length); }, 0);
@@ -295,19 +319,18 @@
   function vWorks() {
     if (editWork != null && site.works[editWork]) return vWorkEdit(editWork);
     const L = site.works, C = site.galleryCats;
-    return `<div class="card"><div class="item-head"><h2 class="grow">Showcase photos</h2><button type="button" class="b b-pri" data-act="add-work">+ Add new photos</button></div>
-        <p class="hint">Finished a job? Tap “Add new photos”, choose the photos, add a title and category, then press Save. It goes first on the website with a NEW label for ${NEW_DAYS} days.</p>
-        <div class="list">${L.map((w, i) => `<div class="sys-row">
-          <span class="mono muted">${String(i + 1).padStart(2, '0')}</span>
+    return `<div class="card"><div class="item-head"><h2 class="grow">Showcase photos</h2><button type="button" class="b b-pri" data-act="add-work">${ni('camera')}Add photos</button></div>
+        <div class="work-grid">${L.map((w, i) => `<article class="work-tile">
+          <button type="button" class="work-cover" data-act="edit-work" data-i="${i}" aria-label="Edit ${esc(w.title?.en || 'showcase')}">
           ${w.images && w.images[0] ? `<img src="${esc(src(w.images[0]))}" alt="">` : '<span class="noimg" style="width:64px;height:48px">No photo</span>'}
-          <div style="min-width:0"><div class="nm">${esc(w.title?.en || w.title?.el || 'Untitled')} ${isNew(w) ? '<em class="tag" style="background:#c98a3c;color:#1a1206">new</em>' : ''}</div><div class="sub">${esc(catLabel(w.cat))}${w.date ? ' · ' + esc(w.date) : ''} · ${(w.images || []).length} photo${(w.images || []).length === 1 ? '' : 's'}</div></div>
-          <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-pri" data-act="edit-work" data-i="${i}">Edit</button></div>
-        </div>`).join('') || '<p class="empty">No photos yet. The Showcase is hidden until you add some.</p>'}</div></div>`;
+          </button><div class="work-info"><div class="nm">${esc(w.title?.en || w.title?.el || 'Untitled')} ${isNew(w) ? '<em class="tag" style="background:#c98a3c;color:#1a1206">new</em>' : ''}</div><div class="sub">${esc(catLabel(w.cat))}${w.date ? ' · ' + esc(w.date) : ''} · ${(w.images || []).length} photo${(w.images || []).length === 1 ? '' : 's'}</div></div>
+          <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="works" data-i="${i}" data-d="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-pri" data-act="edit-work" data-i="${i}">${ni('pen')}Edit</button></div>
+        </article>`).join('') || '<p class="empty">No photos yet. The Showcase is hidden until you add some.</p>'}</div></div>`;
   }
   function vCats() {
     const C = site.galleryCats;
     return `<div class="card" id="cats-card"><h2>Showcase categories</h2><p class="hint">These are the filter buttons on the Showcase (gallery) page. First add the name here. Then tap <b>“+ Add photos”</b> under that name to put a finished job in it (you can also do this from <b>Latest work</b> in the menu). A category shows on the website once it has at least one job.</p>
-        <div class="list">${C.map((c, i) => `<div class="cat-row"><div class="cat-in"><input type="text" data-path="galleryCats.${i}.name.en" value="${esc(c.name?.en || '')}" placeholder="Category name" aria-label="Category ${i + 1}">${grLine(`galleryCats.${i}.name`)}<div class="cat-meta"><span>${(() => { const n = (site.works || []).filter((w) => w.cat === c.id).length; return n ? n + (n === 1 ? ' job' : ' jobs') + ' in this category' : 'No jobs yet'; })()}</span><button type="button" class="b b-sm b-pri" data-act="add-work" data-cat="${esc(c.id)}">+ Add photos</button></div></div>
+        <div class="list">${C.map((c, i) => `<div class="cat-row"><div class="cat-in"><input type="text" data-path="galleryCats.${i}.name.en" value="${esc(c.name?.en || '')}" placeholder="Category name" aria-label="Category ${i + 1}">${grLine(`galleryCats.${i}.name`)}<div class="cat-meta"><span>${(() => { const n = (site.works || []).filter((w) => w.cat === c.id).length; return n ? n + (n === 1 ? ' job' : ' jobs') + ' in this category' : 'No jobs yet'; })()}</span><button type="button" class="b b-sm b-pri" data-act="add-work" data-cat="${esc(c.id)}">${ni('camera')}Add photos</button></div></div>
           <div class="acts"><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button type="button" class="b b-sm b-icon" data-act="move" data-path="galleryCats" data-i="${i}" data-d="1" ${i === C.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><button type="button" class="b b-sm b-icon b-danger" data-act="del" data-path="galleryCats" data-i="${i}" aria-label="Remove">${ni('trash')}</button></div></div>`).join('') || '<p class="empty">No categories.</p>'}</div>
         ${addBtn('galleryCats', 'cat', 'Add category')}</div>`;
   }
@@ -316,7 +339,7 @@
     return `<div class="crumb"><button type="button" class="b b-sm" data-act="back-work">← All work</button><h2>${esc(w.title?.en || 'New work')}</h2></div>
       <div class="card"><h2>Photos</h2><p class="hint">The first photo is the cover. Tap ★ on another photo to make it the cover.</p>
         <div class="thumbs">${(w.images || []).map((g, k) => `<div class="thumb"><img src="${esc(src(g))}" alt=""><button type="button" class="x" data-act="del" data-path="${p}.images" data-i="${k}" data-now="1" aria-label="Remove">×</button>${k ? `<button type="button" class="first" data-act="work-cover" data-i="${k}" aria-label="Make cover">★</button>` : '<span class="cover">Cover</span>'}</div>`).join('') || '<span class="muted">No photos yet.</span>'}</div>
-        <div class="pick"><button type="button" class="b b-pri" data-act="work-photos">Upload photos</button></div></div>
+        <div class="pick"><button type="button" class="b b-pri" data-act="work-photos">${ni('upload')}Upload photos</button></div></div>
       <div class="card"><h2>Details</h2>
         ${pair(`${p}.title`, 'Title, e.g. Sliding doors, villa in Limassol')}
         ${pair(`${p}.project`, 'Project (optional), e.g. Villa in Limassol. Jobs with the same project name show together as one project')}
@@ -361,22 +384,22 @@
     const card = (k, ic, label, big, sub, tone) => `<button type="button" class="dcard ${tone || ''}" data-act="goto" data-tab="${k}"><span class="dcard-ic">${ni(ic)}</span><span class="dcard-l">${esc(label)}</span><b>${big}</b><small>${sub}</small></button>`;
     const when = (ts) => new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return `
+      <section class="overview-cover" style="--cover:url('/img/house-windows.jpg')">
+        <h2>${esc(site.company.name)}</h2>
+        <div class="acts"><button class="b" data-act="goto" data-tab="inbox">${ni('inbox')}Quotations</button>
+        <button class="b" data-act="goto" data-tab="invoices">${ni('receipt')}Invoices</button></div>
+      </section>
       <div class="dgrid">
         ${card('inbox', 'inbox', 'Quote requests', quotes ? Q.length : '…', `${week} in the last 7 days`, 'gold')}
         ${card('reviews', 'star', 'Reviews', uRev ? all.length : '…', all.length ? `★ ${avg.toFixed(1)} average${pendCount ? ` · ${pendCount} waiting` : ''}${reported ? ` · ${reported} reported` : ''}` : 'No reviews yet', 'blue')}
         ${card('works', 'images', 'Latest work', works, 'Projects in the gallery', 'green')}
-        ${card('alu', 'grid', 'Catalogue products', prods, 'Across all categories', 'violet')}
+        ${card('catalog', 'grid', 'Catalogue products', prods, 'Across all categories', 'violet')}
       </div>
+      <div class="launch-grid">${[['works','camera','Showcase photos'],['catalog','grid','Products'],['hero','pen','Website editor'],['projects','folder','Projects']].map(([key,icon,label]) =>
+        `<button type="button" class="b" data-act="goto" data-tab="${key}">${ni(icon)}${label}${ni('right')}</button>`).join('')}</div>
       <div class="card"><div class="item-head"><h2 class="grow">Latest quote requests</h2><button type="button" class="b b-sm" data-act="goto" data-tab="inbox">View all${ni('right')}</button></div>
         ${Q.length ? `<div class="dlist">${Q.slice(0, 5).map((q) => { const c = qCust(q); return `<button type="button" class="drow" data-act="goto" data-tab="inbox"><span class="drow-av">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="drow-b"><b>${esc(c.name || 'Customer')}</b><small>${esc(q.ref || '')} · ${(q.items || []).length} product${(q.items || []).length === 1 ? '' : 's'}${c.location ? ' · ' + esc(c.location) : ''}</small></span><time>${esc(when(q.ts))}</time></button>`; }).join('')}</div>` : `<p class="empty">${quotes ? 'No quote requests yet. They appear here as soon as a customer sends one.' : 'Loading…'}</p>`}</div>
-      <div class="card"><h2>Quick actions</h2><div class="acts">
-        <button class="b" type="button" data-act="goto" data-tab="inbox">Create quotation from a request</button>
-        <button class="b" type="button" data-act="goto" data-tab="alu">Add product</button>
-        <button class="b" type="button" data-act="goto" data-tab="works">Add showcase project</button>
-        <button class="b" type="button" data-act="goto" data-tab="hero">Edit website</button>
-        <button class="b" type="button" data-act="goto" data-tab="invoices">Invoices</button>
-        <button class="b" type="button" data-act="goto" data-tab="projects">Projects & Measurements</button>
-      </div></div>`;
+`;
   }
 
   function moduleShell(items) {
@@ -431,10 +454,17 @@
 
   function vInvoices() {
     if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">Back to Invoices</button><button class="b" data-act="invoice-add" type="button">Add line</button><button class="b b-pri" type="submit">Print / Save PDF</button></div>${invoiceSheet()}</form>`;
-    return `<div class="module-grid"><section class="card"><h2>New Invoice</h2><p class="hint">Enter the invoice number, customer and line prices.</p><div><button class="b b-pri" data-act="invoice-open" type="button">New Invoice</button></div></section>
+    return `<div class="module-grid billing"><section class="card"><h2>${ni('receipt')}New Invoice</h2><p class="hint">Enter the invoice number, customer and line prices.</p><div><button class="b b-pri" data-act="invoice-open" type="button">New Invoice</button></div></section>
+      <section class="card"><h2>${ni('scan')}Scan Invoice</h2><form id="archive-form" class="list">
+        <label class="fld">Invoice number or reference<input type="text" name="reference" maxlength="100" required></label>
+        <label class="scan-pick">${ni('camera')}<span>Take a photo</span><input name="camera" type="file" accept="image/jpeg,image/png" capture="environment"></label>
+        <label class="scan-pick">${ni('upload')}<span>Choose an image or PDF</span><input name="file" type="file" accept="image/jpeg,image/png,application/pdf"></label>
+        <img id="scan-preview" hidden alt="Selected invoice">
+        <button class="b b-pri">${ni('folder')}Save original invoice</button></form></section>
+      <section class="card"><h2>${ni('folder')}Archived invoices</h2><div><button type="button" class="b" data-act="archive-list">Show saved scans</button></div><div id="archive-list"></div></section>
       ${[
         ['Saved Invoices', 'Saving invoices to the admin panel is pending.'],
-        ['Scan Invoice', 'Camera upload and review are planned.'],
+
         ['Bulk Import', 'Importing older invoices is planned.'],
       ].map(([name, text]) => `<section class="card"><h2>${name}</h2><p class="hint">${text}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
   }
@@ -635,7 +665,7 @@
     const C = site.aluSystems || (site.aluSystems = []);
     const missing = missingMuskitaProducts();
     const sw = (path, on, label) => `<label class="tgl" title="${label}"><input type="checkbox" data-path="${path}" ${on ? 'checked' : ''} aria-label="${label}"><i></i></label>`;
-    const row = (x, ci, pi, n) => `<div data-match="${esc([x.model, x.name?.en, x.name?.el, C[ci].name?.en].join(' ').toLowerCase())}" data-kind="${esc(String(ci))}" class="pp${x.visible === false ? ' off' : ''}">
+    const row = (x, ci, pi, n) => `<div class="pp${x.visible === false ? ' off' : ''}">
         <button type="button" class="pp-main" data-act="alu-edit" data-c="${ci}" data-i="${pi}">${x.image ? `<img src="${esc(src(x.image))}" alt="">` : '<span class="noimg" style="width:52px;height:40px">No photo</span>'}<span><b>${esc(x.model || 'New product')}</b><small>${esc(x.name?.en || '')}${x.visible === false ? ' · <em>Hidden</em>' : ''}</small></span></button>
         <div class="pp-acts">${sw(`aluSystems.${ci}.products.${pi}.visible`, x.visible !== false, 'Show on website')}
           <button type="button" class="ib" data-act="alu-edit" data-c="${ci}" data-i="${pi}" aria-label="Edit">${ni('pen')}</button>
@@ -645,8 +675,7 @@
       </div>`;
     return `<div class="card"><h2>Products</h2><p class="hint">These products show inside your <b>Aluminium Systems</b> pages. Tap a category to open it. ${ni('trash')} deletes a product, ${ni('pen')} edits it (name, text, photo, where it shows), the switch hides or shows it. Press <b>Save</b> at the top when you are done.</p>
       ${missing.length ? `<div><button type="button" class="b b-sm" data-act="alu-import">${ni('plus')}Add ${missing.length} missing aluminium products</button></div>` : ''}
-      <div class="row">${browseField('product-search', 'Search products', productSearch)}${browseField('product-filter', 'Category', productFilter, [['', 'All categories'], ...C.map((category, index) => [String(index), category.name?.en || 'Untitled'])])}</div>
-      <div class="pcs">${C.map((c, ci) => { const open = Boolean(aluOpen.has(c.id) || productSearch || productFilter === String(ci)), ed = aluName === c.id; return `<div class="pc${open ? ' open' : ''}" data-product-group data-category="${ci}">
+      <div class="pcs">${C.map((c, ci) => { const open = aluOpen.has(c.id), ed = aluName === c.id; return `<div class="pc${open ? ' open' : ''}">
         <div class="pc-head">
           <button type="button" class="pc-tog" data-act="alu-tog" data-id="${esc(c.id)}" aria-expanded="${open}">${ni('right')}<span><b>${esc(c.name?.en || 'New category')}</b><small>${c.products.length} product${c.products.length === 1 ? '' : 's'}</small></span></button>
           <div class="pp-acts">
@@ -656,8 +685,8 @@
             <button type="button" class="ib" data-act="move" data-path="aluSystems" data-i="${ci}" data-d="1" ${ci === C.length - 1 ? 'disabled' : ''} aria-label="Move down">${ni('down')}</button></div>
         </div>
         ${ed ? `<div class="pc-name">${pair(`aluSystems.${ci}.name`, 'Category name')}${pair(`aluSystems.${ci}.intro`, 'Short text', true)}<button type="button" class="b b-sm b-pri" data-act="alu-cname" data-id="${esc(c.id)}">Done</button></div>` : ''}
-        <div class="pc-body" data-category-products ${open ? '' : 'hidden'}><button type="button" class="pc-add" data-act="alu-add" data-c="${ci}">${ni('plus')}Add product</button>
-          ${c.products.map((x, pi) => row(x, ci, pi, c.products.length)).join('') || '<p class="empty">No products in this category yet.</p>'}</div>
+        ${open ? `<div class="pc-body"><button type="button" class="pc-add" data-act="alu-add" data-c="${ci}">${ni('plus')}Add product</button>
+          ${c.products.map((x, pi) => row(x, ci, pi, c.products.length)).join('') || '<p class="empty">No products in this category yet.</p>'}</div>` : ''}
       </div>`; }).join('')}</div>
       <div><button type="button" class="b b-sm" data-act="alu-cadd">${ni('plus')}Add category</button></div></div>`;
   }
@@ -771,7 +800,7 @@
         <dl><dt>Phone</dt><dd>${esc(c.phone)}</dd>${c.email ? `<dt>Email</dt><dd>${esc(c.email)}</dd>` : ''}${c.company ? `<dt>Company</dt><dd>${esc(c.company)}</dd>` : ''}${c.location ? `<dt>Location</dt><dd>${esc(c.location)}</dd>` : ''}${c.type ? `<dt>Project</dt><dd>${esc(c.type)}</dd>` : ''}${c.message ? `<dt>Message</dt><dd>${esc(c.message)}</dd>` : ''}${q.system ? `<dt>System</dt><dd>${esc(q.system)}</dd>` : ''}</dl>
         ${items.length ? `<table class="qtab"><thead><tr><th>#</th><th>Product</th><th>W × H (mm)</th><th>Qty</th><th>Details</th></tr></thead><tbody>${items.map((it, k) => `<tr><td>${k + 1}</td><td><b>${esc(it.model || '—')}</b><br><small>${esc(it.catName)}</small></td><td>${it.measure ? '<span class="tag warn">Measure on site</span>' : `${it.width} × ${it.height}`}</td><td>${it.qty}</td><td><small>${esc([it.colour, it.glass, it.glassThk, it.opening].filter(Boolean).join(' · '))}${it.specs ? '<br>' + esc(it.specs) : ''}${it.notes ? '<br>' + esc(it.notes) : ''}</small>${(it.files || []).map((f) => `<br><a href="/api/admin/file/${esc(f.id)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join('')}</td></tr>`).join('')}</tbody></table>` : ''}
         ${q.doc ? `<p class="q-quoted">Quotation saved · <b>${esc((q.doc.currency || '€') + ' ' + qdFmt(q.doc.total || 0))}</b> · ${esc(fmtD(q.doc.savedAt))}</p>` : ''}
-        <div class="acts">${items.length || q.source === 'admin' ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm" data-act="customer-from-quote" data-key="${esc(q.key)}">Add to customer directory</button><button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>`;
+        <div class="acts">${items.length || q.source === 'admin' ? `<button type="button" class="b b-sm b-pri" data-act="q-doc" data-key="${esc(q.key)}">${q.doc ? 'Open quotation' : 'Create quotation (PDF)'}</button>` : ''}<a class="b b-sm" href="tel:${esc(c.phone)}">Call</a><a class="b b-sm" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>${c.email ? `<a class="b b-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Quotation ' + (q.ref || ''))}">Email</a>` : ''}<button type="button" class="b b-sm b-danger" data-act="q-del" data-key="${esc(q.key)}">Delete</button></div></div>`; }).join('') || '<p class="empty">No requests yet.</p>'}</div></div>`;
   }
 
   function vQuoteSettings() {
@@ -854,7 +883,7 @@
   function vMedia() {
     const used = usedPaths();
     const all = [...media, ...builtin];
-    return `<div class="card"><div class="item-head"><h2 class="grow">Images & files</h2><button type="button" class="b b-sm b-pri" data-act="upload">Upload images</button></div>
+    return `<div class="card"><div class="item-head"><h2 class="grow">Images & files</h2><button type="button" class="b b-sm b-pri" data-act="upload">${ni('upload')}Upload images</button></div>
       <p class="hint">Photos are resized automatically before upload. Uploaded files can be deleted when no page uses them.</p>
       ${browseField('media-search', 'Search files', mediaSearch)}<div class="media">${all.map((m) => `<div data-match="${esc((m.name || m.path).toLowerCase())}">${mediaTile(m, used.includes(m.path))}</div>`).join('')}</div></div>`;
   }
@@ -900,7 +929,7 @@
           <button type="button" class="srch-open" data-act="srch-open" aria-label="Search the admin panel" title="Search (Ctrl+K)">${ni('search')}<span>Search everything…</span><kbd>Ctrl K</kbd></button>
           <a class="b b-sm hide-m" href="/" target="_blank" rel="noopener">${ni('ext')}View site</a>
           <button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">${ni('eye')}<span>Preview</span></button>
-          <button type="button" class="b b-acc" data-act="save" id="save">Publish changes</button>
+          <button type="button" class="b b-acc" data-act="save" id="save">${ni('publish')}Publish changes</button>
         </div></header>
         <div class="main" id="main"><div class="editor" id="editor"></div>
           <aside class="preview" id="preview" aria-label="Preview"><div class="preview-bar"><span>Live preview</span><span class="sp"></span><div class="pv-mode" role="group" aria-label="Preview size"><button type="button" data-act="pv-mode" data-m="desk" aria-pressed="${pvMode === 'desk'}">Desktop</button><button type="button" data-act="pv-mode" data-m="mob" aria-pressed="${pvMode === 'mob'}">Mobile</button></div><button type="button" class="b b-sm prev-toggle" data-act="prev-toggle">Close</button></div><div class="pv-wrap" id="pv-wrap"><iframe id="pv" src="/?preview=1" title="Website preview"></iframe></div></aside></div>
@@ -1141,7 +1170,7 @@
       const m = $('#modal');
       const draw = () => {
         const imgs = [...media.filter((x) => /\.(jpg|png|webp)$/.test(x.path)), ...builtin];
-        m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${esc(title)}</h2><button type="button" class="b b-sm b-pri" data-m="upload">Upload new</button><button type="button" class="b b-sm" data-m="close">Cancel</button></div>
+        m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${esc(title)}</h2><button type="button" class="b b-sm b-pri" data-m="upload">${ni('upload')}Upload new</button><button type="button" class="b b-sm" data-m="close">Cancel</button></div>
           <div class="media">${imgs.map((x) => mediaTile(x, false, true)).join('')}</div></div>`;
       };
       draw();
@@ -1253,6 +1282,12 @@
         editLanguage = b.dataset.lang;
         renderEditor();
         $('[data-act="edit-language"][aria-pressed=true]').focus();
+        break;
+      case 'archive-list':
+        try {
+          const list = await api('/api/admin/scans');
+          if ($('#archive-list')) $('#archive-list').innerHTML = list.items.map(item => `<p><a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${esc(item.reference)}</a></p>`).join('') || 'No scans saved yet.';
+        } catch (error) { toast(error.message, 'err'); }
         break;
       case 'invoice-open':
         invoice = { number: '', tax: '', date: '', customer: '', email: '', rows: [invoiceRow()] };
@@ -1503,6 +1538,11 @@
         [a[i], a[j]] = [a[j], a[i]];
         markDirty(); renderEditor(); break;
       }
+      case 'choose-library': {
+        const path = await picker('Choose a photo');
+        if (path) { setP(site, p, path); markDirty(); renderEditor(); }
+        break;
+      }
       case 'pick': { const up = await uploadFiles(await chooseFiles('image/*', false)); if (up[0]) { setP(site, p, up[0]); markDirty(); renderEditor(); } break; }
       case 'pick-add': { const up = await uploadFiles(await chooseFiles('image/*', true)); if (up.length) { (getP(site, p) || setP(site, p, []) || getP(site, p)).push(...up); markDirty(); renderEditor(); } break; }
       case 'clear': setP(site, p, ''); markDirty(); renderEditor(); break;
@@ -1595,6 +1635,21 @@
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'archive-form') {
+      e.preventDefault();
+      const f = e.target, files = [...f.elements.camera.files, ...f.elements.file.files];
+      if (files.length !== 1 || files[0].size > 10 * 1024 * 1024) return toast('Choose one JPEG, PNG or PDF up to 10 MB.', 'err');
+      const button = f.querySelector('button');
+      button.disabled = true;
+      try {
+        await api('/api/admin/scans', { method: 'POST', headers: { 'content-type': files[0].type, 'x-reference': encodeURIComponent(f.elements.reference.value.trim()) }, body: files[0] });
+        f.reset();
+        if (f.isConnected) renderEditor();
+        toast('Invoice archived.', 'ok');
+        $('[data-act="archive-list"]')?.click();
+      } catch (error) { toast(error.message, 'err'); }
+      finally { button.disabled = false; }
+    }
     if (e.target.id === 'invoice-form') {
       e.preventDefault();
       if (!invoice.number.trim() || !invoice.customer.trim() || invoice.rows.some((row) => !row.description.trim())) {
