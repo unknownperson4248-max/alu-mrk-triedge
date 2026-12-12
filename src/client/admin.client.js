@@ -513,7 +513,9 @@
           <td>${printing ? esc(row.description) : `<textarea required rows="2" maxlength="600" data-invoice-description="${i}" aria-label="Description ${i + 1}" placeholder="Product or service">${esc(row.description)}</textarea>`}</td>
           <td>${printing ? invoiceMoney(priceInCents(row.price)) : `<input data-invoice-price="${i}" aria-label="Unit price ${i + 1}" type="text" inputmode="decimal" pattern="(?:0|[1-9][0-9]{0,6})(?:[.][0-9]{1,2})?" maxlength="10" value="${esc(row.price)}" placeholder="0.00" required>`}</td>
         </tr>`).join('')}</tbody>
-        <tfoot><tr class="inv-total"><th scope="row" colspan="2">Total</th><td><output id="invoice-total">€ ${invoiceMoney(invoiceTotal())}</output></td></tr></tfoot>
+        <tfoot>
+          ${printing || invoice.rows.length >= 200 ? '' : `<tr class="inv-add"><td colspan="3"><button class="b" data-act="invoice-add" type="button">${ni('plus')}Add line</button></td></tr>`}
+          <tr class="inv-total"><th scope="row" colspan="2">Total</th><td><output id="invoice-total">€ ${invoiceMoney(invoiceTotal())}</output></td></tr></tfoot>
       </table>
       <footer class="inv-footer">
         <p>Thanks for your business</p>
@@ -524,7 +526,7 @@
 
   function vInvoices() {
     if (invoice?.company) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button type="button" class="b" data-act="invoice-back">Back to Invoices</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet(true)}</form>`;
-    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">${ni('right')}Back to Invoices</button><button class="b" data-act="invoice-add" type="button">${ni('plus')}Add line</button><button class="b b-acc" type="submit" value="save">${ni('folder')}Save invoice</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet()}</form>`;
+    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">${ni('right')}Back to Invoices</button><button class="b b-acc" type="submit" value="save">${ni('folder')}Save invoice</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet()}</form>`;
     return `<div class="module-grid billing">
       <section class="card invoice-start">
         <img src="/img/logo-light.png" alt="${esc(site.company.name)}">
@@ -581,9 +583,10 @@
       <div class="item-head"><h2 class="grow">${ni('grid')} Opening ${i+1}</h2>${project.rows.length>1 ? projectButton('remove','trash','Remove') : ''}</div>
       <div class="pm-grid">${['Window','Door'].map(t=>`<button type="button" class="pm-type" data-act="project-type" data-type="${t}" aria-pressed="${t===r.type}"><img alt="" src="/img/tile-${t.toLowerCase()}s.jpg">${t}</button>`).join('')}</div>
       ${pmField(r,'label','Room / position (optional)')}
+      <p class="muted">All measurements are optional.</p>
       <div class="pm-sizes"><b>mm</b><b>Width</b><b>Height</b>${['Inside','Outside'].map(side=>`<strong>${side}</strong>${['Width','Height'].map(dim=>{
         const key=(side[0]+dim[0]).toLowerCase();
-        return `<input data-pm="${key}" aria-label="${side} ${dim} (mm)" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999.99" required placeholder="mm" value="${esc(r[key])}">`;
+        return `<input data-pm="${key}" aria-label="${side} ${dim} (mm)" inputmode="decimal" type="number" step="0.01" min="0.01" max="9999999.99" placeholder="mm" value="${esc(r[key])}">`;
       }).join('')}`).join('')}</div>
       <label class="fld"><span class="lbl">Notes</span><textarea rows="2" data-pm="notes" maxlength="1000" placeholder="Colour, glass, fittings…">${esc(r.notes)}</textarea></label>
       <div class="acts">${r.photo?`<img class="pm-photo" alt="Opening ${i+1}" src="${esc(r.photo)}">${projectButton('clear','trash','Remove photo')}`:''}
@@ -606,9 +609,9 @@
     holder.innerHTML=`<h3>${esc(site.company.name)} · Measurements · mm</h3><h1>${esc(project.name)}</h1>
       <p>${esc([project.customer,project.phone,project.location,project.date].filter(Boolean).join(' · '))}</p>
       ${project.rows.map((r,i)=>`<section>${r.photo?`<img src="${esc(r.photo)}" alt="">`:''}<h2>${i+1}. ${esc(r.type)} · ${esc(r.label)}</h2>
-        <table><tr><th>Side</th><th>Width (mm)</th><th>Height (mm)</th></tr>
-        <tr><td>Inside</td><td>${esc(r.iw)}</td><td>${esc(r.ih)}</td></tr>
-        <tr><td>Outside</td><td>${esc(r.ow)}</td><td>${esc(r.oh)}</td></tr></table><p>${esc(r.notes)}</p></section>`).join('')}`;
+        ${r.iw || r.ih || r.ow || r.oh ? `<table><tr><th>Side</th><th>Width (mm)</th><th>Height (mm)</th></tr>
+        ${r.iw || r.ih ? `<tr><td>Inside</td><td>${esc(r.iw)}</td><td>${esc(r.ih)}</td></tr>` : ''}
+        ${r.ow || r.oh ? `<tr><td>Outside</td><td>${esc(r.ow)}</td><td>${esc(r.oh)}</td></tr>` : ''}</table>` : ''}<p>${esc(r.notes)}</p></section>`).join('')}`;
     document.body.append(holder);
     document.documentElement.classList.add('invoice-printing');
     try { window.print(); } finally { document.documentElement.classList.remove('invoice-printing'); holder.remove(); }
@@ -1561,11 +1564,14 @@
         renderEditor();
         break;
       case 'invoice-add':
+        if (invoice.rows.length >= 200) break;
+        invoiceChanged = true;
         invoice.rows.push(invoiceRow());
         renderEditor();
         $(`[data-invoice-description="${invoice.rows.length - 1}"]`).focus();
         break;
       case 'invoice-remove':
+        invoiceChanged = true;
         invoice.rows.splice(Number(b.dataset.i), 1);
         renderEditor();
         break;

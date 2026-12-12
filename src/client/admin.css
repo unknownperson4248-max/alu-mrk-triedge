@@ -733,3 +733,7 @@ html.srch-on{overflow:hidden}
 @media print{.pm-print{color:#123442;overflow-wrap:anywhere}.pm-print section{break-inside:avoid;border-top:2px solid #164351;padding:12px 0;display:flow-root}.pm-print img{float:right;max-width:30%;max-height:45mm}.pm-print table{width:65%;text-align:left;border-collapse:collapse}.pm-print td,.pm-print th{border:1px solid #bbcdd1;padding:6px}.pm-print p{white-space:pre-wrap}}
 .inv-meta{align-items:end}
 #pm-form :is(input,textarea){scroll-margin-block:110px}
+.inv-table .inv-add td{padding:7px 0;border:0;text-align:left}
+.inv-add .b{width:100%;min-height:42px;justify-content:center;border:1px dashed #7ba1ae;background:#f1f8fa;color:var(--inv-navy)}
+.inv-add .b:hover{background:#e2f1f4}
+.inv-table textarea{scroll-margin-block:100px}

@@ -743,8 +743,8 @@ async function handleAdminApi(req, env, url, path) {
       !textOK(d.phone,40) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !Number.isFinite(Date.parse(d.date)) ||
       new Date(d.date).toISOString().slice(0,10)!==d.date || !Array.isArray(d.rows) || !d.rows.length || d.rows.length>100 ||
       !d.rows.every(r=>['Window','Door'].includes(r?.type) && textOK(r.label,80) && textOK(r.notes,1000) &&
-        ['iw','ih','ow','oh'].every(k=>textOK(r[k],10) && /^\d{1,7}(?:\.\d{1,2})?$/.test(r[k]) && +r[k]>0) && photoOK(r.photo)))
-      return json({error:'Check project details, photos and all four measurements in mm.'},400);
+        ['iw','ih','ow','oh'].every(k=>r[k] === '' || textOK(r[k],10) && /^\d{1,7}(?:\.\d{1,2})?$/.test(r[k]) && +r[k]>0) && photoOK(r.photo)))
+      return json({error:'Check project details, photos and any entered measurements in mm.'},400);
     const key = id || crypto.randomUUID();
     const saved = Date.now();
     const {name,customer,phone,location,date,rows} = d;
