@@ -237,7 +237,7 @@
       if (!file) return;
       const other = field.form.elements[field.name === 'camera' ? 'file' : 'camera'];
       other.value = '';
-      other.previousElementSibling.textContent = other.name === 'camera' ? 'Take a photo' : 'Choose an image or PDF';
+      other.previousElementSibling.textContent = other.name === 'camera' ? 'Take a photo' : 'Choose a file';
       field.previousElementSibling.textContent = file.name;
       preview.hidden = !file.type.startsWith('image/');
       if (!preview.hidden) {
@@ -453,20 +453,34 @@
   }
 
   function vInvoices() {
-    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">Back to Invoices</button><button class="b" data-act="invoice-add" type="button">Add line</button><button class="b b-pri" type="submit">Print / Save PDF</button></div>${invoiceSheet()}</form>`;
-    return `<div class="module-grid billing"><section class="card"><h2>${ni('receipt')}New Invoice</h2><p class="hint">Enter the invoice number, customer and line prices.</p><div><button class="b b-pri" data-act="invoice-open" type="button">New Invoice</button></div></section>
-      <section class="card"><h2>${ni('scan')}Scan Invoice</h2><form id="archive-form" class="list">
-        <label class="fld">Invoice number or reference<input type="text" name="reference" maxlength="100" required></label>
-        <label class="scan-pick">${ni('camera')}<span>Take a photo</span><input name="camera" type="file" accept="image/jpeg,image/png" capture="environment"></label>
-        <label class="scan-pick">${ni('upload')}<span>Choose an image or PDF</span><input name="file" type="file" accept="image/jpeg,image/png,application/pdf"></label>
-        <img id="scan-preview" hidden alt="Selected invoice">
-        <button class="b b-pri">${ni('folder')}Save original invoice</button></form></section>
-      <section class="card"><h2>${ni('folder')}Archived invoices</h2><div><button type="button" class="b" data-act="archive-list">Show saved scans</button></div><div id="archive-list"></div></section>
-      ${[
-        ['Saved Invoices', 'Saving invoices to the admin panel is pending.'],
-
-        ['Bulk Import', 'Importing older invoices is planned.'],
-      ].map(([name, text]) => `<section class="card"><h2>${name}</h2><p class="hint">${text}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
+    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">${ni('right')}Back to Invoices</button><button class="b" data-act="invoice-add" type="button">${ni('plus')}Add line</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet()}</form>`;
+    return `<div class="module-grid billing">
+      <section class="card invoice-start">
+        <img src="/img/logo-light.png" alt="${esc(site.company.name)}">
+        <h2>New invoice</h2>
+        <p>Prepare an invoice to print or download as a PDF.</p>
+        <button class="b b-acc" data-act="invoice-open" type="button">${ni('plus')}New Invoice</button>
+      </section>
+      <section class="card scan-card"><h2>${ni('scan')}Scan Invoice</h2>
+        <form id="archive-form" class="list">
+          <label class="fld">Invoice number or reference<input type="text" name="reference" maxlength="100" placeholder="Enter the original reference" required></label>
+          <div class="scan-options">
+            <label class="scan-pick">${ni('camera')}<span>Take a photo</span><input name="camera" type="file" accept="image/jpeg,image/png" capture="environment"></label>
+            <label class="scan-pick">${ni('upload')}<span>Choose a file</span><input name="file" type="file" accept="image/jpeg,image/png,application/pdf"></label>
+          </div>
+          <small class="muted">One JPG, PNG or PDF up to 10 MB</small>
+          <img id="scan-preview" hidden alt="Selected invoice">
+          <button class="b b-pri">${ni('folder')}Save original invoice</button>
+        </form>
+      </section>
+      <section class="card scan-archive">
+        <div class="item-head"><h2 class="grow">${ni('folder')}Archived invoices</h2>
+          <button type="button" class="b" data-act="archive-list">${ni('eye')}Show saved scans</button>
+        </div>
+        <div id="archive-list" aria-live="polite"></div>
+      </section>
+      <div class="invoice-planned">${ni('receipt')}Saved Invoices · Pending ${ni('layers')}Bulk Import · Pending</div>
+    </div>`;
   }
 
   const vProjects = () => moduleShell([
@@ -1286,7 +1300,7 @@
       case 'archive-list':
         try {
           const list = await api('/api/admin/scans');
-          if ($('#archive-list')) $('#archive-list').innerHTML = list.items.map(item => `<p><a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${esc(item.reference)}</a></p>`).join('') || 'No scans saved yet.';
+          if ($('#archive-list')) $('#archive-list').innerHTML = list.items.map(item => `<p><a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${ni('receipt')}${esc(item.reference)}${ni('ext')}</a></p>`).join('') || 'No scans saved yet.';
         } catch (error) { toast(error.message, 'err'); }
         break;
       case 'invoice-open':

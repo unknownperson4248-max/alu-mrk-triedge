@@ -676,3 +676,24 @@ html.srch-on{overflow:hidden}
   .top .prev-toggle span{display:none}
   .top-in{gap:6px}
 }
+.billing.module-grid{align-items:stretch}
+.billing .card.scan-card{grid-row:auto}
+.billing .card.invoice-start{background:linear-gradient(110deg,#082438 12%,#0b3546e8 52%,#143d5080),url('/img/house-windows.jpg') center/cover;color:#fff;padding:28px;align-content:center;justify-items:start;gap:14px}
+.invoice-start img{width:128px;margin-bottom:12px}
+.billing .invoice-start h2{font-size:28px;letter-spacing:-.04em}
+.invoice-start p{margin:0 0 6px;max-width:31ch;color:#e3eef2}
+.scan-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scan-options .scan-pick{flex-direction:column;text-align:center;min-height:110px;padding:12px}
+.scan-options .ni{width:30px;height:30px}
+.scan-options .scan-pick:hover{background:#e2f2f3;border-color:#106679}
+.scan-archive,.invoice-planned{grid-column:1/-1}
+.scan-archive .item-head,.invoice-planned{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.invoice-planned{font-size:13px;color:#516b76;padding:8px}
+#archive-list:empty{display:none}
+#archive-list a{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere;padding:10px;background:#f3f7fa;border-radius:10px}
+#archive-list a .ni:last-child{margin-left:auto}
+[data-act=invoice-back] .ni{transform:rotate(180deg)}
+@media(max-width:640px){
+  .scan-archive .item-head{display:grid;grid-template-columns:1fr}
+  .invoice-planned{display:grid;grid-template-columns:auto 1fr}
+}
