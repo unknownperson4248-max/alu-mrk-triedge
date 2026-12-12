@@ -402,8 +402,72 @@
 `;
   }
 
-  function moduleShell(items) {
-    return `<div class="module-grid">${items.map(([name, text]) => `<section class="card"><h2>${esc(name)}</h2><p class="hint">${esc(text)}</p><div><button class="b" type="button" disabled>Pending</button></div></section>`).join('')}</div>`;
+  let invoiceRecords = [];
+  let recordRequest = 0;
+  let invoiceChanged = false;
+
+  async function loadRecords() {
+    const request = ++recordRequest;
+    const target = $('#archive-list');
+    if (!target) return;
+    try {
+      const [saved, scans] = await Promise.all([api('/api/admin/invoices'), api('/api/admin/scans')]);
+      if (request !== recordRequest || !target.isConnected) return;
+      invoiceRecords = [...saved.items.map(item => ({ ...item, kind: 'invoices' })),
+        ...scans.items.map(item => ({ ...item, kind: 'scans' }))];
+      invoiceRecords.sort((a, b) => (b.saved || 0) - (a.saved || 0));
+      showRecords();
+    } catch (error) { target.textContent = error.message; }
+  }
+
+  function showRecords() {
+    const target = $('#archive-list');
+    if (!target) return;
+    const query = $('#invoice-search').value.trim().toLowerCase();
+    const matches = invoiceRecords.filter(item => [item.reference, item.customer, item.date].join(' ').toLowerCase().includes(query));
+    target.innerHTML = matches.map(item => {
+      const scan = item.kind === 'scans';
+      const open = scan
+        ? `<a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${ni('ext')}Open</a>`
+        : `<button class="b" data-act="invoice-read" data-id="${esc(item.id)}">${ni('eye')}Open</button>`;
+      return `<article class="record">${ni(scan ? 'scan' : 'receipt')}
+        <div><strong>${esc(item.reference)}</strong><small>${scan ? 'Scanned original' : esc(item.customer + ' · ' + item.date + ' · € ' + invoiceMoney(item.total))}</small></div>
+        <div class="acts">${open}<button class="b b-danger" data-act="invoice-delete" data-id="${esc(item.id)}">${ni('trash')}Delete</button></div></article>`;
+    }).join('') || `<p class="empty">${query ? 'No matching invoices.' : 'No invoices saved yet.'}</p>`;
+  }
+
+  function confirmDeletion(item) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'delete-dialog';
+    dialog.setAttribute('aria-labelledby', 'delete-title');
+    dialog.innerHTML = `<h2 id="delete-title">Delete ${esc(item.reference)}?</h2>
+      <p>${item.kind === 'scans' ? 'Scanned original' : esc(item.customer + ' · ' + item.date)}. This action is permanent.</p>
+      <div class="acts"><button class="b" autofocus>Cancel</button><button class="b confirm-delete" disabled>Confirm (3)</button></div>`;
+    document.body.append(dialog);
+    const confirmButton = $('.confirm-delete', dialog);
+    const deadline = performance.now() + 3000;
+    const timer = setInterval(() => {
+      const seconds = Math.ceil((deadline - performance.now()) / 1000);
+      confirmButton.textContent = seconds > 0 ? 'Confirm (' + seconds + ')' : 'Confirm';
+      if (seconds <= 0) { clearInterval(timer); confirmButton.disabled = false; }
+    }, 100);
+    dialog.onclose = () => { clearInterval(timer); dialog.remove(); };
+    $('button', dialog).onclick = () => dialog.close();
+    confirmButton.onclick = async () => {
+      if (performance.now() < deadline || confirmButton.disabled) return;
+      confirmButton.disabled = true;
+      $('button', dialog).disabled = true;
+      dialog.oncancel = event => event.preventDefault();
+      try {
+        await api('/api/admin/' + item.kind + '/' + item.id, { method: 'DELETE' });
+        ++recordRequest;
+        invoiceRecords = invoiceRecords.filter(entry => entry.id !== item.id);
+        showRecords();
+        toast('Deleted.', 'ok');
+      } catch (error) { toast(error.message, 'err'); }
+      finally { dialog.close(); }
+    };
+    dialog.showModal();
   }
 
   let invoice = null;
@@ -417,7 +481,7 @@
   const invoiceTotal = () => invoice.rows.reduce((total, row) => total + priceInCents(row.price), 0);
 
   function invoiceSheet(printing = false) {
-    const company = site.company;
+    const company = invoice.company || site.company;
     const field = (name, label, type = 'text', required = false) => {
       const value = invoice[name];
       const shown = type === 'date' ? value.split('-').reverse().join('/') : value;
@@ -453,12 +517,13 @@
   }
 
   function vInvoices() {
-    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">${ni('right')}Back to Invoices</button><button class="b" data-act="invoice-add" type="button">${ni('plus')}Add line</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet()}</form>`;
+    if (invoice?.company) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button type="button" class="b" data-act="invoice-back">Back to Invoices</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet(true)}</form>`;
+    if (invoice) return `<form id="invoice-form" class="inv-editor"><div class="acts"><button class="b" data-act="invoice-back" type="button">${ni('right')}Back to Invoices</button><button class="b" data-act="invoice-add" type="button">${ni('plus')}Add line</button><button class="b b-acc" type="submit" value="save">${ni('folder')}Save invoice</button><button class="b b-pri" type="submit">${ni('receipt')}Print / Save PDF</button></div>${invoiceSheet()}</form>`;
     return `<div class="module-grid billing">
       <section class="card invoice-start">
         <img src="/img/logo-light.png" alt="${esc(site.company.name)}">
         <h2>New invoice</h2>
-        <p>Prepare an invoice to print or download as a PDF.</p>
+        <p>Create, save and print an invoice.</p>
         <button class="b b-acc" data-act="invoice-open" type="button">${ni('plus')}New Invoice</button>
       </section>
       <section class="card scan-card"><h2>${ni('scan')}Scan Invoice</h2>
@@ -474,20 +539,25 @@
         </form>
       </section>
       <section class="card scan-archive">
-        <div class="item-head"><h2 class="grow">${ni('folder')}Archived invoices</h2>
-          <button type="button" class="b" data-act="archive-list">${ni('eye')}Show saved scans</button>
-        </div>
-        <div id="archive-list" aria-live="polite"></div>
-      </section>
-      <div class="invoice-planned">${ni('receipt')}Saved Invoices · Pending ${ni('layers')}Bulk Import · Pending</div>
-    </div>`;
+        <div class="item-head"><h2 class="grow">${ni('folder')}Saved invoices</h2>
+          <button type="button" class="b" data-act="archive-list">Refresh</button></div>
+        <label class="fld"><input id="invoice-search" type="search" aria-label="Search invoices" placeholder="Search by invoice number, customer or date"></label>
+        <div id="archive-list" aria-live="polite">Loading…</div>
+      </section></div>`;
   }
 
-  const vProjects = () => moduleShell([
-    ['Project List', 'Private working projects will appear here.'],
-    ['New Project', 'Project creation is pending.'],
-    ['Measurements', 'Window and door measurement fields are pending.'],
-  ]);
+  const vProjects = () => `<div class="module-grid billing project-board">
+    <section class="card invoice-start">
+      <img src="/img/logo-light.png" alt="${esc(site.company.name)}">
+      <h2>New project</h2><p>Private projects for window and door installations.</p>
+      <button class="b" disabled>${ni('plus')}New project · Pending</button>
+    </section>
+    <section class="card"><h2>${ni('grid')}Measurements</h2>
+      <div class="measure-types">${['Windows', 'Doors'].map((name,i) => `<div><img src="/img/tile-${i ? 'doors' : 'windows'}.jpg" alt=""><strong>${name}</strong></div>`).join('')}</div>
+      <small class="muted">Measurement entry pending</small>
+    </section>
+    <section class="card scan-archive"><h2>${ni('folder')}Project list</h2><p class="empty">Project storage pending</p></section>
+  </div>`;
 
   const browseField = (id, label, value, options) => `<label class="fld"><span class="lbl">${esc(label)}</span>${options
     ? `<select id="${id}">${options.map(([key, name]) => `<option value="${esc(key)}"${key === value ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select>`
@@ -1046,6 +1116,7 @@
     $('.top .prev-toggle').hidden = hidePreview;
     $('#save').hidden = !dirty && ['dash', ...Object.keys(privatePaths)].includes(tab);
     filterRows();
+    if (tab === 'invoices' && !invoice) loadRecords();
     requestAnimationFrame(fitPreview);
     scrollTo(0, y);
     lastCard = null;
@@ -1233,7 +1304,9 @@
   });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'invoice-search') return showRecords();
     if (invoice && el.closest('#invoice-form')) {
+      invoiceChanged = true;
       if (el.dataset.invoice) invoice[el.dataset.invoice] = el.value;
       if (el.dataset.invoiceDescription !== undefined) invoice.rows[el.dataset.invoiceDescription].description = el.value;
       if (el.dataset.invoicePrice !== undefined) {
@@ -1297,22 +1370,34 @@
         renderEditor();
         $('[data-act="edit-language"][aria-pressed=true]').focus();
         break;
-      case 'archive-list':
+      case 'archive-list': await loadRecords(); break;
+      case 'invoice-delete': {
+        const item = invoiceRecords.find(entry => entry.id === b.dataset.id);
+        if (item) confirmDeletion(item);
+        break;
+      }
+      case 'invoice-read': {
         try {
-          const list = await api('/api/admin/scans');
-          if ($('#archive-list')) $('#archive-list').innerHTML = list.items.map(item => `<p><a href="/api/admin/scans/${esc(item.id)}" target="_blank" rel="noopener">${ni('receipt')}${esc(item.reference)}${ni('ext')}</a></p>`).join('') || 'No scans saved yet.';
+          const saved = await api('/api/admin/invoices/' + b.dataset.id);
+          if (!b.isConnected) break;
+          invoice = saved;
+          invoiceChanged = false;
+          renderEditor();
+          scrollTo(0, 0);
         } catch (error) { toast(error.message, 'err'); }
         break;
+      }
       case 'invoice-open':
         invoice = { number: '', tax: '', date: '', customer: '', email: '', rows: [invoiceRow()] };
         renderEditor();
         $('[data-invoice="number"]').focus();
         break;
       case 'invoice-back':
-        if (Object.entries(invoice).some(([field, value]) => field !== 'rows' && value) || invoice.rows.some((row) => row.description || row.price)) {
+        if (invoiceChanged) {
           if (!confirm('Close this invoice and discard the current draft?')) break;
         }
         invoice = null;
+        invoiceChanged = false;
         renderEditor();
         break;
       case 'invoice-add':
@@ -1660,7 +1745,7 @@
         f.reset();
         if (f.isConnected) renderEditor();
         toast('Invoice archived.', 'ok');
-        $('[data-act="archive-list"]')?.click();
+
       } catch (error) { toast(error.message, 'err'); }
       finally { button.disabled = false; }
     }
@@ -1668,6 +1753,22 @@
       e.preventDefault();
       if (!invoice.number.trim() || !invoice.customer.trim() || invoice.rows.some((row) => !row.description.trim())) {
         return toast('Enter the invoice number, customer name and every line description.', 'err');
+      }
+      if (e.submitter?.value === 'save') {
+        const form = e.target;
+        const draft = invoice;
+        form.inert = true;
+        try {
+          await api('/api/admin/invoices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(draft) });
+          if (invoice === draft) {
+            invoiceChanged = false;
+            invoice = null;
+            if (tab === 'invoices') renderEditor();
+          }
+          toast('Invoice saved.', 'ok');
+        } catch (error) { toast(error.message, 'err'); }
+        finally { form.inert = false; }
+        return;
       }
       const printable = document.createElement('div');
       printable.className = 'inv-print';
@@ -1731,7 +1832,7 @@
   addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data && e.data.type === 'preview-ready') { previewReady = true; sendPreview(); previewGo(pvPending || pvTarget()); pvPending = ''; }
   });
-  addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', (e) => { if (dirty || invoiceChanged) { e.preventDefault(); e.returnValue = ''; } });
   addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && site) { e.preventDefault(); save(); } });
 
   async function boot() {

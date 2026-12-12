@@ -707,18 +707,62 @@ async function handleAdminApi(req, env, url, path) {
     const signature = Array.from(bytes.slice(0,8)).join(',');
     const type = signature.startsWith('255,216,255,') ? 'image/jpeg' : signature === '137,80,78,71,13,10,26,10' ? 'image/png' : signature.startsWith('37,80,68,70,45,') ? 'application/pdf' : '';
     if (!type) return json({error:'Choose a JPEG, PNG or PDF'},415);
-    await env.KV.put('invoice-scan:'+crypto.randomUUID(),bytes,{metadata:{reference,type}});
+    await env.KV.put('invoice-scan:'+crypto.randomUUID(),bytes,{metadata:{reference,type,saved:Date.now()}});
     return json({ok:true},201);
   }
-  if (path === '/api/admin/scans' && method === 'GET') {
+  const collection = path === '/api/admin/invoices' ? 'invoice:' : path === '/api/admin/scans' ? 'invoice-scan:' : '';
+  const privateHeaders = { 'cache-control': 'private, no-store' };
+  if (collection && method === 'GET') {
     const items = [];
     let cursor;
     do {
-      const page = await env.KV.list({prefix:'invoice-scan:',cursor});
-      for (const key of page.keys) items.push({id:key.name.slice(13),reference:key.metadata.reference});
+      const page = await env.KV.list({ prefix: collection, cursor });
+      for (const key of page.keys) items.push({ id: key.name.slice(collection.length), ...key.metadata });
       cursor = page.list_complete ? undefined : page.cursor;
     } while (cursor);
-    return json({items},200,{'cache-control':'private, no-store'});
+    items.sort((a, b) => (b.saved || 0) - (a.saved || 0));
+    return json({ items }, 200, privateHeaders);
+  }
+  if (path === '/api/admin/invoices' && method === 'POST') {
+    const data = await req.json().catch(() => null);
+    const valid = (value, limit) => typeof value === 'string' && value.length <= limit;
+    if (!data || !['number','customer','tax','email'].every(k => valid(data[k], 160)) ||
+        !data.number.trim() || !data.customer.trim() || (data.email && !EMAIL_RE.test(data.email)) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date)) ||
+        new Date(data.date).toISOString().slice(0, 10) !== data.date ||
+        !Array.isArray(data.rows) || !data.rows.length || data.rows.length > 200 ||
+        !data.rows.every(row => valid(row?.description, 600) && row.description.trim() &&
+          valid(row.price, 10) && /^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(row.price))) {
+      return json({ error: 'Check the reference, customer, date and prices. Maximum 200 lines.' }, 400);
+    }
+    const { number, customer, date, tax, email } = data;
+    const rows = data.rows.map(({ description, price }) => ({ description, price }));
+    const total = rows.reduce((sum, row) => sum + Math.round(Number(row.price) * 100), 0);
+    const record = JSON.stringify({ number, customer, date, tax, email, rows });
+    const id = await sha256hex(record);
+    const key = 'invoice:' + id;
+    if (!(await env.KV.get(key))) {
+      const { phone, email: contact, name } = (await getSite(env)).company;
+      const snapshot = { ...JSON.parse(record), company: { phone, email: contact, name } };
+      const metadata = { reference: number, customer, date, total, saved: Date.now() };
+      await env.KV.put(key, JSON.stringify(snapshot), { metadata });
+    }
+    return json({ id }, 200, privateHeaders);
+  }
+  const documentRoute = /^\/api\/admin\/(invoices|scans)\/([a-f0-9-]+)$/.exec(path);
+  if (documentRoute) {
+    const [, kind, id] = documentRoute;
+    const isInvoice = kind === 'invoices';
+    if (!(isInvoice ? /^[a-f0-9]{64}$/ : /^[a-f0-9-]{36}$/).test(id)) return json({ error: 'Invalid ID' }, 400);
+    const key = (isInvoice ? 'invoice:' : 'invoice-scan:') + id;
+    if (method === 'DELETE') {
+      await env.KV.delete(key);
+      return json({ ok: true }, 200, privateHeaders);
+    }
+    if (isInvoice && method === 'GET') {
+      const record = await env.KV.get(key, 'json');
+      return record ? json(record, 200, privateHeaders) : json({ error: 'Invoice not found' }, 404);
+    }
   }
   if (path.startsWith('/api/admin/scans/') && method === 'GET') {
     const id = path.slice('/api/admin/scans/'.length);
