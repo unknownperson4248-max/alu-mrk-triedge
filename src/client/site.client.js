@@ -2320,7 +2320,7 @@
     if (!list.length) return '';
     const card = (system) => `<a class="srl-card" href="#${esc(system.slug)}">
       <img src="${esc(src(system.image))}" alt="" loading="lazy" decoding="async">
-      <span class="srl-t"><b>${esc(t(system.name))}</b></span></a>`;
+      <span class="srl-t"><b>${esc(t(system.name))}</b>${icon("arrow")}</span></a>`;
     return `<section class="srl" id="tz-systems"><div class="wrap">
       <div class="srl-head"><h2>${u('m_systems')}</h2></div>
       <div class="home-system-grid" id="system-tiles">${list.slice(0,homeTileLimit).map(card).join('')}</div>
@@ -2718,7 +2718,15 @@
   function syncPanels() {
     const m = $('#mnav'), g = $('#mega'), s = $('#srch');
     if (!m) return;
+    const opening = panel === 'menu' && !m.classList.contains('open');
+    if (panel !== 'menu' && m.contains(document.activeElement)) $('#burger').focus({ preventScroll: true });
+    m.inert = panel !== 'menu';
     m.classList.toggle('open', panel === 'menu');
+    if (opening) {
+      m.scrollTop = 0;
+      // Focus a link, never the search input, so touch keyboards stay closed.
+      m.querySelector('.mnav-main a')?.focus({ preventScroll: true });
+    }
     m.setAttribute('aria-hidden', String(panel !== 'menu'));
     $('#burger').setAttribute('aria-expanded', String(panel === 'menu'));
     if (g) g.hidden = panel !== 'mega';

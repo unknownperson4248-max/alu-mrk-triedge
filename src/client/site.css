@@ -3301,3 +3301,92 @@ html.skin-glass .intro-a h1 span { color:inherit; background:none; }
 @media(max-width:760px){
   .hz.still .hz2-cta a{padding-inline:14px}
 }
+
+/* Still hero: protect the photo and group the two actions at its lower edge. */
+.hz.still.go .hz-shade {
+  background: linear-gradient(180deg,#07101955,transparent 28%),
+              linear-gradient(0deg,#07101999,transparent 42%);
+}
+.hz.still .hz2-cta {
+  display:flex; gap:5px; padding:5px; max-width:100%;
+  border:1px solid #ffffff50; border-radius:17px;
+  background:rgba(12,21,26,.76); box-shadow:0 10px 32px #0003;
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+.hz.still .hz2-cta a {
+  justify-content:center; border-radius:12px; height:auto; min-height:46px;
+  padding:10px clamp(14px,1.5vw,24px); text-align:center; line-height:1.25;
+}
+.hz.still .hz2-ghost { border:0; background:none; backdrop-filter:none; }
+.hz.still .hz2-ghost:is(:hover,:focus-visible) { background:#ffffff22; }
+@media(max-width:480px) {
+  .hz.still .hz2-cta { flex-direction:column; align-items:stretch; }
+  .hz.still .hz2-cta a { min-height:44px; font-size:14px; }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .hz.still { min-height:320px; }
+  .hz.still .hz-t.hz2 { bottom:20px; right:94px; }
+}
+
+/* Aluminium systems: keep every category photo and give long names room. */
+#tz-systems .srl-head, #products .proj-head { border-inline-start:3px solid var(--accent); padding-inline-start:16px; }
+#system-tiles { gap:clamp(9px,1.2vw,20px); }
+#system-tiles .srl-card { border-radius:12px; isolation:isolate; }
+#system-tiles .srl-card::after {
+  background:linear-gradient(0deg,#040c12e6,rgba(4,12,18,.48) 28%,transparent 72%);
+}
+#system-tiles .srl-t {
+  inset:auto clamp(12px,1.4vw,24px) clamp(13px,1.5vw,24px);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+#system-tiles .srl-t b { color:white; text-wrap:balance; overflow-wrap:anywhere; }
+#system-tiles .srl-t .ic {
+  width:32px; height:32px; padding:7px; color:white; border:1px solid #ffffff80;
+  border-radius:50%; flex:none; transform:rotate(-45deg);
+}
+#tz-systems .collection-link {
+  margin:20px auto 0; width:fit-content; padding:0 22px;
+  border:1px solid var(--line); border-radius:10px; color:var(--ink);
+}
+#tz-systems .collection-link::before { content:none; }
+#products .pcat { border-radius:12px; min-width:0; }
+#products .pcat-m { line-height:1.55; overflow-wrap:anywhere; }
+#products .pcat-h { text-wrap:balance; overflow-wrap:anywhere; }
+#products .pcat-art { aspect-ratio:16/10; }
+@media(max-width:700px) {
+  #system-tiles .srl-card { aspect-ratio:1.08; min-height:142px; }
+  #system-tiles .srl-t .ic { display:none; }
+  #system-tiles .srl-card::after { background:linear-gradient(0deg,#040c12eb,transparent 94%); }
+  #tz-systems .collection-link { width:100%; margin-top:12px; }
+}
+@media(hover:hover) {
+  #system-tiles .srl-card:hover .ic { background:white; color:#152128; transform:none; }
+  #tz-systems .collection-link:hover, #products .pcat:hover { border-color:var(--accent); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #system-tiles .srl-t .ic { transition:transform .28s, background .28s, color .28s; }
+  .hz.still.go .hz2-cta { animation:rise .45s var(--ease-out) both; }
+}
+
+/* Mobile drawer: keep search available while browsing long model lists. */
+@media(max-width:1180px) {
+  html #mnav {
+    overflow-y:auto; overscroll-behavior:contain; scroll-padding-top:80px;
+    background:rgba(20,29,35,.95)!important; border-radius:20px; padding-top:0;
+  }
+  #mnav .mnav-search { position:sticky; top:0; z-index:3; padding-block:14px; background:#151e24; }
+  #mnav .mnav-search input { font-size:16px; }
+  #mnav .mnav-main>li { border-bottom:1px solid #ffffff1a; }
+  #mnav .mnav-main>li>a, #mnav .acc { min-height:50px; color:#fff; }
+  #mnav .acc[aria-expanded=true] { background:#ffffff14; box-shadow:inset 3px 0 var(--accent); }
+  #mnav .acc-panel ul { margin-left:26px; padding-left:18px; }
+  #mnav .acc-panel a::before { left:-12px; }
+  #mnav.searching .mnav-search { position:static; }
+  #mnav .acc-panel a { align-items:center; min-height:44px; color:#f1f5f7; }
+  #mnav .acc-panel:not(.open) { visibility:hidden; }
+  #mnav :focus-visible { outline:2px solid white; outline-offset:-3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #system-tiles img, #mnav, #mnav *, .hz.still .hz2-cta * { transition:none!important; animation:none!important; }
+  #system-tiles .srl-card:hover img { transform:none; }
+}
