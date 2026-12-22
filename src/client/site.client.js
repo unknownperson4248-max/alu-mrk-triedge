@@ -1,7 +1,33 @@
 /* Alu MRK TriEdge — public site script. Renders everything from window.SITE (saved by the admin panel). */
 (() => {
   'use strict';
-  let S = window.SITE;
+  let S = publicSite(window.SITE);
+
+  function aluminiumText(value) {
+    return value
+      .replace(/\bMUSKITA systems\b/gi, 'Aluminium Systems')
+      .replace(/Συστήματα MUSKITA/gi, 'Συστήματα αλουμινίου')
+      .replace(/ MUSKITA has anodised aluminium since 1965\.| Η MUSKITA ανοδιώνει αλουμίνιο από το 1965\./gi, '')
+      .replace(/ (?:της|η) MUSKITA\b|,? MUSKITA &(?= )|\bMUSKITA['’]s +/gi, (match) => /^M/i.test(match) ? 'Our ' : '')
+      .replace(/\bMUSKITA\b[ \t]*/gi, '').trim();
+  }
+
+  function publicSite(site) {
+    // Keep references and asset URLs intact while cleaning the text shown to customers.
+    const referenceKeys = new Set(['source', 'id', 'slug', 'u', 'image', 'gallery']);
+    function clean(value, key) {
+      if (referenceKeys.has(key)) return value;
+      if (typeof value === 'string') {
+        return /muskita/i.test(value) && !/https?:\/\//i.test(value) ? aluminiumText(value) : value;
+      }
+      if (Array.isArray(value)) return value.map((item) => clean(item, key));
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([field, item]) => [field, clean(item, field)]));
+      }
+      return value;
+    }
+    return clean(site);
+  }
   const PREVIEW = new URLSearchParams(location.search).has('preview');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = () => matchMedia('(max-width: 1100px)').matches;
@@ -29,8 +55,8 @@
       main_menu: 'Main menu', m_systems: 'Aluminium Systems', m_engineering: 'Engineering & Quality', m_about: 'About Us', m_contact: 'Contact', view_all: 'View all systems',
       call: 'Call', leadership: 'Leadership',
       ask_price: 'Ask the price', ask_wa_msg: 'Hello {c}, I would like the price for this:', wa_note: 'Opens WhatsApp with the message ready. You only need to press send.',
-      products: 'Profile Systems', m_products: 'Profile Systems', prod_eyebrow: 'Profile Systems', view_all_prof: 'View all profile systems', prod_title: 'Our profile models', prod_sub: 'We fabricate and install these aluminium profile systems to measure. Profiles are supplied by MUSKITA.', prod_maker: 'Profile manufacturer: MUSKITA',
-      details: 'Details', cart: 'Cart', cart_add: 'Add to cart', cart_added: '{m} added to your cart', acct: 'My account', acct_login: 'Log in', acct_reg: 'Create account', acct_out: 'Log out', acct_name: 'Full name', acct_email: 'Email', acct_phone: 'Phone (with country code)', acct_pw: 'Password (8+ characters)', acct_hi: 'Hello, {n}', acct_reqs: 'My requests', acct_none: 'No requests yet. Add products to your cart and send a request.', acct_err: 'Wrong email or password.', acct_exists: 'This email already has an account. Log in instead.', acct_inv: 'Please fill in your name, a valid email and a password of 8+ characters.', acct_many: 'Too many tries. Please wait an hour.', acct_why: 'Log in to keep your details filled in and see your requests.', m_alsys: 'MUSKITA Systems', al_h1: 'Aluminium Systems', alsys_eyebrow: 'MUSKITA systems we fabricate & install', alsys_sub: 'Ten families of MUSKITA aluminium systems, from minimal sliding glass walls to fences and pergolas. Choose a system to see its models and technical data.', alsys_all: 'All MUSKITA systems', al_products: 'models', al_product1: 'model', al_versions: 'Versions', al_order: 'Values in order:', al_more: 'More in this system', al_ask: 'Ask about this system', al_tag: 'Aluminium system', add_quote: 'Add to quotation', added_quote: 'Added to your quotation', tech_data: 'Technical data', tech_source: 'Source: MUSKITA product information. Values vary by version and configuration; we confirm the exact figures for your project.', tech_on_request: 'Technical details on request.', colours: 'Colours & finishes', all_products: 'All models',
+      products: 'Profile Systems', m_products: 'Profile Systems', prod_eyebrow: 'Profile Systems', view_all_prof: 'View all profile systems', prod_title: 'Our profile models', prod_sub: 'We fabricate and install these aluminium profile systems to measure.',
+      details: 'Details', cart: 'Cart', cart_add: 'Add to cart', cart_added: '{m} added to your cart', acct: 'My account', acct_login: 'Log in', acct_reg: 'Create account', acct_out: 'Log out', acct_name: 'Full name', acct_email: 'Email', acct_phone: 'Phone (with country code)', acct_pw: 'Password (8+ characters)', acct_hi: 'Hello, {n}', acct_reqs: 'My requests', acct_none: 'No requests yet. Add products to your cart and send a request.', acct_err: 'Wrong email or password.', acct_exists: 'This email already has an account. Log in instead.', acct_inv: 'Please fill in your name, a valid email and a password of 8+ characters.', acct_many: 'Too many tries. Please wait an hour.', acct_why: 'Log in to keep your details filled in and see your requests.', m_alsys: 'Aluminium Systems', al_h1: 'Aluminium Systems', alsys_eyebrow: 'Aluminium systems we fabricate & install', alsys_sub: 'Explore our aluminium systems, from minimal sliding glass walls to fences and pergolas. Choose a system to see its models and technical data.', alsys_all: 'All aluminium systems', al_products: 'models', al_product1: 'model', al_versions: 'Versions', al_order: 'Values in order:', al_more: 'More in this system', al_ask: 'Ask about this system', al_tag: 'Aluminium system', add_quote: 'Add to quotation', added_quote: 'Added to your quotation', tech_data: 'Technical data', tech_source: 'Values vary by version and configuration; we confirm the exact figures for your project.', tech_on_request: 'Technical details on request.', colours: 'Colours & finishes', all_products: 'All models',
       qb_title: 'Request a quotation', qb_sub: 'Add every door, window or system you need. We review the measurements and send you a written quotation.',
       qb_step1: 'Products', qb_step2: 'Details', qb_step3: 'Review', qb_product: 'Product {n}', qb_edit_product: 'Edit product {n}',
       qb_cat: 'Product category', qb_model: 'Model', qb_model_other: 'Other / not sure', qb_choose: 'Choose…', qb_width: 'Width (mm)', qb_height: 'Height (mm)', qb_qty: 'Quantity',
@@ -72,7 +98,7 @@
       band_title: 'Let’s build something great together', band_body: 'Get a free consultation and quote today.', contact_us: 'Contact us', quick_links: 'Quick links', follow: 'Follow us', contact_info: 'Contact info',
       search_ph: 'Search, e.g. sliding doors', no_results: 'No results for “{q}”.', popular: 'Popular searches', chips: ['Sliding', 'Windows', 'Doors', 'Folding', 'Glass'],
       hero_eyebrow: 'Windows · Doors · Glass', explore_systems: 'Explore our products', watch: 'Watch video',
-      discover: 'Discover more', privacy_l: 'Privacy notice', privacy_upd: 'Last updated', privacy_read: 'Read our privacy notice', model1: 'model', models: 'models', view_models: 'View models', choose_model: 'Choose a model to see its details or add it to your quotation.', pg_sys_b: 'Windows, doors, sliding systems, glass and more. Pick a system to see how it works.', pg_prod_h: 'Discover our profile systems', pg_gal_h: 'Projects we have completed', ab_title: 'About us', ab_more: 'More about us', ab_values: 'What we stand for', ab_how: 'How we work', ab_how_sub: 'One team from the first measurement to the final seal.', ab_s1: 'Measure', ab_s1b: 'We visit, survey and measure every opening on site.', ab_s2: 'Design', ab_s2b: 'We choose the right system, glass and finish with you.', ab_s3: 'Fabricate', ab_s3b: 'Your windows and doors are made to measure.', ab_s4: 'Install', ab_s4b: 'Our own team installs and seals everything.', ab_partner: 'Our profiles', ab_partner_b: 'We work with aluminium profile systems supplied by MUSKITA.', ab_partner_l: 'See the profile systems', ab_cta_b: 'Tell us about your project and get a written quotation.', about_eyebrow: 'About', survey: 'Book a free site survey', systems_eyebrow: 'Aluminium systems', explore: 'Explore system',
+      discover: 'Discover more', privacy_l: 'Privacy notice', privacy_upd: 'Last updated', privacy_read: 'Read our privacy notice', model1: 'model', models: 'models', view_models: 'View models', choose_model: 'Choose a model to see its details or add it to your quotation.', pg_sys_b: 'Windows, doors, sliding systems, glass and more. Pick a system to see how it works.', pg_prod_h: 'Discover our profile systems', pg_gal_h: 'Projects we have completed', ab_title: 'About us', ab_more: 'More about us', ab_values: 'What we stand for', ab_how: 'How we work', ab_how_sub: 'One team from the first measurement to the final seal.', ab_s1: 'Measure', ab_s1b: 'We visit, survey and measure every opening on site.', ab_s2: 'Design', ab_s2b: 'We choose the right system, glass and finish with you.', ab_s3: 'Fabricate', ab_s3b: 'Your windows and doors are made to measure.', ab_s4: 'Install', ab_s4b: 'Our own team installs and seals everything.', ab_partner: 'Our profiles', ab_partner_b: 'Explore the aluminium profiles we use.', ab_partner_l: 'See the profile systems', ab_cta_b: 'Tell us about your project and get a written quotation.', about_eyebrow: 'About', survey: 'Book a free site survey', systems_eyebrow: 'Aluminium systems', explore: 'Explore system',
       all_systems: 'All systems', system_n: 'System {n} / {t}', overview: 'Overview', features: 'Features', specs: 'Specifications',
       config: 'Configurator', gallery: 'Gallery', related: 'Related systems', applications: 'Applications',
       on_request: 'On request', specs_note: 'Values depend on the size and design of each project. Ask us for the technical sheet.',
@@ -99,8 +125,8 @@
       main_menu: 'Κύριο μενού', m_systems: 'Συστήματα αλουμινίου', m_engineering: 'Τεχνολογία & ποιότητα', m_about: 'Η εταιρεία', m_contact: 'Επικοινωνία', view_all: 'Όλα τα συστήματα',
       call: 'Κλήση', leadership: 'Διοίκηση',
       ask_price: 'Ρωτήστε τιμή', ask_wa_msg: 'Γεια σας, θα ήθελα την τιμή για αυτό:', wa_note: 'Ανοίγει το WhatsApp με έτοιμο μήνυμα. Πατήστε μόνο αποστολή.',
-      products: 'Συστήματα προφίλ', m_products: 'Συστήματα προφίλ', prod_eyebrow: 'Συστήματα προφίλ', view_all_prof: 'Όλα τα συστήματα προφίλ', prod_title: 'Τα μοντέλα προφίλ μας', prod_sub: 'Κατασκευάζουμε και τοποθετούμε αυτά τα συστήματα προφίλ αλουμινίου στα μέτρα σας. Τα προφίλ προμηθεύει η MUSKITA.', prod_maker: 'Κατασκευαστής προφίλ: MUSKITA',
-      details: 'Λεπτομέρειες', cart: 'Καλάθι', cart_add: 'Στο καλάθι', cart_added: 'Το {m} μπήκε στο καλάθι σας', acct: 'Ο λογαριασμός μου', acct_login: 'Σύνδεση', acct_reg: 'Νέος λογαριασμός', acct_out: 'Αποσύνδεση', acct_name: 'Ονοματεπώνυμο', acct_email: 'Email', acct_phone: 'Τηλέφωνο (με κωδικό χώρας)', acct_pw: 'Κωδικός (8+ χαρακτήρες)', acct_hi: 'Γεια σας, {n}', acct_reqs: 'Τα αιτήματά μου', acct_none: 'Δεν υπάρχουν αιτήματα ακόμη. Βάλτε προϊόντα στο καλάθι και στείλτε αίτημα.', acct_err: 'Λάθος email ή κωδικός.', acct_exists: 'Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε.', acct_inv: 'Συμπληρώστε όνομα, σωστό email και κωδικό 8+ χαρακτήρων.', acct_many: 'Πολλές προσπάθειες. Δοκιμάστε σε μία ώρα.', acct_why: 'Συνδεθείτε για να μένουν συμπληρωμένα τα στοιχεία σας και να βλέπετε τα αιτήματά σας.', m_alsys: 'Συστήματα MUSKITA', al_h1: 'Συστήματα αλουμινίου', alsys_eyebrow: 'Συστήματα MUSKITA που κατασκευάζουμε & τοποθετούμε', alsys_sub: 'Δέκα οικογένειες συστημάτων αλουμινίου MUSKITA, από minimal συρόμενα υαλοστάσια έως περιφράξεις και πέργκολες. Επιλέξτε σύστημα για να δείτε τα μοντέλα και τα τεχνικά στοιχεία.', alsys_all: 'Όλα τα συστήματα MUSKITA', al_products: 'μοντέλα', al_product1: 'μοντέλο', al_versions: 'Εκδόσεις', al_order: 'Τιμές με τη σειρά:', al_more: 'Περισσότερα σε αυτό το σύστημα', al_ask: 'Ρωτήστε για αυτό το σύστημα', al_tag: 'Σύστημα αλουμινίου', add_quote: 'Προσθήκη στην προσφορά', added_quote: 'Προστέθηκε στην προσφορά σας', tech_data: 'Τεχνικά στοιχεία', tech_source: 'Πηγή: στοιχεία προϊόντος MUSKITA. Οι τιμές διαφέρουν ανά έκδοση και διαμόρφωση· επιβεβαιώνουμε τα ακριβή στοιχεία για το έργο σας.', tech_on_request: 'Τεχνικά στοιχεία κατόπιν αιτήματος.', colours: 'Χρώματα & φινιρίσματα', all_products: 'Όλα τα μοντέλα',
+      products: 'Συστήματα προφίλ', m_products: 'Συστήματα προφίλ', prod_eyebrow: 'Συστήματα προφίλ', view_all_prof: 'Όλα τα συστήματα προφίλ', prod_title: 'Τα μοντέλα προφίλ μας', prod_sub: 'Κατασκευάζουμε και τοποθετούμε αυτά τα συστήματα προφίλ αλουμινίου στα μέτρα σας.',
+      details: 'Λεπτομέρειες', cart: 'Καλάθι', cart_add: 'Στο καλάθι', cart_added: 'Το {m} μπήκε στο καλάθι σας', acct: 'Ο λογαριασμός μου', acct_login: 'Σύνδεση', acct_reg: 'Νέος λογαριασμός', acct_out: 'Αποσύνδεση', acct_name: 'Ονοματεπώνυμο', acct_email: 'Email', acct_phone: 'Τηλέφωνο (με κωδικό χώρας)', acct_pw: 'Κωδικός (8+ χαρακτήρες)', acct_hi: 'Γεια σας, {n}', acct_reqs: 'Τα αιτήματά μου', acct_none: 'Δεν υπάρχουν αιτήματα ακόμη. Βάλτε προϊόντα στο καλάθι και στείλτε αίτημα.', acct_err: 'Λάθος email ή κωδικός.', acct_exists: 'Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε.', acct_inv: 'Συμπληρώστε όνομα, σωστό email και κωδικό 8+ χαρακτήρων.', acct_many: 'Πολλές προσπάθειες. Δοκιμάστε σε μία ώρα.', acct_why: 'Συνδεθείτε για να μένουν συμπληρωμένα τα στοιχεία σας και να βλέπετε τα αιτήματά σας.', m_alsys: 'Συστήματα αλουμινίου', al_h1: 'Συστήματα αλουμινίου', alsys_eyebrow: 'Συστήματα αλουμινίου που κατασκευάζουμε & τοποθετούμε', alsys_sub: 'Δείτε τα συστήματα αλουμινίου μας, από minimal συρόμενα υαλοστάσια έως περιφράξεις και πέργκολες. Επιλέξτε σύστημα για να δείτε τα μοντέλα και τα τεχνικά στοιχεία.', alsys_all: 'Όλα τα συστήματα αλουμινίου', al_products: 'μοντέλα', al_product1: 'μοντέλο', al_versions: 'Εκδόσεις', al_order: 'Τιμές με τη σειρά:', al_more: 'Περισσότερα σε αυτό το σύστημα', al_ask: 'Ρωτήστε για αυτό το σύστημα', al_tag: 'Σύστημα αλουμινίου', add_quote: 'Προσθήκη στην προσφορά', added_quote: 'Προστέθηκε στην προσφορά σας', tech_data: 'Τεχνικά στοιχεία', tech_source: 'Οι τιμές διαφέρουν ανά έκδοση και διαμόρφωση· επιβεβαιώνουμε τα ακριβή στοιχεία για το έργο σας.', tech_on_request: 'Τεχνικά στοιχεία κατόπιν αιτήματος.', colours: 'Χρώματα & φινιρίσματα', all_products: 'Όλα τα μοντέλα',
       qb_title: 'Ζητήστε προσφορά', qb_sub: 'Προσθέστε κάθε πόρτα, παράθυρο ή σύστημα που χρειάζεστε. Ελέγχουμε τις διαστάσεις και σας στέλνουμε γραπτή προσφορά.',
       qb_step1: 'Προϊόντα', qb_step2: 'Στοιχεία', qb_step3: 'Έλεγχος', qb_product: 'Προϊόν {n}', qb_edit_product: 'Επεξεργασία προϊόντος {n}',
       qb_cat: 'Κατηγορία προϊόντος', qb_model: 'Μοντέλο', qb_model_other: 'Άλλο / δεν είμαι σίγουρος', qb_choose: 'Επιλέξτε…', qb_width: 'Πλάτος (mm)', qb_height: 'Ύψος (mm)', qb_qty: 'Ποσότητα',
@@ -142,7 +168,7 @@
       band_title: 'Ας φτιάξουμε κάτι σπουδαίο μαζί', band_body: 'Ζητήστε δωρεάν συμβουλή και προσφορά σήμερα.', contact_us: 'Επικοινωνία', quick_links: 'Σύνδεσμοι', follow: 'Ακολουθήστε μας', contact_info: 'Στοιχεία επικοινωνίας',
       search_ph: 'Αναζήτηση, π.χ. συρόμενες πόρτες', no_results: 'Δεν βρέθηκαν αποτελέσματα για «{q}».', popular: 'Δημοφιλείς αναζητήσεις', chips: ['Συρόμενα', 'Παράθυρα', 'Πόρτες', 'Πτυσσόμενα', 'Γυαλί'],
       hero_eyebrow: 'Παράθυρα · Πόρτες · Γυαλί', explore_systems: 'Δείτε τα προϊόντα μας', watch: 'Δείτε το βίντεο',
-      discover: 'Δείτε περισσότερα', privacy_l: 'Πολιτική απορρήτου', privacy_upd: 'Τελευταία ενημέρωση', privacy_read: 'Διαβάστε την πολιτική απορρήτου', model1: 'μοντέλο', models: 'μοντέλα', view_models: 'Δείτε τα μοντέλα', choose_model: 'Επιλέξτε μοντέλο για να δείτε λεπτομέρειες ή να το προσθέσετε στην προσφορά σας.', pg_sys_b: 'Παράθυρα, πόρτες, συρόμενα, γυαλί και άλλα. Διαλέξτε ένα σύστημα για να δείτε πώς λειτουργεί.', pg_prod_h: 'Ανακαλύψτε τα συστήματα προφίλ μας', pg_gal_h: 'Έργα που έχουμε ολοκληρώσει', ab_title: 'Η εταιρεία', ab_more: 'Περισσότερα για εμάς', ab_values: 'Τι πρεσβεύουμε', ab_how: 'Πώς δουλεύουμε', ab_how_sub: 'Μία ομάδα από την πρώτη μέτρηση μέχρι την τελική σφράγιση.', ab_s1: 'Μέτρηση', ab_s1b: 'Επισκεπτόμαστε τον χώρο και μετράμε κάθε άνοιγμα.', ab_s2: 'Σχεδιασμός', ab_s2b: 'Επιλέγουμε μαζί σας σύστημα, γυαλί και φινίρισμα.', ab_s3: 'Κατασκευή', ab_s3b: 'Τα παράθυρα και οι πόρτες σας κατασκευάζονται στα μέτρα σας.', ab_s4: 'Τοποθέτηση', ab_s4b: 'Η δική μας ομάδα τοποθετεί και σφραγίζει τα πάντα.', ab_partner: 'Τα προφίλ μας', ab_partner_b: 'Συνεργαζόμαστε με συστήματα προφίλ αλουμινίου της MUSKITA.', ab_partner_l: 'Δείτε τα συστήματα προφίλ', ab_cta_b: 'Πείτε μας για το έργο σας και λάβετε γραπτή προσφορά.', about_eyebrow: 'Σχετικά με την', survey: 'Κλείστε δωρεάν αυτοψία', systems_eyebrow: 'Συστήματα αλουμινίου', explore: 'Δείτε το σύστημα',
+      discover: 'Δείτε περισσότερα', privacy_l: 'Πολιτική απορρήτου', privacy_upd: 'Τελευταία ενημέρωση', privacy_read: 'Διαβάστε την πολιτική απορρήτου', model1: 'μοντέλο', models: 'μοντέλα', view_models: 'Δείτε τα μοντέλα', choose_model: 'Επιλέξτε μοντέλο για να δείτε λεπτομέρειες ή να το προσθέσετε στην προσφορά σας.', pg_sys_b: 'Παράθυρα, πόρτες, συρόμενα, γυαλί και άλλα. Διαλέξτε ένα σύστημα για να δείτε πώς λειτουργεί.', pg_prod_h: 'Ανακαλύψτε τα συστήματα προφίλ μας', pg_gal_h: 'Έργα που έχουμε ολοκληρώσει', ab_title: 'Η εταιρεία', ab_more: 'Περισσότερα για εμάς', ab_values: 'Τι πρεσβεύουμε', ab_how: 'Πώς δουλεύουμε', ab_how_sub: 'Μία ομάδα από την πρώτη μέτρηση μέχρι την τελική σφράγιση.', ab_s1: 'Μέτρηση', ab_s1b: 'Επισκεπτόμαστε τον χώρο και μετράμε κάθε άνοιγμα.', ab_s2: 'Σχεδιασμός', ab_s2b: 'Επιλέγουμε μαζί σας σύστημα, γυαλί και φινίρισμα.', ab_s3: 'Κατασκευή', ab_s3b: 'Τα παράθυρα και οι πόρτες σας κατασκευάζονται στα μέτρα σας.', ab_s4: 'Τοποθέτηση', ab_s4b: 'Η δική μας ομάδα τοποθετεί και σφραγίζει τα πάντα.', ab_partner: 'Τα προφίλ μας', ab_partner_b: 'Δείτε τα προφίλ αλουμινίου που χρησιμοποιούμε.', ab_partner_l: 'Δείτε τα συστήματα προφίλ', ab_cta_b: 'Πείτε μας για το έργο σας και λάβετε γραπτή προσφορά.', about_eyebrow: 'Σχετικά με την', survey: 'Κλείστε δωρεάν αυτοψία', systems_eyebrow: 'Συστήματα αλουμινίου', explore: 'Δείτε το σύστημα',
       all_systems: 'Όλα τα συστήματα', system_n: 'Σύστημα {n} / {t}', overview: 'Επισκόπηση', features: 'Χαρακτηριστικά', specs: 'Τεχνικά στοιχεία',
       config: 'Διαμόρφωση', gallery: 'Φωτογραφίες', related: 'Σχετικά συστήματα', applications: 'Εφαρμογές',
       on_request: 'Κατόπιν αιτήματος', specs_note: 'Οι τιμές εξαρτώνται από το μέγεθος και τον σχεδιασμό κάθε έργου. Ζητήστε μας το τεχνικό φυλλάδιο.',
@@ -179,6 +205,7 @@
     remote: '<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/>',
     maximize: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    sound: '<path d="M4 10v4h4l4 4V6l-4 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
     thermo: '<path d="M10 4a2 2 0 1 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
     droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -265,7 +292,7 @@
   }
 
   function header() {
-    const c = S.company, list = sys();
+    const c = S.company, list = systemNavigation();
     const tb = [
       c.email ? `<a href="mailto:${esc(c.email)}">${icon('mail')}${esc(c.email)}</a>` : '',
       c.phone ? `<a href="${telLink()}">${icon('phone')}${esc(c.phone)}</a>` : '',
@@ -276,7 +303,7 @@
       <div class="wrap nav">
         <a class="brand" href="#top" aria-label="${esc(c.name)}"><img class="logo-l" src="/img/logo-light.png" alt="${esc(c.name)}" width="98" height="46"><img class="logo-d" src="/img/logo-dark.png" alt="" width="98" height="46"></a>
         <nav class="links" aria-label="Main">
-          <a href="#top" class="is-home">${u('home')}</a>
+          <a href="#top">${u('home')}</a>
           <button type="button" class="mega-btn" data-p="mega" aria-expanded="false" aria-controls="mega">${u('m_systems')}${icon('chev')}</button>
           ${prods().length ? `<button type="button" class="mega-btn" data-p="pmega" aria-expanded="false" aria-controls="pmega">${u('products')}${icon('chev')}</button>` : ''}<a href="#gallery">${u('m_projects')}</a><a href="#about-us">${u('m_about')}</a><a href="#contact">${u('contact')}</a>
         </nav>
@@ -288,12 +315,12 @@
         <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="${u('menu')}"><i><b></b><b></b><b></b></i></button>
       </div>
       <div class="mega" id="mega" hidden><div class="wrap mega-in">
-        <div class="mega-intro"><p class="eyebrow">${u('systems_eyebrow')}</p><h3>${esc(t(S.text.systemsTitle))}</h3><p>${esc(t(S.text.systemsSub))}</p><a class="arrow-link" href="#systems">${u('view_all')}${icon('arrow')}</a></div>
-        <ul class="mega-grid">${list.map((s, i) => `<li><a href="#${esc(s.slug)}"><img src="${esc(src(s.image))}" alt="" loading="lazy"><span><small>${pad(i + 1)}</small>${esc(t(s.name))}</span></a></li>`).join('')}</ul>
+        <div class="mega-intro"><h3>${u('m_alsys')}</h3><a class="arrow-link" href="#aluminium-systems">${u('view_all')}${icon('arrow')}</a></div>
+        <ul class="mega-grid">${list.map((system) => `<li><a href="#${esc(system.slug)}">${productPhoto(system)}<span>${esc(t(system.name))}</span></a></li>`).join('')}</ul>
       </div></div>
       ${prods().length ? `<div class="mega" id="pmega" hidden><div class="wrap mega-in">
         <div class="mega-intro"><p class="eyebrow">${u('prod_eyebrow')}</p><h3>${u('prod_title')}</h3><p>${u('prod_sub')}</p><a class="arrow-link" href="#products">${u('view_all_prof')}${icon('arrow')}</a></div>
-        <ul class="mega-grid">${prods().map((x) => `<li><a href="#${esc(x.id)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span><small>${esc(x.model)}</small>${esc(t(x.name))}</span></a></li>`).join('')}</ul>
+        <ul class="mega-grid">${prods().map((x) => `<li><a href="#${esc(x.id)}">${productPhoto(x)}<span><small>${esc(profileModelName(x))}</small>${esc(t(x.name))}</span></a></li>`).join('')}</ul>
       </div></div>` : ''}
       <div class="srch" id="srch" hidden><div class="wrap srch-in" data-search>${searchBox('sq-top')}</div></div>
     </header>
@@ -304,9 +331,9 @@
         <ul class="mnav-main">
           <li><a href="#top"><span><i class="mi">${icon('home')}</i>${u('home')}</span>${icon('right')}</a></li>
           <li><button type="button" class="acc" aria-expanded="false" aria-controls="acc-sys"><span><i class="mi">${icon('grid')}</i>${u('m_systems')}</span>${icon('chev')}</button>
-            <div class="acc-panel" id="acc-sys"><ul>${list.map((s, i) => `<li><a href="#${esc(s.slug)}"><small>${pad(i + 1)}</small>${esc(t(s.name))}</a></li>`).join('')}</ul></div></li>
+            <div class="acc-panel" id="acc-sys"><ul>${list.map((system) => `<li><a href="#${esc(system.slug)}">${esc(t(system.name))}</a></li>`).join('')}<li><a class="acc-all" href="#aluminium-systems">${u('view_all')}${icon('arrow')}</a></li></ul></div></li>
           ${prods().length ? `<li><button type="button" class="acc" aria-expanded="false" aria-controls="acc-prof"><span><i class="mi">${icon('layers')}</i>${u('m_products')}</span>${icon('chev')}</button>
-            <div class="acc-panel" id="acc-prof"><ul>${prods().map((x) => `<li><a href="#${esc(x.id)}">${esc(x.model)}</a></li>`).join('')}<li><a class="acc-all" href="#products">${u('view_all_prof')}${icon('arrow')}</a></li></ul></div></li>` : ''}
+            <div class="acc-panel" id="acc-prof"><ul>${prods().map((x) => `<li><a href="#${esc(x.id)}">${esc(profileModelName(x))}</a></li>`).join('')}<li><a class="acc-all" href="#products">${u('view_all_prof')}${icon('arrow')}</a></li></ul></div></li>` : ''}
           <li><a href="#gallery"><span><i class="mi">${icon('images')}</i>${u('m_projects')}</span>${icon('right')}</a></li>
           <li><a href="#reviews"><span><i class="mi">${icon('star')}</i>${u('reviews')}</span>${icon('right')}</a></li>
           <li><a href="#about-us"><span><i class="mi">${icon('users')}</i>${u('m_about')}</span>${icon('right')}</a></li>
@@ -345,6 +372,7 @@
       <div class="wrap hero-in">
         ${showText ? `<div class="hero-copy">
           <h1>${esc(t(S.text.heroTitle))}<span class="silver">${esc(t(S.text.heroAccent))}</span></h1>
+          <div class="hero-cta"><a class="btn btn-accent" href="#quote">${u('get_quote')}${icon('arrow')}</a></div>
         </div>
 ` : ''}
         ${many ? `<div class="hs-count"><b id="hs-n">01</b><span>/ ${pad(sl.length)}</span><i class="hs-bar"><i id="hs-fill"></i></i><span class="hs-mini"><button type="button" data-slide="-1" aria-label="Previous slide">${icon('back')}</button><button type="button" data-slide="1" aria-label="Next slide">${icon('arrow')}</button></span></div>` : ''}
@@ -376,6 +404,26 @@
   }
 
   /* ---------- aluminium profile systems (models) ---------- */
+  // Keep the stored model and ID for saved quotes, legacy lookups and Admin.
+  const profileModelNames = {
+    mu2000: 'MU2000', mu2075: 'MU2075', mu114: 'MU114',
+    mu27: 'MU27 Slim', mu3200: 'MU3200 Light Duty', mu3000: 'MU3000',
+  };
+  function profileModelName(product) {
+    const model = String(product.model || '').trim();
+    const canonical = profileModelNames[product.id];
+    if (!canonical) return model;
+    const sourcePath = String(product.source || '').match(/^https?:\/\/(?:www\.)?(?:muskita\.com\.cy|muskita\.tabsandspaces\.agency)\/product\/([a-z0-9-]+)\/?$/i)?.[1];
+    const expectedPath = { mu27: 'mu27-slim', mu3200: 'mu3200-light-duty' }[product.id] || product.id;
+    if (sourcePath === expectedPath) return canonical;
+    // Source-less MU114 and MU27 records have matching IDs and model labels.
+    return !product.source && ['mu114', 'mu27'].includes(product.id)
+      && model.replace(/\s/g, '').toLowerCase() === canonical.replace(/\s/g, '').toLowerCase()
+      ? canonical : model;
+  }
+  const aluminiumModelName = (product) => product.id === 'thea-minimal'
+    ? 'THÉA Minimal Aluminium Frames' : product.model || t(product.name);
+
   const prods = () => (S.products || []).filter((x) => x && x.visible !== false && x.model);
   const byProd = (id) => prods().find((x) => x.id === id);
   const pcat = (id) => { const c = (S.productCats || []).find((x) => x.id === id); return c ? t(c.name) : ''; };
@@ -406,108 +454,148 @@
       <section class="pg-body"><div class="wrap"><div class="prod-grid pg-grid rv-kids" id="prod-grid">${prodCards(g.list)}</div></div></section>
       ${footerMini()}`;
   }
+  function productPhotoUrl(path) {
+    if (!path) return '';
+    try {
+      const url = new URL(src(path), location.origin);
+      if (url.pathname.startsWith('//')) return '';
+      const ownedHost = ['alutriedge.com', 'www.alutriedge.com'].includes(url.hostname);
+      return url.origin === location.origin || (ownedHost && url.protocol === 'https:')
+        ? url.pathname + url.search : '';
+    } catch { return ''; }
+  }
+
+  const productGallery = (product) => [product.image, ...(product.gallery || [])]
+    .map(productPhotoUrl).filter(Boolean);
+
+  function productPhoto(product, alt = '') {
+    const url = productPhotoUrl(product.image);
+    const placeholder = `<span class="product-photo-empty" role="img" aria-label="${lang === 'el' ? 'Δεν υπάρχει φωτογραφία' : 'Product photo unavailable'}">${icon('images')}</span>`;
+    return url
+      ? `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" data-product-photo><template>${placeholder}</template>`
+      : placeholder;
+  }
+
+  document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-product-photo')) return;
+    const fallback = img.nextElementSibling;
+    if (!(fallback instanceof HTMLTemplateElement)) return;
+    const zoom = img.closest('[data-pzoom]');
+    if (zoom) {
+      zoom.removeAttribute('data-pzoom');
+      if (zoom instanceof HTMLButtonElement) zoom.disabled = true;
+    }
+    img.replaceWith(fallback.content);
+    fallback.remove();
+  }, true);
+
   function prodCards(only) {
     const L = only || prods().filter((x) => pf === 'all' || x.cat === pf);
     return L.map((x, i) => `<article class="prod" style="--i:${i}">
-      <a class="prod-img" href="#${esc(x.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span>${esc(pcat(x.cat))}</span></a>
-      <div class="prod-b"><p class="prod-m">${esc(x.model)}</p><h3><a href="#${esc(x.id)}">${esc(t(x.name))}</a></h3><p>${esc(t(x.short))}</p>
+      <a class="prod-img" href="#${esc(x.id)}" tabindex="-1" aria-hidden="true">${productPhoto(x)}<span>${esc(pcat(x.cat))}</span></a>
+      <div class="prod-b"><p class="prod-m">${esc(profileModelName(x))}</p><h3><a href="#${esc(x.id)}">${esc(t(x.name))}</a></h3><p>${esc(t(x.short))}</p>
       <div class="prod-acts"><a class="link-sm" href="#${esc(x.id)}">${u('details')}${icon('arrow')}</a><button type="button" class="btn btn-sm btn-accent" data-addq="${esc(x.id)}">${icon('file')}${u('add_quote')}</button></div></div>
     </article>`).join('');
   }
 
-  /* ---------- Aluminium Systems: MUSKITA catalogue (10 systems, their models, technical data) ---------- */
+  /* ---------- Aluminium Systems catalogue ---------- */
   const ALS = () => (S.aluSystems || []).filter((f) => (f.products || []).length);
-  const alSys = (id) => ALS().find((x) => x.id === id);
-  const alProd = (id) => { for (const s of ALS()) { const p = s.products.find((x) => x.id === id); if (p) return { s, p }; } return null; };
-  const AL_ART = {
-    pallet: [['fill', 'M60 106H340V126H60Z'], ['s', 'M60 106H340V126H60Z'], ['s', 'M60 134H340V154H60Z'], ['s', 'M72 154H112V196H72Z'], ['s', 'M180 154H220V196H180Z'], ['s', 'M288 154H328V196H288Z'], ['s', 'M60 196H340V212H60Z'], ['g', 'M40 236H360']],
-    ladder: [['s', 'M150 40L120 270'], ['s', 'M250 40L280 270'], ['g', 'M145 80H255'], ['g', 'M140 120H260'], ['g', 'M134 160H266'], ['g', 'M129 200H271'], ['g', 'M124 240H276'], ['s', 'M60 272H340']],
-    solar: [['fill', 'M70 200L150 90H350L270 200Z'], ['s', 'M70 200L150 90H350L270 200Z'], ['s', 'M110 145H310'], ['s', 'M137 200L217 90'], ['s', 'M203 200L283 90'], ['s', 'M120 200V244'], ['s', 'M250 200V244'], ['s', 'M60 246H340'], ['g', 'M352 40A16 16 0 1 0 352.1 40']],
-    thea: [['s', 'M50 60H350V250H50Z'], ['fill', 'M56 66H200V244H56Z'], ['s', 'M200 62V248'], ['f', 'M86 222L150 98'], ['f', 'M228 222L292 98'], ['g', 'M160 270H240M228 262L240 270L228 278']],
-    curtain: [['s', 'M80 30H320V270H80Z'], ['fill', 'M80 30H320V270H80Z'], ['s', 'M160 30V270'], ['s', 'M240 30V270'], ['g', 'M80 110H320'], ['g', 'M80 190H320'], ['f', 'M100 170L140 130'], ['f', 'M260 250L300 210'], ['s', 'M60 282H340']],
-    fence: [['s', 'M70 80V262'], ['s', 'M200 80V262'], ['s', 'M330 80V262'], ['fill', 'M70 100H330V122H70Z'], ['s', 'M70 100H330V122H70Z'], ['s', 'M70 140H330V162H70Z'], ['s', 'M70 180H330V202H70Z'], ['s', 'M70 220H330V242H70Z'], ['g', 'M40 264H360']],
-    shading: [['s', 'M90 60H300V256H90Z'], ['g', 'M100 92L290 76'], ['g', 'M100 124L290 108'], ['g', 'M100 156L290 140'], ['g', 'M100 188L290 172'], ['g', 'M100 220L290 204'], ['fill', 'M300 60H318V256H300Z'], ['s', 'M342 52A20 20 0 1 0 342.1 52'], ['f', 'M314 84L280 104']],
-    pergola: [['s', 'M80 112V262'], ['s', 'M320 112V262'], ['fill', 'M60 96H340V112H60Z'], ['s', 'M60 96H340V112H60Z'], ['g', 'M84 88L100 70'], ['g', 'M124 88L140 70'], ['g', 'M164 88L180 70'], ['g', 'M204 88L220 70'], ['g', 'M244 88L260 70'], ['g', 'M284 88L300 70'], ['s', 'M40 264H360']],
-    balustrade: [['s', 'M40 250H360'], ['fill', 'M70 122H190V246H70Z'], ['s', 'M70 122H190V246H70Z'], ['fill', 'M210 122H330V246H210Z'], ['s', 'M210 122H330V246H210Z'], ['s', 'M60 110H340'], ['f', 'M92 222L132 152'], ['f', 'M232 222L272 152']],
-    partition: [['s', 'M40 40H360V262H40Z'], ['s', 'M140 40V262'], ['s', 'M250 40V262'], ['fill', 'M258 56H352V262H258Z'], ['g', 'M40 150H140'], ['g', 'M140 150H250'], ['s', 'M334 146V178'], ['f', 'M60 126L112 70'], ['f', 'M162 126L214 70']],
-    insect: [['s', 'M100 50H300V250H100Z'], ['g', 'M100 90H300'], ['g', 'M100 130H300'], ['g', 'M100 170H300'], ['g', 'M100 210H300'], ['g', 'M140 50V250'], ['g', 'M180 50V250'], ['g', 'M220 50V250'], ['g', 'M260 50V250'], ['fill', 'M300 50H316V250H300Z']],
-    hinged: null, sliding: null,
-  };
-  const alArt = (key) => `<svg class="art" viewBox="0 0 400 300" aria-hidden="true">${(AL_ART[key] || ART[key === 'hinged' ? 'windows' : key] || ART.windows).map(([c, d]) => `<path class="${c}" d="${d}"${c === 'fill' ? '' : ' pathLength="1"'}/>`).join('')}</svg>`;
+  const alVisible = (s) => (s.products || []).filter((p) => p.visible !== false);
+  const alProd = (id) => { for (const s of ALS()) { const p = alVisible(s).find((x) => x.id === id); if (p) return { s, p }; } return null; };
   const AL_VAL_EL = [[/Up to/g, 'Έως'], [/\bClass\b/g, 'Κλάση'], [/customised sizes also available/gi, 'διατίθενται και ειδικές διαστάσεις'], [/service load/g, 'φορτίο λειτουργίας'], [/safety load/g, 'φορτίο ασφαλείας'], [/^Pass$/, 'Επιτυχής'], [/^Double$/, 'Διπλή'], [/Variable/g, 'Μεταβλητή'], [/Minimum/g, 'ελάχιστο'], [/Multiple options/g, 'Πολλές επιλογές'], [/Depending on louvre/g, 'Ανάλογα με την περσίδα'], [/for black out/g, 'για συσκότιση'], [/for shading/g, 'για σκίαση'], [/degrees/g, 'μοίρες'], [/Tested as per/g, 'Δοκιμή κατά'], [/results contingent on glass type and thickness/g, 'τα αποτελέσματα εξαρτώνται από τον τύπο και το πάχος του γυαλιού'], [/\bfrom\b/gi, 'από'], [/\band\b/g, 'και'], [/\bor\b/g, 'ή'], [/\bto\b/g, 'έως']];
   const alVal = (v) => t({ en: v, el: AL_VAL_EL.reduce((a, [r, x]) => a.replace(r, x), String(v)) });
   const alLabel = (k) => { const L = (S.aluSpecLabels || {})[k]; return L ? (lang === 'el' ? L[1] : L[0]) : k; };
-  const AL_KEYS = ['uw', 'sound', 'msw', 'mdw', 'glass', 'water', 'bw', 'plank', 'section', 'pwmax', 'thick', 'maxPane', 'profw'];
-  const alKeySpecs = (p) => AL_KEYS.map((k) => (p.specs || []).find((r) => r[0] === k)).filter(Boolean).slice(0, 3);
-  const AL_SHORT = { uw: ['Uw (W/m²K)', 'Uw (W/m²K)'], sound: ['Sound reduction', 'Ηχομείωση'], msw: ['Max sash weight', 'Μέγ. βάρος φύλλου'], mdw: ['Max door weight', 'Μέγ. βάρος πόρτας'], glass: ['Glass', 'Γυαλί'], pwmax: ['Max width', 'Μέγ. πλάτος'], bw: ['Blade width', 'Πλάτος περσίδας'], maxPane: ['Glass pane', 'Υαλοπίνακας'] };
-  const alShort = (k) => (AL_SHORT[k] ? AL_SHORT[k][lang === 'el' ? 1 : 0] : alLabel(k));
-  // card summary: one figure per spec; when versions differ, the best one (lowest Uw, highest dB / kg / mm)
-  const alChip = (k, v) => {
-    if (!String(v).includes(' / ')) return alVal(v);
-    const nums = (String(v).match(/\d+(?:\.\d+)?/g) || []).map(Number);
-    if (!nums.length) return alVal(v);
-    const unit = (String(v).match(/(dB|kg|mm)\s*$/) || [])[1] || '';
-    return k === 'uw' ? '≥ ' + Math.min(...nums) : `${lang === 'el' ? 'Έως' : 'Up to'} ${Math.max(...nums)}${unit ? ' ' + unit : ''}`;
-  };
-  const nAl = (n) => `${n} ${n === 1 ? u('al_product1') : u('al_products')}`;
+  const shuttersFamily = { id: 'rolling-shutters', name: { en: 'Rolling Shutters', el: 'Ρολά αλουμινίου' } };
+  function catalogueFamilies() {
+    const families = ALS().map((family) => ({ ...family, products: alVisible(family) }));
+    const shutter = alProd('mu605');
+    if (shutter?.s.id === 'shading') {
+      const shading = families.find((family) => family.id === 'shading');
+      shading.products = shading.products.filter((p) => p.id !== shutter.p.id);
+      const existing = families.find((family) => family.id === shuttersFamily.id);
+      if (existing && !existing.products.some((p) => p.id === shutter.p.id)) existing.products = [...existing.products, shutter.p];
+      if (!existing) families.push({ ...shuttersFamily, products: [shutter.p] });
+    }
+    return families.filter((family) => family.products.length);
+  }
+  const catalogueFamily = (id) => catalogueFamilies().find((family) => family.id === id);
+  const catalogueFamilyId = (id, originalId) => id === 'mu605' && originalId === 'shading'
+    ? shuttersFamily.id : originalId;
+  function productNames(products) {
+    return `<ul class="catalogue-names">${products.map((product) =>
+      `<li><a href="#alp-${esc(product.id)}">
+        <span class="catalogue-photo" aria-hidden="true">${productPhoto(product)}</span>
+        <span>${esc(aluminiumModelName(product))}</span>
+      </a></li>`
+    ).join('')}</ul>`;
+  }
+  function catalogueGroups(families) {
+    return families.map(({ family, products }) => `<section class="catalogue-family">
+      <h2><a href="#al-${esc(family.id)}">${esc(t(family.name))}</a></h2>
+      ${productNames(products)}
+    </section>`).join('');
+  }
+  function systemNavigation() {
+    const thea = catalogueFamily('thea');
+    const systems = sys().filter((system) => !['thea', 'thea-minimal', 'al-thea'].includes(system.slug));
+    return thea ? [...systems, { slug: 'al-thea', name: thea.name, image: thea.coverImages?.classic }] : systems;
+  }
   function alSystemsPage() {
     return `${pgBar('top', u('m_alsys'))}
-      <section class="al-hero"><div class="wrap al-hero-in">
-        <div><p class="eyebrow">${u('alsys_eyebrow')}</p><h1>${u('al_h1')}</h1><p class="al-lead">${u('alsys_sub')}</p><p class="sp-maker">${u('prod_maker')}</p></div>
-        <div class="al-hero-art">${alArt('thea')}</div>
+      <section class="catalogue-page"><div class="wrap">
+        <h1>${u('m_alsys')}</h1>
+        <div class="sys-grid">${systemNavigation().map((system) => `<a class="card" href="#${esc(system.slug)}">${productPhoto(system)}<span class="card-n">${esc(t(system.name))}${icon('arrow')}</span></a>`).join('')}</div>
       </div></section>
-      <section class="pg-body"><div class="wrap"><div class="al-grid rv-kids">${ALS().map((s, i) => `<a class="al-card" style="--i:${Math.min(i, 9)}" href="#al-${esc(s.id)}">
-        <span class="al-no">${pad(i + 1)}</span>
-        <span class="al-art">${alArt(s.art)}</span>
-        <span class="al-b"><b>${esc(t(s.name))}</b><small>${esc(t(s.intro))}</small>
-          <span class="al-models">${s.products.slice(0, 4).map((p) => `<i>${esc(p.model)}</i>`).join('')}${s.products.length > 4 ? `<i>+${s.products.length - 4}</i>` : ''}</span></span>
-        <span class="al-foot"><span>${nAl(s.products.length)}</span>${icon('arrow')}</span>
-      </a>`).join('')}</div></div></section>
       ${footerMini()}`;
   }
-  function alSwitch(cur) {
-    return `<nav class="al-switch" aria-label="${u('m_alsys')}">${ALS().map((s, i) => `<a href="#al-${esc(s.id)}"${s.id === cur ? ' aria-current="page"' : ''}><small>${pad(i + 1)}</small>${esc(t(s.name))}</a>`).join('')}</nav>`;
-  }
-  function alSysPage(s) {
-    const i = ALS().indexOf(s);
-    return `<div class="sp-bar"><div class="wrap">
-        <a class="sp-back" href="#aluminium-systems">${icon('back')}${u('m_alsys')}</a>
-        <span class="sp-title">${esc(t(s.name))}</span>
-        <a class="btn btn-accent" href="#quote">${u('quote')}</a>
-      </div></div>
-      <section class="mc-head al-head"><div class="wrap mc-in">
-        <div class="mc-art">${alArt(s.art)}</div>
-        <div><p class="eyebrow">${pad(i + 1)} · ${u('al_tag')} · ${nAl(s.products.length)}</p><h1>${esc(t(s.name))}</h1><p>${esc(t(s.intro))}</p></div>
+  function theaSystemsPage(family) {
+    const models = [
+      ['thea-classic', 'THÉA Classic'],
+      ['thea-concealed', 'THÉA Concealed'],
+    ];
+    return `${pgBar('aluminium-systems', u('m_alsys'))}
+      ${family.coverImages?.classic ? `<section class="sx-hero"><img src="${esc(src(family.coverImages.classic))}" alt="" fetchpriority="high"><div class="wrap sx-ht"><h1>${esc(t(family.name))}</h1></div></section>` : ''}
+      <section class="catalogue-page thea-systems"><div class="wrap">
+        ${family.coverImages?.classic ? '' : `<h1>${esc(t(family.name))}</h1>`}
+        <ul class="thea-models">${models.map(([id, name]) => {
+          const saved = family.products.find((product) => product.id === id);
+          const product = { model: name, image: saved?.image || family.coverImages?.[id.slice(5)] };
+          const inquiry = saved ? '' : waLink(`${u('ask_wa_msg', { c: S.company.name })}\n${name}`);
+          const card = `<span class="thea-photo" aria-hidden="true">${productPhoto(product)}</span>
+            <span class="thea-caption">${esc(name)}${saved || inquiry ? icon('arrow') : ''}</span>`;
+          return `<li>${saved ? `<a href="#alp-${id}">${card}</a>`
+            : inquiry ? `<a href="${esc(inquiry)}" target="_blank" rel="noopener" aria-label="${esc(name + ' · WhatsApp')}">${card}</a>`
+              : card}</li>`;
+        }).join('')}</ul>
       </div></section>
-      <div class="wrap">${alSwitch(s.id)}</div>
-      <section class="pg-body"><div class="wrap"><div class="alp-grid rv-kids">${s.products.filter((p) => p.visible !== false).map((p, k) => `<a class="alp-tile${p.image ? (p.fit === 'contain' ? ' fit' : '') : ' no-img'}" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
-        <span class="alp-im">${p.image ? `<img src="${esc(src(p.image))}" alt="${esc(p.model)}" loading="lazy" decoding="async">` : alArt(s.art)}</span>
-        <span class="alp-lab"><b>${esc(p.model)}</b><small>${esc(t(p.name))}</small><span class="alp-go">${u('details')}${icon('arrow')}</span></span>
-      </a>`).join('')}</div></div></section>
-      <section class="pg-body alp-more" hidden><div class="wrap"><div class="alp-list">${s.products.map((p, k) => `<a class="alp-card" style="--i:${Math.min(k, 9)}" href="#alp-${esc(p.id)}">
-        <span class="alp-top"><span class="alp-model">${esc(p.model)}</span><span class="alp-n">${pad(k + 1)}</span></span>
-        <b>${esc(t(p.name))}</b>
-        <p>${esc(t(p.desc))}</p>
-        ${alKeySpecs(p).length ? `<span class="alp-keys">${alKeySpecs(p).map(([k2, v]) => `<span><small>${esc(alShort(k2))}</small>${esc(alChip(k2, v))}</span>`).join('')}</span>` : ''}
-        <span class="link-sm">${u('details')}${icon('arrow')}</span>
-      </a>`).join('')}</div></div></section>
+      ${footerMini()}`;
+  }
+  function alSysPage(family) {
+    if (family.id === 'thea') return theaSystemsPage(family);
+    return `${pgBar('aluminium-systems', u('m_alsys'))}
+      <section class="catalogue-page"><div class="wrap">
+        <h1>${esc(t(family.name))}</h1>
+        ${productNames(alVisible(family))}
+      </div></section>
       ${footerMini()}`;
   }
   function alProdPage(p, s) {
     const specs = p.specs || [];
-    const sib = s.products.filter((x) => x.id !== p.id);
-    const wa = waLink() ? waLink(`${u('ask_wa_msg', { c: S.company.name })}\n${p.model} · ${t(p.name)}\n${location.origin}/#alp-${p.id}`) : '';
+    const familyId = catalogueFamilyId(p.id, s.id);
+    if (familyId !== s.id) s = catalogueFamily(familyId) || s;
+    const sib = alVisible(s).filter((x) => x.id !== p.id);
+    const wa = waLink() ? waLink(`${u('ask_wa_msg', { c: S.company.name })}\n${aluminiumModelName(p)} · ${t(p.name)}\n${location.origin}/#alp-${p.id}`) : '';
     return `<div class="sp-bar"><div class="wrap">
-        <a class="sp-back" href="#${esc(homeSys(p.id) || 'top')}">${icon('back')}${esc(homeSys(p.id) ? t(bySlug(homeSys(p.id)).name) : u('back_home'))}</a>
-        <span class="sp-title">${esc(p.model)}</span>
+        <a class="sp-back" href="#al-${esc(s.id)}">${icon('back')}${esc(t(s.name))}</a>
+        <span class="sp-title">${esc(aluminiumModelName(p))}</span>
         <button type="button" class="btn btn-accent" data-cart="${esc(p.id)}">${u('cart_add')}</button>
       </div></div>
       <section class="sp-hero al-p"><div class="wrap sp-hero-grid">
         <div>
           <p class="eyebrow">${esc(t(s.name))}</p>
-          <h1>${esc(p.model)}</h1>
+          <h1>${esc(aluminiumModelName(p))}</h1>
           <p class="lead">${esc(t(p.name))}</p>
-          <p class="sp-maker">${u('prod_maker')}</p>
           <p class="prod-desc">${esc(t(p.desc))}</p>
           ${(p.versions || []).length ? `<p class="al-vh">${u('al_versions')}</p><ul class="sp-apps">${p.versions.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}
           <div class="sp-cta">
@@ -515,43 +603,23 @@
             ${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${waIcon}${u('ask_price')}</a>` : ''}
           </div>
         </div>
-        <div class="sp-hero-media">${alImg(p, s) ? `<figure class="sp-hero-img"><img src="${esc(src(alImg(p, s)))}" alt="${esc(p.model)}">${p.credit && p.credit.t ? `<figcaption class="sp-cr">${p.credit.u && /^https:\/\//.test(p.credit.u) ? `<a href="${esc(p.credit.u)}" target="_blank" rel="noopener nofollow">${esc(p.credit.t)}</a>` : esc(p.credit.t)}</figcaption>` : ''}</figure>` : `<div class="al-p-art">${alArt(s.art)}</div>`}</div>
+        <div class="sp-hero-media">${p.image ? `<figure class="sp-hero-img">${productPhoto(p, p.model)}${p.credit && p.credit.t ? `<figcaption class="sp-cr">${p.credit.u && !/muskita/i.test(p.credit.u) && /^https:\/\//.test(p.credit.u) ? `<a href="${esc(p.credit.u)}" target="_blank" rel="noopener nofollow">${esc(p.credit.t)}</a>` : esc(p.credit.t)}</figcaption>` : ''}</figure>` : ''}</div>
       </div></section>
       <section class="sp-sec"><div class="wrap sp-two">
         <div><p class="eyebrow">${u('tech_data')}</p><h2>${u('specs')}</h2></div>
         <div>${specs.length ? `${p.order ? `<p class="al-order">${u('al_order')} <b>${esc(p.order)}</b></p>` : ''}<table class="spec-table"><tbody>${specs.map(([k, v]) => `<tr><th scope="row">${esc(alLabel(k))}</th><td>${esc(alVal(v))}</td></tr>`).join('')}</tbody></table>` : `<p class="prod-desc">${u('tech_on_request')}</p>`}
-          <p class="spec-note">${icon('info')}<span>${u('tech_source')} <a href="${esc(p.source)}" target="_blank" rel="noopener">MUSKITA</a></span></p>
+          ${p.source && specs.length ? `<p class="spec-note">${icon('info')}<span>${u('tech_source')}</span></p>` : ''}
         </div>
       </div></section>
-      ${sib.length ? `<section class="sp-sec"><div class="wrap"><p class="eyebrow">${u('al_more')}</p><div class="al-sib">${sib.filter((x) => homeSys(x.id)).map((x) => `<a href="#alp-${esc(x.id)}"><b>${esc(x.model)}</b><small>${esc(t(x.name))}</small>${icon('arrow')}</a>`).join('')}</div></div></section>` : ''}
+      ${sib.length ? `<section class="sp-sec"><div class="wrap"><p class="eyebrow">${u('al_more')}</p><div class="al-sib">${sib.map((x) => `<a href="#alp-${esc(x.id)}"><b>${esc(profileModelName(x))}</b><small>${esc(t(x.name))}</small>${icon('arrow')}</a>`).join('')}</div></div></section>` : ''}
       <section class="sp-band"><div class="wrap"><div><h2>${u('cta_title')}</h2><p>${u('cta_body')}</p></div>
         <div class="btns"><button type="button" class="btn btn-accent" data-cart="${esc(p.id)}">${u('cart_add')}</button>${S.company.phone ? `<a class="btn btn-ghost" href="${telLink()}">${icon('phone')}${esc(S.company.phone)}</a>` : ''}</div></div></section>
       ${footerMini()}`;
   }
 
-  // MUSKITA products shown inside each of our main systems (photos: our own project images that match the type)
+  // Catalogue products shown inside each of our main systems.
   const sysList = (slug) => ALS().flatMap((f) => f.products.filter((p) => p.visible !== false && (p.sys || []).includes(slug)).map((p) => ({ p, s: f })));
-  // each product shows only its own photo; no borrowed family photos, so no photo appears twice
-  const alImg = (p) => p.image || '';
-  const homeSys = (pid) => { const r = alProd(pid); return r ? (r.p.sys || []).find((k) => bySlug(k)) : undefined; };
   // products inside a system: a simple grid; picture, name and one line; add to cart on each
-  function sysProducts(slug) {
-    const L = sysList(slug);
-    if (!L.length) return '';
-    const fams = [...new Map(L.map(({ s: f }) => [f.id, f])).values()];
-    const used = new Set();
-    const pic = (p, f) => { const im = alImg(p, f); if (!im || (used.has(im) && !p.image)) return ''; used.add(im); return im; };
-    return `<section class="sp-sec pg-sec" id="sp-products"><div class="wrap">
-      ${fams.length > 1 ? `<div class="chips mx-chips">${[{ id: 'all', name: { en: 'All', el: 'Όλα' } }, ...fams].map((f) => `<button type="button" data-mxf="${esc(f.id)}" aria-pressed="${f.id === 'all'}">${esc(t(f.name))}</button>`).join('')}</div>` : ''}
-      <div class="pg rv-kids">${L.map(({ p, s: f }, k) => `<div class="pg-c" data-fam="${esc(f.id)}" style="--i:${Math.min(k, 8)}">
-        <a class="pg-img" href="#alp-${esc(p.id)}">${(() => { const im = pic(p, f); return im ? `<img src="${esc(src(im))}" alt="${esc(p.model)}" loading="lazy" decoding="async">` : alArt(f.art); })()}</a>
-        <a class="pg-b" href="#alp-${esc(p.id)}"><b>${esc(p.model)}</b><span>${esc(t(p.name))}</span></a>
-        <button type="button" class="pg-add" data-cart="${esc(p.id)}">${icon('cart')}<span>${u('cart_add')}</span></button>
-      </div>`).join('')}</div>
-    </div></section>`;
-  }
-
-
 
   function quickFind() {
     const list = sys();
@@ -623,43 +691,68 @@
       <div class="proj-head rv"><div><p class="eyebrow">${u('prod_eyebrow')}</p><h2>${u('prod_title')}</h2><p class="prods-sub">${u('prod_sub')}</p></div></div>
       <div class="pcat-grid rv-kids">${G.map((g, k) => `<a class="pcat" style="--i:${k}" href="#models-${esc(g.id)}">
         <span class="pcat-art">${catArt(g.id)}<span class="pcat-n">${nModels(g.list.length)}</span></span>
-        <span class="pcat-b"><b class="pcat-h">${esc(g.name)}</b><span class="pcat-m">${g.list.map((x) => esc(x.model)).join(' · ')}</span><span class="link-sm">${u('view_models')}${icon('arrow')}</span></span>
+        <span class="pcat-b"><b class="pcat-h">${esc(g.name)}</b><span class="pcat-m">${g.list.map((x) => esc(profileModelName(x))).join(' · ')}</span><span class="link-sm">${u('view_models')}${icon('arrow')}</span></span>
       </a>`).join('')}</div>
     </div></section>`;
   }
   function productPage(x) {
     const specs = (x.specs || []).filter((r) => t(r.label) && String(r.value || '').trim());
+    const photos = productGallery(x);
     const apps = (x.applications || []).map(t).filter(Boolean);
     return `<div class="sp-bar"><div class="wrap">
         <a class="sp-back" href="#models-${esc(x.cat)}">${icon('back')}${esc(pcat(x.cat) || u('products'))}</a>
-        <span class="sp-title">${esc(x.model)}</span>
+        <span class="sp-title">${esc(profileModelName(x))}</span>
         <button type="button" class="btn btn-accent" data-addq="${esc(x.id)}">${u('add_quote')}</button>
       </div></div>
       <section class="sp-hero"><div class="wrap sp-hero-grid">
         <div>
           <p class="eyebrow">${esc(pcat(x.cat))}</p>
-          <h1>${esc(x.model)}</h1>
+          <h1>${esc(profileModelName(x))}</h1>
           <p class="lead">${esc(t(x.name))}</p>
-          <p class="sp-maker">${u('prod_maker')}</p>
           ${t(x.desc) ? `<p class="prod-desc">${esc(t(x.desc))}</p>` : ''}
           <div class="sp-cta">
             <button type="button" class="btn btn-navy" data-addq="${esc(x.id)}">${icon('file')}${u('add_quote')}</button>
-            ${waLink() ? `<a class="btn btn-wa" href="${esc(askWa('m', x.id, x.model + ' · ' + t(x.name)))}" target="_blank" rel="noopener">${waIcon}${u('ask_price')}</a>` : ''}
+            ${waLink() ? `<a class="btn btn-wa" href="${esc(askWa('m', x.id, profileModelName(x) + ' · ' + t(x.name)))}" target="_blank" rel="noopener">${waIcon}${u('ask_price')}</a>` : ''}
           </div>
           ${apps.length ? `<ul class="sp-apps" aria-label="${u('applications')}">${apps.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
         </div>
-        ${x.image ? `<div class="sp-hero-media"><figure class="sp-hero-img" data-pzoom="0"><img src="${esc(src(x.image))}" alt="${esc(x.model)}"></figure>${(x.gallery || []).length ? `<div class="sp-thumbs">${[x.image, ...x.gallery].map((g, k) => `<button type="button" data-pzoom="${k}" aria-label="${u('zoom')}"><img src="${esc(src(g))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : ''}
+        <div class="sp-hero-media">${photos.length
+          ? `<figure class="sp-hero-img" data-pzoom="0">${productPhoto({ image: photos[0] }, profileModelName(x))}</figure>
+            ${photos.length > 1 ? `<div class="sp-thumbs">${photos.map((photo, k) => `<button type="button" data-pzoom="${k}" aria-label="${u('zoom')}">${productPhoto({ image: photo })}</button>`).join('')}</div>` : ''}`
+          : `<div class="alp-photo">${productPhoto(x)}</div>`}</div>
       </div></section>
       <section class="sp-sec"><div class="wrap sp-two">
         <div><p class="eyebrow">${u('tech_data')}</p><h2>${u('specs')}</h2></div>
         <div>${specs.length ? `<table class="spec-table"><tbody>${specs.map((r) => `<tr><th scope="row">${esc(t(r.label))}</th><td>${esc(r.value)}</td></tr>`).join('')}</tbody></table>` : `<p class="prod-desc">${u('tech_on_request')}</p>`}
           ${t(x.colours) ? `<h3 class="prod-h3">${u('colours')}</h3><p class="prod-desc">${esc(t(x.colours))}</p>` : ''}
-          ${specs.length || t(x.colours) ? `<p class="spec-note">${icon('info')}<span>${u('tech_source')}${x.source ? ` <a href="${esc(x.source)}" target="_blank" rel="noopener">MUSKITA</a>` : ''}</span></p>` : ''}
+          ${specs.length || t(x.colours) ? `<p class="spec-note">${icon('info')}<span>${u('tech_source')}</span></p>` : ''}
         </div>
       </div></section>
       <section class="sp-band"><div class="wrap"><div><h2>${u('cta_title')}</h2><p>${u('cta_body')}</p></div>
         <div class="btns"><button type="button" class="btn btn-accent" data-addq="${esc(x.id)}">${u('add_quote')}</button>${S.company.phone ? `<a class="btn btn-ghost" href="${telLink()}">${icon('phone')}${esc(S.company.phone)}</a>` : ''}</div></div></section>
       ${footerMini()}`;
+  }
+
+  function comfortBenefits() {
+    const el = lang === 'el';
+    const items = el ? [
+      ['window', 'Θερμομονωτικά συστήματα αλουμινίου', 'Κουφώματα με θερμοδιακοπή για παράθυρα και πόρτες.'],
+      ['sound', 'Ηχομόνωση', 'Επιλογές ηχομονωτικών υαλοπινάκων που βοηθούν να περιοριστεί ο εξωτερικός θόρυβος.'],
+      ['thermo', 'Θερμομόνωση', 'Θερμομονωτικοί υαλοπίνακες που βοηθούν να περιοριστεί η μεταφορά θερμότητας.'],
+      ['building', 'Σύγχρονος αρχιτεκτονικός σχεδιασμός', 'Καθαρές γραμμές και φινιρίσματα που ταιριάζουν στον χώρο.'],
+    ] : [
+      ['window', 'Thermal Aluminium Systems', 'Thermally broken frames for windows and doors.'],
+      ['sound', 'Sound Insulation', 'Acoustic glazing options help reduce unwanted outside noise.'],
+      ['thermo', 'Thermal Insulation', 'Insulating glazing helps limit heat transfer through windows and doors.'],
+      ['building', 'Modern Architectural Design', 'Clean profiles and finishes that suit the space.'],
+    ];
+    return `<section class="comfort comfort-compact"><div class="wrap"><details class="process-extra"><summary>
+      ${el ? 'Σχεδιασμένα για άνεση. Κατασκευασμένα για απόδοση.' : 'Designed for Comfort. Built for Performance.'}</summary>
+      <p class="comfort-lead">${el ? 'Θερμομονωτικά συστήματα αλουμινίου και υαλοπίνακες για ηχομόνωση, θερμομόνωση και καθημερινή άνεση.' : 'Explore thermal aluminium systems and sound- and heat-insulating glass. We can help you choose glazing that reduces outside noise and limits heat transfer.'}</p>
+      <ul class="comfort-grid">${items.map(([symbol, title, description]) => `<li>
+        ${icon(symbol)}<h3>${title}</h3><p>${description}</p>
+      </li>`).join('')}</ul>
+    </details>    </div></section>`;
   }
 
   /* ---------- about: image (with video button), text, key points ---------- */
@@ -903,23 +996,12 @@
       <button type="button" class="link-sm" data-review>${u('rev_write')}</button></div>`;
   }
   function reviews() {
-    const L = allRevs().sort(byRelevance), n = L.length, el = lang === 'el';
-    const who = n
-      ? `<ul class="rv2-list">${L.slice(0, 5).map((r, i) => `<li style="--i:${i}">${avatar(r)}<div><div class="rv2-nm"><b>${esc(r.name)}</b>${stars(rate5(r))}</div><p>${esc(r.text)}</p><small>${esc([r.verified ? u('rv_verified') : '', rvDay(r.uts || r.ts) || r.place || ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>
-         ${n > 5 ? `<a class="srl-all" href="#all-reviews">${u('rv_see_all')} (${n})${icon('arrow')}</a>` : ''}`
-      : `<div class="rv2-empty"><ul aria-hidden="true">${[0, 1, 2].map(() => '<li><i></i><span><em></em><em></em></span></li>').join('')}</ul><b>${el ? 'Δεν υπάρχουν ακόμη κριτικές' : 'No reviews yet'}</b><p>${el ? 'Γράψτε πρώτοι τη γνώμη σας.' : 'Be the first to share your experience.'}</p></div>`;
-    return `<section class="reviews rv2" id="reviews"><div class="wrap">
-      <div class="rv2-box rv">
-        <div class="rv2-l">
-          <p class="eyebrow">${u('reviews')}</p><h2>${u('rv_h')}</h2>
-          ${n ? revSummary(L) : `<p class="rev-sub">${u(googleOn() ? 'rv_empty_g' : 'rev_empty')}</p>`}
-          ${rateBox()}
-        </div>
-        <div class="rv2-r">
-          <div class="rv2-rh"><b>${el ? 'Ποιοι μας αξιολόγησαν' : 'Who reviewed us'}</b><span>${n}</span></div>
-          ${who}
-        </div>
-      </div>
+    const list = allRevs().sort(byRelevance);
+    const latest = list[0];
+    return `<section class="reviews home-reviews" id="reviews"><div class="wrap review-strip">
+      <div><h2>${u('rv_h')}</h2>${latest ? `<p>${stars(rate5(latest))} <b>${esc(latest.name)}</b></p><p class="review-excerpt">${esc(latest.text)}</p>` : `<p>${L2('Be the first to share your experience.', 'Γράψτε πρώτοι τη γνώμη σας.')}</p>`}</div>
+      <div class="review-actions"><button type="button" class="btn btn-accent" data-review>${u(RV.mine ? 'rv_edit' : 'rev_write')}</button>
+      ${list.length ? `<a class="srl-all" href="#all-reviews">${u('rv_see_all')} (${list.length})${icon('arrow')}</a>` : ''}</div>
     </div></section>`;
   }
   let rvSort = 'rel', rvStar = 0;
@@ -1250,14 +1332,15 @@
   function cartAdd(pid) {
     const r = alProd(pid);
     if (!r) return;
-    const label = `${r.p.model} – ${t(r.p.name)}`;
-    const have = QB.items.find((it) => it.model === label);
+    const label = `${aluminiumModelName(r.p)} – ${t(r.p.name)}`;
+    const legacyLabel = `${r.p.model} – ${t(r.p.name)}`;
+    const have = QB.items.find((it) => it.model === label || it.model === legacyLabel);
     if (have) have.qty = Math.min(999, (+have.qty || 1) + 1);
     else QB.items.push(blankItem({ grp: 'custom', cat: 'custom', catName: t(r.s.name), model: label, measure: 1, qty: 1 }));
     if (QB.step === 'done') QB.step = 'items';
     QB.draft = null; QB.edit = -1;
     qbSave(); qbRender(); cartBadge(true);
-    toast(u('cart_added', { m: r.p.model }));
+    toast(u('cart_added', { m: aluminiumModelName(r.p) }));
   }
   const qbSave = () => { try { const { err, busy, more, ...keep } = QB; if (keep.step === 'done') { keep.step = 'items'; keep.items = []; keep.draft = null; keep.ref = ''; } localStorage.setItem(QB_KEY, JSON.stringify(keep)); } catch (e) {} cartBadge(); };
   const blankItem = (o) => ({ grp: '', mp: 0, cat: '', model: '', pid: '', measure: 1, width: '', height: '', qty: 1, colour: '', glass: '', glassThk: '', opening: '', specs: '', notes: '', files: [], ...(o || {}) });
@@ -1383,11 +1466,11 @@
   const grpOf = (cat) => QG.find((g) => g.cats.includes(cat)) || null;
   const grpById = (id) => QG.find((g) => g.id === id) || null;
   const grpModels = (g) => (g ? prods().filter((x) => g.cats.includes(x.cat)) : []);
-  const prodByModel = (m) => (m ? prods().find((x) => x.model === m) : null);
-  const dupModel = (p) => prods().filter((x) => x.model === p.model).length > 1;
-  const modelLabel = (p) => (dupModel(p) ? `${p.model} (${t(p.name)})` : p.model);
+  const prodByModel = (m) => (m ? prods().find((x) => x.model === m) || prods().find((x) => modelLabel(x) === m) : null);
+  const dupModel = (p) => prods().filter((x) => profileModelName(x) === profileModelName(p)).length > 1;
+  const modelLabel = (p) => (dupModel(p) ? `${profileModelName(p)} (${t(p.name)})` : profileModelName(p));
   const itemP = (it) => (it.pid && byProd(it.pid)) || prodByModel(it.model);
-  const itemImg = (it) => { const p = itemP(it); return src((p && p.image) || qgImg(grpOf(it.cat) || QG[4])); };
+  const itemImg = (it) => { const p = itemP(it); return (p && productPhotoUrl(p.image)) || src(qgImg(grpOf(it.cat) || QG[4])); };
   const itemTitle = (it) => { const p = itemP(it); return it.model ? (p && dupModel(p) ? it.model : `${it.model} – ${p ? t(p.name) : it.catName || ''}`) : it.catName || pcat(it.cat); };
   const itemMeta = (it) => [it.measure ? u('qb_measure_s') : `${it.width} × ${it.height} mm`, it.colour, `${u('qb_qty_s')} ${it.qty}`].filter(Boolean).join(' · ');
   const qbSummary = (list) => { const n = list.length, pcs = list.reduce((s, it) => s + (+it.qty || 0), 0); return `${n === 1 ? u('qb_item_1') : u('qb_items_n', { n })} · ${u('qb_pcs', { n: pcs })}`; };
@@ -1414,7 +1497,7 @@
     return `<div class="qs" id="qb-spec"><div class="qs-prev"><div id="qs-prev">${qsSvg(d)}</div><small>${el ? 'Τα χρώματα στην οθόνη είναι ενδεικτικά.' : 'Screen colours are approximate.'}</small></div><div class="qs-ctl">
       ${step(el ? 'Σχέδιο' : 'Design', `<div class="qs-chips">${QS_DESIGN[g.id].map((x) => chip('design', x[0], des[0] === x[0], esc(qsT(x)))).join('')}</div>`)}
       ${step(u('qb_colour'), `<div class="qs-colsel"><i id="qs-dot" style="background:${qsDot(d.colour)}"></i><select id="qs-col" data-qcol aria-label="${esc(u('qb_colour'))}"><option value="">${u('qb_choose')}</option>${cols.map((c) => `<option ${d.colour === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`)}
-      ${ms.length ? step(u('qb_model'), `<div class="qs-chips">${ms.map((x) => chip('model', x.id, !!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model)), `<b>${esc(x.model)}</b> <small>${esc(t(x.name))}</small>`)).join('')}${chip('model', '', !!(d.mp && !d.model), esc(u('qb_not_sure')))}</div>
+      ${ms.length ? step(u('qb_model'), `<div class="qs-chips">${ms.map((x) => chip('model', x.id, !!(d.mp && (d.pid ? d.pid === x.id : (d.model === x.model || d.model === modelLabel(x)))), `<b>${esc(profileModelName(x))}</b> <small>${esc(t(x.name))}</small>`)).join('')}${chip('model', '', !!(d.mp && !d.model), esc(u('qb_not_sure')))}</div>
         ${g.id === 'sliding' && d.mp && !d.model ? `<div class="qs-chips qs-sub">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" data-qb="stype" data-c="${c}" aria-pressed="${d.cat === c}">${esc(pcat(c))}</button>`).join('')}</div>` : ''}`) : ''}
       ${step(el ? 'Διαστάσεις (mm)' : 'Size (mm)', `<label class="qb-measure${d.measure ? ' on' : ''}"><input type="checkbox" id="qi-ms" data-qb-measure ${d.measure ? 'checked' : ''}><span class="qb-sw" aria-hidden="true"><i></i></span><span><b>${el ? 'Δεν ξέρω ακόμη τις διαστάσεις' : 'I don’t know the size yet'}</b><small>${el ? 'Ερχόμαστε και μετράμε.' : 'We come and measure.'}</small></span></label>${sizes}`)}
       ${showGlass ? step(u('qb_glass'), `<div class="qs-chips">${gls.filter((x, i) => i !== 7 && !(g.id === 'glass' && i === 6)).map((x) => chip('qgl', x, d.glass === x, esc(x))).join('')}</div>`) : ''}
@@ -1432,7 +1515,7 @@
       h += `<div class="qb-picked"><img src="${esc(src(qgImg(g)))}" alt=""><div><small>${u('qb_cat')}</small><b>${u(g.k)}</b></div><button type="button" class="qb-link" data-qb="grp" data-g="">${u('qb_change')}</button></div>`;
       if (QS_DESIGN[g.id]) h += qsBlock(d, g, ms);
       else if (ms.length) {
-        h += `<div class="qb-sub-h">${u('qb_choose_model')}</div><div class="qb-models">${ms.map((x) => `<button type="button" class="qb-model${d.mp && (d.pid ? d.pid === x.id : d.model === x.model) ? ' on' : ''}" aria-pressed="${!!(d.mp && (d.pid ? d.pid === x.id : d.model === x.model))}" data-qb="model" data-m="${esc(x.id)}"><span class="qb-model-im"><img src="${esc(src(x.image))}" alt="" loading="lazy"></span><span class="qb-model-t"><b>${esc(x.model)}</b><span>${esc(t(x.name))}</span><small>${esc(pcat(x.cat))}</small></span><span class="qb-radio"></span></button>`).join('')}
+        h += `<div class="qb-sub-h">${u('qb_choose_model')}</div><div class="qb-models">${ms.map((x) => `<button type="button" class="qb-model${d.mp && (d.pid ? d.pid === x.id : (d.model === x.model || d.model === modelLabel(x))) ? ' on' : ''}" aria-pressed="${!!(d.mp && (d.pid ? d.pid === x.id : (d.model === x.model || d.model === modelLabel(x))))}" data-qb="model" data-m="${esc(x.id)}"><span class="qb-model-im">${productPhoto(x)}</span><span class="qb-model-t"><b>${esc(profileModelName(x))}</b><span>${esc(t(x.name))}</span><small>${esc(pcat(x.cat))}</small></span><span class="qb-radio"></span></button>`).join('')}
           <button type="button" class="qb-model${d.mp && !d.model ? ' on' : ''}" aria-pressed="${!!(d.mp && !d.model)}" data-qb="model" data-m=""><span class="qb-model-im qb-ns">?</span><span class="qb-model-t"><b>${u('qb_not_sure')}</b><span>${u('qb_not_sure_sub')}</span></span><span class="qb-radio"></span></button></div>`;
         if (g.id === 'sliding' && d.mp && !d.model) h += `<div class="qb-chips qb-stype">${['sliding-doors', 'sliding-windows'].map((c) => `<button type="button" class="qb-chip${d.cat === c ? ' on' : ''}" aria-pressed="${d.cat === c}" data-qb="stype" data-c="${c}">${esc(pcat(c))}</button>`).join('')}</div>`;
       }
@@ -1665,9 +1748,13 @@
     const rows = [];
     // admin → Contact & links decides what shows under the icons (phone off and email on by default)
     const num = c.phone || (c.whatsapp ? '+' + digits(c.whatsapp) : '');
-    if (c.cardPhone === true && num) rows.push(`<div class="sup2-row"><a href="${telLink()}">${esc(num)}</a>${cp(num)}</div>`);
-    if (c.cardEmail !== false && c.email) rows.push(`<div class="sup2-row"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cp(c.email)}</div>`);
-    if (c.cardAddress !== false && t(c.address)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.address))}</span></div>`);
+    if (c.cardEmail !== false && c.email) rows.push(`<div class="sup2-row sup2-mail">
+      <div><small>${L2('Email us', 'Στείλτε μας email')}</small>
+        <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>
+        <p>${L2('Let’s discuss your next aluminium project.', 'Ας συζητήσουμε το επόμενο έργο σας με αλουμίνιο.')}</p>
+      </div>${cp(c.email)}</div>`);
+    if (c.cardPhone === true && num) rows.push(`<div class="sup2-row sup2-detail"><a href="${telLink() || 'tel:+' + digits(num)}">${icon('phone')}${esc(num)}</a>${cp(num)}</div>`);
+    if (c.cardAddress !== false) rows.push(`<div class="sup2-row sm sup2-detail"><span>${icon('pin')}${esc(t(c.address) || L2('Nicosia, Cyprus', 'Λευκωσία, Κύπρος'))}</span></div>`);
     if (c.cardHours !== false && t(c.hours)) rows.push(`<div class="sup2-row sm"><span>${esc(t(c.hours))}</span></div>`);
     return `<section class="ct2" id="contact"><div class="wrap ct2-in">
       <aside class="sup2 rv">
@@ -1765,10 +1852,10 @@
     // a list the assistant asks the customer to choose from sends the choice back to the chat; the plain product list opens the page
     // first the systems; once a system is picked, the products inside it
     const inSys = live && m.catalog === 'pick' && m.sysPick ? sysList(m.sysPick) : [];
-    if (inSys.length) prods = inSys.map(({ p }, i) => `<button type="button" class="ch-p" data-chmod="${esc(p.model)}" style="--i:${i}"><b>${esc(p.model)}</b>${icon('right')}</button>`).join('');
+    if (inSys.length) prods = inSys.map(({ p }, i) => `<button type="button" class="ch-p" data-chmod="${esc(aluminiumModelName(p))}" style="--i:${i}"><b>${esc(aluminiumModelName(p))}</b>${icon('right')}</button>`).join('');
     else if (live && m.catalog === 'pick') prods = sys().map((x, i) => `<button type="button" class="ch-p" data-chsys="${esc(x.slug)}" style="--i:${i}"><b>${esc(t(x.name))}</b>${icon('right')}</button>`).join('');
     else if (live && m.catalog) prods = sys().map((x, i) => card('#' + x.slug, x.image, t(x.name), '', i)).join('');
-    else if (live) prods = (m.products || []).map((id, i) => { const r = alProd(id); return r ? card('#alp-' + id, r.p.image, r.p.model, t(r.p.name), i) : ''; }).join('');
+    else if (live) prods = (m.products || []).map((id, i) => { const r = alProd(id); return r ? card('#alp-' + id, productPhotoUrl(r.p.image), aluminiumModelName(r.p), t(r.p.name), i) : ''; }).join('');
     const wa = m.contact && waLink(u('wa_hello', { c: (S.company || {}).name })), em = m.contact && (S.company || {}).email;
     return `<div class="ch-m ai${m.err ? ' err' : ''}${nw}"><p>${chText(m.text != null ? m.text : m.content)}</p>${prods ? `<div class="ch-ps" role="list">${prods}</div>` : ''}${m.query ? chQueryCard(m.query, k, m) : ''}${m.contact && (wa || em) ? `<div class="ch-ct">${wa ? `<a class="ch-ct-b wa" href="${esc(wa)}" target="_blank" rel="noopener"><i>${waIcon}</i><span>WhatsApp</span></a>` : ''}${em ? `<a class="ch-ct-b ml" href="mailto:${esc(em)}"><i>${icon('mail')}</i><span>Email</span></a>` : ''}</div>` : ''}</div>`;
   }
@@ -1830,8 +1917,9 @@
     } catch (e) {}
     CH.busy = false;
     if (j && j.ok) {
-      const content = j.reply + (j.query ? `\n<query>${JSON.stringify(j.query)}</query>` : '');
-      CH.msgs.push({ role: 'assistant', content, text: j.reply, products: j.products || [], catalog: !!j.catalog, query: j.query || null, contact: !!j.contact, sid: j.query ? newSid() : '' });
+      const reply = /muskita/i.test(j.reply) ? aluminiumText(j.reply) : j.reply;
+      const content = reply + (j.query ? `\n<query>${JSON.stringify(j.query)}</query>` : '');
+      CH.msgs.push({ role: 'assistant', content, text: reply, products: j.products || [], catalog: !!j.catalog, query: j.query || null, contact: !!j.contact, sid: j.query ? newSid() : '' });
     } else {
       const why = j && j.error === 'limit' ? chT('You have sent many messages. Please wait a little.', 'Στείλατε πολλά μηνύματα. Περιμένετε λίγο.') : chT('Sorry, the assistant is not available right now.', 'Συγγνώμη, ο βοηθός δεν είναι διαθέσιμος τώρα.');
       CH.msgs.push({ role: 'assistant', content: why, text: `${why} ${chT('You can still reach our team on WhatsApp.', 'Μπορείτε να μιλήσετε με την ομάδα μας στο WhatsApp.')}`, err: true, local: true, contact: true });
@@ -1861,8 +1949,6 @@
   // system page: full photo with the name, a system picker, then the products. Nothing else.
   function systemPage(s) {
     const list = sys(), i = list.indexOf(s), L = sysList(s.slug), el = lang === 'el';
-    const used = new Set();
-    const pic = (p, f) => { const im = alImg(p, f); if (!im || (used.has(im) && !p.image)) return ''; used.add(im); return im; };
     return `<div class="sp-bar sx-bar"><div class="wrap">
         <a class="sp-back" href="#systems">${icon('back')}${u('all_systems')}</a>
         <a class="icon-btn hb-cart" href="#quote" aria-label="${u('cart')}">${icon('cart')}<b class="cart-n" data-cartn ${QB.items.length ? '' : 'hidden'}>${QB.items.length}</b></a>
@@ -1875,14 +1961,9 @@
       <div class="wrap sx-pick"><label class="sx-sel"><span class="sx-sel-k">${el ? 'Αλλαγή συστήματος' : 'Choose a system'}</span>
         <select data-sysgo aria-label="${el ? 'Αλλαγή συστήματος' : 'Choose a system'}">${list.map((x) => `<option value="${esc(x.slug)}" ${x === s ? 'selected' : ''}>${esc(t(x.name))}</option>`).join('')}</select>${icon('chev')}</label></div>
       <section class="sx-list"><div class="wrap">
-        ${L.length ? `<div class="bx-grid">${L.map(({ p, s: f }, k) => { const im = pic(p, f); return `<article class="bx rv${k === 0 ? ' bx-wide' : ''}" style="--i:${k % 3}">
-          <a class="bx-img" href="#alp-${esc(p.id)}" aria-label="${esc(p.model)}">${im ? `<img src="${esc(src(im))}" alt="" loading="lazy" decoding="async">` : alArt(f.art)}<span class="bx-chip">${esc(t(f.name))}</span></a>
-          <div class="bx-b">
-            <div class="bx-h"><h2><a href="#alp-${esc(p.id)}">${esc(p.model)}</a></h2><span class="bx-no">${pad(k + 1)}</span></div>
-            <p class="bx-t">${esc(t(p.name))}</p>
-            <div class="bx-act"><a class="bx-go" href="#alp-${esc(p.id)}">${u('details')}${icon('arrow')}</a><button type="button" class="bx-cart" data-cart="${esc(p.id)}">${icon('cart')}<span>${u('cart_add')}</span></button></div>
-          </div>
-        </article>`; }).join('')}</div>` : `<div class="sx-empty"><p>${el ? 'Για αυτό το σύστημα ζητήστε μας προσφορά.' : 'Ask us about this system and we will advise you.'}</p><a class="btn btn-accent" href="#quote">${u('quote')}</a></div>`}
+        ${L.length ? catalogueGroups(catalogueFamilies().map((family) => ({
+          family, products: L.filter(({ p, s: group }) => catalogueFamilyId(p.id, group.id) === family.id).map(({ p }) => p),
+        })).filter(({ products }) => products.length)) : `<div class="sx-empty"><p>${el ? 'Για αυτό το σύστημα ζητήστε μας προσφορά.' : 'Ask us about this system and we will advise you.'}</p><a class="btn btn-accent" href="#quote">${u('quote')}</a></div>`}
       </div></section>
       ${footerMini()}`;
   }
@@ -2230,47 +2311,39 @@
 
   /* ---------- front page sections (2026 refresh): one headline, one button, room to breathe ---------- */
   const L2 = (en, el) => (lang === 'el' ? el : en);
-  // systems: one swipeable row of photos (replaces the old "What are you looking for?" tiles)
+  // Keep the full collections available to the catalogue and gallery routes.
+  const homeTileLimit = 6;
+  const collectionLink = (target, label) =>
+    `<a class="collection-link" href="#${target}">${label}${icon('chev')}</a>`;
   function sysRail() {
     const list = sys();
     if (!list.length) return '';
+    const card = (system) => `<a class="srl-card" href="#${esc(system.slug)}">
+      <img src="${esc(src(system.image))}" alt="" loading="lazy" decoding="async">
+      <span class="srl-t"><b>${esc(t(system.name))}</b></span></a>`;
     return `<section class="srl" id="tz-systems"><div class="wrap">
-      <div class="srl-head rv"><div><p class="eyebrow">${u('systems_eyebrow')}</p><h2>${u('m_systems')}</h2></div><a class="srl-all" href="#systems">${u('view_all')}${icon('arrow')}</a></div>
-      <div class="srl-rail rv-kids">${list.map((x, i) => { const n = sysList(x.slug).length; return `<a class="srl-card" style="--i:${Math.min(i, 8)}" href="#${esc(x.slug)}"><img src="${esc(src(x.image))}" alt="" loading="lazy"><span class="srl-t"><b>${esc(t(x.name))}</b>${n ? `<small>${n} ${u('al_products')}</small>` : ''}</span><i class="srl-go">${icon('arrow')}</i></a>`; }).join('')}</div>
+      <div class="srl-head"><h2>${u('m_systems')}</h2></div>
+      <div class="home-system-grid" id="system-tiles">${list.slice(0,homeTileLimit).map(card).join('')}</div>
+      ${collectionLink('aluminium-systems', L2('All Products', 'Όλα τα προϊόντα'))}
     </div></section>`;
   }
   // about: company banner, then a short explanation in four steps
   function aboutBanner() {
-    const c = S.company, banner = S.heroImage || 'img/glass-room.jpg';
-    const stats = (S.stats || []).filter((x) => String(x.value || '').trim()).slice(0, 3);
-    const steps = [['ab_s1', 'ab_s1b', 'ruler'], ['ab_s2', 'ab_s2b', 'palette'], ['ab_s3', 'ab_s3b', 'layers'], ['ab_s4', 'ab_s4b', 'check']];
-    return `<section class="ab2" id="tz-about"><div class="wrap">
-      <div class="ab2-banner rv"><img class="ab2-bg" src="${esc(src(banner))}" alt="" loading="lazy">
-        <div class="ab2-in">
-          <img class="ab2-logo" src="/img/logo-light.png" alt="" width="111" height="52">
-          <p class="ab2-eb">${u('m_about')}</p>
-          <h2>${esc(c.name)}</h2>
-          <p class="ab2-tag">${esc(t(S.text.tagline) || t(S.text.introTitle))}</p>
-          <ul class="ab2-chips"><li>${L2('Aluminium & glass systems', 'Συστήματα αλουμινίου & γυαλιού')}</li><li>${L2('Made to measure', 'Στα μέτρα σας')}</li><li>${L2('Cyprus', 'Κύπρος')}</li></ul>
-        </div>
-      </div>
-      <div class="ab2-body">
-        <div class="ab2-lead rv"><h3>${esc(t(S.text.introTitle))}</h3><p>${esc(t(S.text.introBody))}</p>
-          ${stats.length ? `<ul class="ab2-stats">${stats.map((x) => `<li><b data-count="${esc(x.value)}">${esc(x.value)}</b><span>${esc(t(x.label))}</span></li>`).join('')}</ul>` : ''}
-          <a class="srl-all" href="#about-us">${u('ab_more')}${icon('arrow')}</a></div>
-        <ol class="ab2-steps rv-kids">${steps.map(([h, b, ic], k) => `<li style="--i:${k}"><span class="ab2-ic">${icon(ic)}</span><div><small>${pad(k + 1)}</small><b>${u(h)}</b><p>${u(b)}</p></div></li>`).join('')}</ol>
-      </div>
-    </div></section>`;
+    const photo = 'media/5583a0c9d38bc77f.webp';
+    return `<section class="about-compact" id="tz-about"><div class="wrap"><div class="villa-banner">
+      <img src="${esc(src(photo))}" alt="" loading="lazy">
+      <div><p>${u('m_about')}</p><h2>${esc(S.company.name)}</h2>
+      <a class="srl-all" href="#about-us">${u('ab_more')}${icon('arrow')}</a></div>
+    </div></div></section>`;
   }
-  // gallery: showcase (cover flow). The middle card is big, the others step back at the sides; it moves on by itself
   function galReel() {
     const W = works();
     if (!W.length) return '';
-    const six = W.slice(0, 6);
+
     return `<section class="sc-sec sg-sec" id="tz-gallery"><div class="wrap">
-      <div class="sc-head rv"><h2>${L2('Showcase', 'Τα έργα μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
-      <div class="sg-grid rv-kids">${six.map((w, k) => { const sub = [catName(w.cat), t(w.place)].filter(Boolean).join(' · '); return `<button type="button" class="sg-t" style="--i:${k}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}${sub ? ', ' + esc(sub) : ''}"><img src="${esc(src(w.images[0]))}" alt="" loading="lazy" decoding="async"><span class="sg-cap"><b>${esc(t(w.title))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('')}</div>
-      <div class="sg-more"><a class="sg-btn" href="#gallery"><i>${icon('images')}</i><span>${W.length > 6 ? L2(`View all ${W.length} projects`, `Όλα τα ${W.length} έργα`) : L2('Open full showcase', 'Δείτε όλα τα έργα')}</span>${icon('arrow')}</a></div>
+      <div class="sc-head rv"><h2>${L2('Our Project', 'Το έργο μας')}</h2><p>${L2('Real projects, measured, made and installed by our team.', 'Πραγματικά έργα, μετρημένα, κατασκευασμένα και τοποθετημένα από την ομάδα μας.')}</p></div>
+      <div class="sg-grid rv-kids" id="project-tiles">${W.slice(0,homeTileLimit).map((w, k) => { const sub = [catName(w.cat), t(w.place)].filter(Boolean).join(' · '); return `<button type="button" class="sg-t" style="--i:${Math.min(k,5)}" data-work="${esc(w.id)}" aria-label="${esc(t(w.title))}${sub ? ', ' + esc(sub) : ''}"><img src="${esc(src(w.images[0]))}" alt="" loading="lazy" decoding="async"><span class="sg-cap"><b>${esc(t(w.title))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('')}</div>
+      ${collectionLink('gallery', L2('All Gallery', 'Όλη η συλλογή'))}
     </div></section>`;
   }
   // Drag with a finger (or the mouse): the cards follow the finger, holding still stops it, letting go snaps to the nearest card.
@@ -2372,30 +2445,26 @@
 
   /* ---------- front page intro: a lit glass house, the camera zooms in through the glass, then back out and the name appears ---------- */
   function houseIntro() {
-    const c = S.company, out = S.introOuter || 'img/house-windows.jpg', inn = S.introInner || 'img/folding-interior.jpg';
+    const c = S.company, photo = S.heroImage || S.introOuter || 'img/house-windows.jpg';
     const name = String(c.name || '').replace(/\s+Ltd\.?$/i, ''), ltd = /\sLtd\.?$/i.test(c.name || '');
     // the last word is the big one (TriEdge); the words before it sit above in small caps
     const words = name.split(/\s+/).filter(Boolean), last = words.pop() || name, first = words.join(' ');
-    const sub = t(S.text.tagline) || t(S.text.heroTitle);
-    // with a hero video (admin → Hero background) the video is the camera move; without one, two photos are zoomed
-    // phones get a lighter copy of the built-in video (same film, 960×540)
-    // a light WebM (and a small MP4 for browsers without WebM) made for the uploaded hero video; phones get a portrait cut
+    // Only play a video explicitly chosen in the editor.
     const HA = S.heroVideoAlt, phone = matchMedia('(max-width: 760px)').matches;
     const alt = S.heroVideo && HA && HA.for === S.heroVideo ? (phone ? [[HA.webmM, 'video/webm; codecs=vp9'], [HA.mp4M, 'video/mp4']] : [[HA.webm, 'video/webm; codecs=vp9'], [HA.mp4, 'video/mp4']]).filter(([f]) => f) : null;
-    const vid = S.heroVideo || (S.introBuiltin === false ? '' : matchMedia('(max-width: 760px)').matches ? 'img/intro-house-m.mp4' : 'img/intro-house.mp4');
-    return `<section class="hz${vid ? ' vid' : ''}" id="top" aria-label="${esc(c.name)}">
+    const vid = S.heroVideo;
+    return `<section class="hz ${vid ? 'vid' : 'still go'}" id="top" aria-label="${esc(c.name)}">
       <div class="hz-cam" aria-hidden="true">
-        ${vid ? `<video class="hz-v${alt ? ' alt' : ''}" ${alt ? '' : `src="${esc(src(vid))}" `}${S.heroVideo ? '' : 'poster="/img/intro-house.jpg" '}muted playsinline autoplay preload="auto">${alt ? alt.map(([f, ty]) => `<source src="${esc(src(f))}" type="${ty}">`).join('') : ''}</video>`
-          : `<img class="hz-bg" src="${esc(src(out))}" alt="">
-        <img class="hz-a" src="${esc(src(out))}" alt="" fetchpriority="high">
-        <img class="hz-b" src="${esc(src(inn))}" alt="">`}
+        ${vid ? `<video class="hz-v${alt ? ' alt' : ''}" ${alt ? '' : `src="${esc(src(vid))}" `}poster="${esc(src(photo))}" muted playsinline autoplay preload="auto">${alt ? alt.map(([f, ty]) => `<source src="${esc(src(f))}" type="${ty}">`).join('') : ''}</video>`
+          : `<img class="hz-photo" src="${esc(src(photo))}" alt="" fetchpriority="high">`}
       </div>
       <div class="hz-shade" aria-hidden="true"></div>
       <div class="hz-t hz2">
-        <div class="hz2-frame">
+        ${vid ? `<div class="hz2-frame">
           <i class="hz2-c tl" aria-hidden="true"></i><i class="hz2-c tr" aria-hidden="true"></i><i class="hz2-c bl" aria-hidden="true"></i><i class="hz2-c br" aria-hidden="true"></i>
           <h1><span class="hz-sr">${esc(c.name)}</span><span class="hz2-name" aria-hidden="true"><span class="hz2-l1"><span>${esc(first)}</span></span><span class="hz2-l2"><span>${esc(last)}${ltd ? '<sup>Ltd</sup>' : ''}</span></span></span></h1>
-        </div>
+        </div>`
+          : `<h1 class="hz-sr">${esc(c.name)}</h1>`}
         <div class="hz2-cta"><a class="hz2-btn" href="#quote">${u('get_quote')}${icon('arrow')}</a><a class="hz2-ghost" href="#aluminium-systems">${L2('Explore systems', 'Δείτε τα συστήματα')}</a></div>
       </div>
     </section>`;
@@ -2404,6 +2473,13 @@
   function hzStart() {
     const sec = document.querySelector('.hz');
     if (!sec) return;
+    const photo = sec.querySelector('.hz-photo');
+    if (photo) {
+      const fallback = () => { photo.src = '/img/house-windows.jpg'; };
+      if (photo.complete && !photo.naturalWidth) fallback();
+      else photo.addEventListener('error', fallback, {once:true});
+      return;
+    }
     const v = sec.querySelector('.hz-v');
     if (v) {
       // never any sound, whatever the uploaded file has (some phone browsers ignore the muted attribute from HTML)
@@ -2425,11 +2501,7 @@
       setTimeout(name, 20000);
       return;
     }
-    const imgs = Array.from(sec.querySelectorAll('.hz-cam img'));
-    let done = false;
-    const go = () => { if (done) return; done = true; sec.classList.add('go'); };
-    Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(go);
-    setTimeout(go, 2500);
+
   }
 
   /* ---------- project process and why work with us, one section ---------- */
@@ -2444,17 +2516,16 @@
   function processWhy() {
     const L = PW[lang] || PW.en;
     return `<section class="pw" id="process"><div class="wrap">
-      <div class="pw-head rv"><div><p class="eyebrow">${esc(L.eb)}</p><h2>${esc(L.h)}</h2></div><p>${esc(L.sub)}</p></div>
-      <ol class="pw-steps rv-kids">${L.steps.map(([h, p], i) => `<li style="--i:${i}"><small>${pad(i + 1)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
-      <h3 class="pw-why-h">${esc(L.why)}</h3>
-      <ul class="pw-why rv-kids">${L.pts.map(([ic, h, p], i) => `<li style="--i:${i}"><i>${icon(ic)}</i><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('')}</ul>
+      <h2 class="process-title">${esc(L.h)}</h2>
+      <ol class="process-list">${L.steps.map(([h,p],i) => `<li><details><summary><small>${pad(i+1)}</small><b>${esc(h)}</b></summary><p>${esc(p)}</p></details></li>`).join('')}</ol>
+      <details class="process-extra"><summary>${esc(L.why)}</summary><ul>${L.pts.map(([,h,p]) => `<li><strong>${esc(h)}</strong> · ${esc(p)}</li>`).join('')}</ul></details>
     </div></section>`;
   }
 
   function render() {
     document.documentElement.lang = lang;
     introStop();
-    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + processWhy() + quote() + reviews() + contact() + '</main>' + footer();
+    $('#app').innerHTML = header() + '<main>' + (S.heroMode === 'photo' ? hero() : houseIntro()) + sysRail() + products() + aboutBanner() + galReel() + processWhy() + comfortBenefits() + quote() + reviews() + contact() + '</main>' + footer();
     tstStart();
     hsShow(hsI);
     railArrows();
@@ -2704,9 +2775,9 @@
     items.push(
       page('#engineering', 'layers', UI[lang].m_engineering, u('eng_title'), 'engineering quality thermal break profile glazing seals drainage insulation τεχνολογια ποιοτητα θερμοδιακοπη μονωση'),
       page('#about', 'home', UI[lang].m_about, t(S.text.introTitle), 'about company team founder owner εταιρεια ομαδα ιδρυτης'),
-      ...prods().map((x) => ({ href: '#' + x.id, img: x.image, ic: 'layers', title: x.model + ' · ' + t(x.name), sub: t(x.short), title_n: norm(x.model + ' ' + x.model.replace(/\s/g, '') + ' ' + [x.name.en, x.name.el].join(' ')), hay: norm([x.model, x.model.replace(/\s/g, ''), 'muskita', pcat(x.cat), x.name.en, x.name.el, x.short.en, x.short.el, x.desc.en, x.desc.el].join(' ')) })),
-      ...ALS().map((s2) => ({ href: '#al-' + s2.id, ic: 'layers', title: t(s2.name), sub: t(s2.intro), title_n: norm(both(s2.name).join(' ')), hay: norm([...both(s2.name), ...both(s2.intro), 'aluminium systems συστηματα αλουμινιου muskita'].join(' ')) })),
-      ...ALS().flatMap((s2) => s2.products.map((x) => ({ href: '#alp-' + x.id, ic: 'layers', title: x.model + ' · ' + t(x.name), sub: t(s2.name), title_n: norm(x.model + ' ' + x.model.replace(/\s/g, '') + ' ' + both(x.name).join(' ')), hay: norm([x.model, x.model.replace(/\s/g, ''), 'muskita', ...both(s2.name), ...both(x.name), ...both(x.desc), ...(x.versions || [])].join(' ')) }))),
+      ...prods().map((x) => ({ href: '#' + x.id, img: productPhotoUrl(x.image), ic: 'layers', title: profileModelName(x) + ' · ' + t(x.name), sub: t(x.short), title_n: norm(x.model + ' ' + x.model.replace(/\s/g, '') + ' ' + [x.name.en, x.name.el].join(' ')), hay: norm([x.model, x.model.replace(/\s/g, ''), pcat(x.cat), x.name.en, x.name.el, x.short.en, x.short.el, x.desc.en, x.desc.el].join(' ')) })),
+      ...catalogueFamilies().map((s2) => ({ href: '#al-' + s2.id, ic: 'layers', title: t(s2.name), sub: t(s2.intro), title_n: norm(both(s2.name).join(' ')), hay: norm([...both(s2.name), ...both(s2.intro), 'aluminium systems συστηματα αλουμινιου'].join(' ')) })),
+      ...ALS().flatMap((s2) => alVisible(s2).map((x) => ({ href: '#alp-' + x.id, ic: 'layers', title: aluminiumModelName(x) + ' · ' + t(x.name), sub: t(s2.name), title_n: norm(x.model + ' ' + x.model.replace(/\s/g, '') + ' ' + both(x.name).join(' ')), hay: norm([x.model, x.model.replace(/\s/g, ''), ...both(s2.name), ...both(x.name), ...both(x.desc), ...(x.versions || [])].join(' ')) }))),
       page('#reviews', 'star', u('reviews'), u('rev_title'), 'reviews review rating testimonials clients κριτικες αξιολογησεις πελατες'),
       page('#gallery', 'images', u('gal_page_title'), u('gal_page_sub'), 'gallery projects photos work latest portfolio εργα φωτογραφιες γκαλερι'),
       page('#quote', 'file', u('quote'), u('quote_body'), 'contact quote price cost phone whatsapp email survey measure επικοινωνια προσφορα τιμη τηλεφωνο αυτοψια')
@@ -2750,7 +2821,7 @@
       sp.setAttribute('role', 'dialog');
       sp.setAttribute('aria-modal', 'true');
       sp.setAttribute('aria-label', label);
-      sp.scrollTop = 0;
+      sp.scrollTop = history.state?.panelY || 0;
       sp.classList.remove('enter');
       void sp.offsetWidth;
       if (!reduce) sp.classList.add('enter');
@@ -2819,7 +2890,7 @@
     current = null;
     galOpen = false; listOpen = '';
     prodCur = x;
-    mount(productPage(x), x.model, `${x.model} · ${t(x.name)} · ${S.company.name}`, instant, (sp) => reveal(sp, instant && renders > 1));
+    mount(productPage(x), profileModelName(x), `${profileModelName(x)} · ${t(x.name)} · ${S.company.name}`, instant, (sp) => reveal(sp, instant && renders > 1));
   }
   function closeProduct() {
     if (!prodCur) return;
@@ -2843,8 +2914,8 @@
     let title, page;
     if (which.startsWith('project-')) { const key = which.slice(8); title = t(projWorks(key)[0].project); page = projectPage(key); }
     else if (which === 'aluminium-systems') { title = u('m_alsys'); page = alSystemsPage(); }
-    else if (which.startsWith('alp-')) { const r = alProd(which.slice(4)); title = `${r.p.model} · ${t(r.p.name)}`; page = alProdPage(r.p, r.s); }
-    else if (which.startsWith('al-')) { const s2 = alSys(which.slice(3)); title = t(s2.name); page = alSysPage(s2); }
+    else if (which.startsWith('alp-')) { const r = alProd(which.slice(4)); title = `${aluminiumModelName(r.p)} · ${t(r.p.name)}`; page = alProdPage(r.p, r.s); }
+    else if (which.startsWith('al-')) { const s2 = catalogueFamily(which.slice(3)); title = t(s2.name); page = alSysPage(s2); }
     else {
       title = which === 'privacy' ? u('privacy_l') : which === 'systems' ? u('m_systems') : c ? pcat(c) : u('products');
       page = which === 'privacy' ? privacyPage() : which === 'systems' ? systemsPage() : c ? modelsPage(c) : productsPage();
@@ -2870,15 +2941,26 @@
     setTimeout(() => { if (!layerBusy()) { sp.hidden = true; sp.innerHTML = ''; } }, reduce ? 0 : 720);
   }
   function route(first) {
-    let h = decodeURIComponent(location.hash.slice(1));
+    let h = location.hash.slice(1);
+    try { h = decodeURIComponent(h); } catch { h = ''; }
     h = { projects: 'gallery', about: 'about-us', engineering: 'about-us' }[h] || h;
+    const currentHref = '#' + (h || 'top');
+    const systemsActive = h === 'systems' || h === 'aluminium-systems' || h === 'tz-systems'
+      || h.startsWith('al-') || h.startsWith('alp-') || Boolean(bySlug(h));
+    const productsActive = h === 'products' || h.startsWith('models-') || Boolean(byProd(h));
+    $$('.links a, .mnav-nav a, .mega a').forEach((link) => {
+      if (link.getAttribute('href') === currentHref) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    $$('[aria-controls="mega"], [aria-controls="acc-sys"]').forEach((button) => button.classList.toggle('nav-current', systemsActive));
+    $$('[aria-controls="pmega"], [aria-controls="acc-prof"]').forEach((button) => button.classList.toggle('nav-current', productsActive));
     if (panel) setPanel(null);
     setHelp(false);
     if (h === 'about-us') { openAboutPage(first); return; }
     if (h === 'systems' && sys().length) { openList('systems', first); return; }
     if (h === 'privacy') { openList('privacy', first); return; }
     if (h.startsWith('project-') && projWorks(h.slice(8)).length) { openList(h, first); return; }
-    if ((h === 'aluminium-systems' && ALS().length) || (h.startsWith('alp-') && alProd(h.slice(4))) || (h.startsWith('al-') && alSys(h.slice(3)))) { openList(h, first); return; }
+    if ((h === 'aluminium-systems' && systemNavigation().length) || (h.startsWith('alp-') && alProd(h.slice(4))) || (h.startsWith('al-') && catalogueFamily(h.slice(3)))) { openList(h, first); return; }
     if (h.startsWith('models-') && prodGroups().some((g) => 'models-' + g.id === h)) { openList(h, first); return; }
     if (h === 'all-reviews' && allRevs().length) { abOpen = false; openRevPage(first); return; }
     if (h === 'gallery' && works().length) { prodCur = null; revOpen = false; abOpen = false; openGallery(first); return; }
@@ -3070,7 +3152,7 @@
     const go = e.target.closest('.sp-tabs [data-go]');
     if (go) { const el = document.getElementById(go.dataset.go); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
     const pz = e.target.closest('[data-pzoom]');
-    if (pz && prodCur) { openLB([prodCur.image, ...(prodCur.gallery || [])].filter(Boolean), +pz.dataset.pzoom); return; }
+    if (pz && prodCur) { openLB(productGallery(prodCur), +pz.dataset.pzoom); return; }
     const z = e.target.closest('[data-zoom]');
     if (z && current) { openLB([current.image, ...(current.gallery || [])].filter(Boolean), +z.dataset.zoom); return; }
 
@@ -3135,7 +3217,23 @@
   });
   document.addEventListener('mouseout', (e) => { if (e.target.closest('#parts') && !e.relatedTarget?.closest?.('#parts')) focusPart(null); });
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('hashchange', () => route(false));
+  document.addEventListener('click',event=>{
+    const a=event.target.closest('a[href^="#"]');
+    if(!a || event.ctrlKey || event.metaKey || event.defaultPrevented)return;
+    const sp=$('#sp');
+    if(a.matches('.sp-back')&&history.state?.siteParent){
+      event.preventDefault();
+      history.back();
+      return;
+    }
+    history.replaceState({...history.state,panelY:sp?.scrollTop||0,homeY:scrollY},'',location.href);
+  },true);
+  addEventListener('hashchange', event => {
+    if(!history.state && new URL(event.oldURL).pathname===location.pathname)
+      history.replaceState({siteParent:true},'',location.href);
+    route(false);
+    if(!layerBusy() && history.state?.homeY!=null)requestAnimationFrame(()=>scrollTo(0,history.state.homeY));
+  });
   $('#sp').addEventListener('scroll', () => {
     const tabs = $$('.sp-tabs [data-go]');
     if (!tabs.length) return;
@@ -3180,7 +3278,7 @@
     addEventListener('message', (e) => {
       if (e.origin === location.origin && e.data && e.data.type === 'preview-go') { previewTo(String(e.data.target || 'top')); return; }
       if (e.origin !== location.origin || !e.data || e.data.type !== 'preview') return;
-      S = e.data.site;
+      S = publicSite(e.data.site);
       applyTheme(S.theme || {});
       const slug = current && current.slug, y = scrollY;
       render();
