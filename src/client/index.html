@@ -112,6 +112,40 @@ html[data-tone=dark] #sp .sx-bar .wrap:before{background-image:url(/img/logo-lig
 @media(max-width:580px){#sp .sx-bar .wrap:before{display:none}#sp .sp-bar .wrap{gap:8px}#sp .sp-bar :is(.sp-back,.btn){font-size:13px;line-height:1.16}#sp .sp-bar .btn{padding-inline:11px}}
 @media(max-width:355px){#hdr .nav .icon-btn{width:37px;min-width:37px}#hdr .wrap.nav{padding-inline:10px}#hdr .lsel-btn{gap:4px}}
 @media(prefers-reduced-motion:no-preference){#top.hz.still .hz2-cta{animation:triRise .6s backwards}html:has(#tri-entry) #tri-snow{z-index:10000;opacity:.65}}
+/* The snowfall stays behind controls. Caps follow the existing card grid. */
+html.tri-festive{
+ --bank:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 48%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22ice%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%22.25%22 stop-color=%22white%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23f2faff%22/%3E%3Cstop offset=%22.9%22 stop-color=%22%23c1dfef%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392bdd7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M2 31 Q5 14 29 13 Q40 2 65 6 C90 0 100 15 122 12 Q141 9 166 14 C205 21 217 10 243 12 C267 15 275 5 293 7 Q306 4 335 13 C353 13 358 21 358 31 Q355 41 342 37 Q322 30 302 35 Q280 39 275 33 C264 26 244 36 228 33 Q202 29 187 35 C168 43 159 32 148 32 Q132 35 108 31 Q88 29 77 39 C65 49 51 39 41 39 Q24 40 16 35 Q2 41 2 31Z%22 fill=%22url%28%23ice%29%22 stroke=%22%23d3e6ee%22 stroke-width=%22.6%22/%3E%3Cpath d=%22M12 22 Q24 14 41 16 M86 13q10 3 23 3 M245 18q21 0 38-5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%23c8e3f2%22%3E%3Ccircle cx=%2232%22 cy=%2227%22 r=%221.6%22/%3E%3Ccircle cx=%2252%22 cy=%2222%22 r=%221%22/%3E%3Ccircle cx=%22111%22 cy=%2225%22 r=%221%22/%3E%3Ccircle cx=%22210%22 cy=%2228%22 r=%221.6%22/%3E%3Ccircle cx=%22295%22 cy=%2222%22 r=%221.25%22/%3E%3C/g%3E%3C/svg%3E");
+ --drift:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 48%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22ice%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%22.25%22 stop-color=%22white%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23f2faff%22/%3E%3Cstop offset=%22.9%22 stop-color=%22%23c1dfef%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392bdd7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M2 32 Q5 17 20 15 C43 3 62 15 83 11 Q108 3 129 9 Q153 16 173 12 Q196 6 214 12 C242 20 261 6 287 9 Q318 -1 336 13 Q358 14 358 32 Q358 43 346 37 Q334 31 321 36 C303 45 293 33 275 35 Q266 39 249 34 C233 27 211 44 194 36 Q182 31 164 32 Q140 38 126 36 C111 36 103 47 89 39 Q78 32 58 34 Q45 37 31 32 Q20 31 14 36 Q1 42 2 32Z%22 fill=%22url%28%23ice%29%22 stroke=%22%23d3e6ee%22 stroke-width=%22.6%22/%3E%3Cpath d=%22M12 22 Q24 14 41 16 M86 13q10 3 23 3 M245 18q21 0 38-5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%23c8e3f2%22%3E%3Ccircle cx=%2232%22 cy=%2227%22 r=%221.6%22/%3E%3Ccircle cx=%2252%22 cy=%2222%22 r=%221%22/%3E%3Ccircle cx=%22111%22 cy=%2225%22 r=%221%22/%3E%3Ccircle cx=%22210%22 cy=%2228%22 r=%221.6%22/%3E%3Ccircle cx=%22295%22 cy=%2222%22 r=%221.25%22/%3E%3C/g%3E%3C/svg%3E");
+}
+html.tri-festive:not([data-tone=dark]) #tz-systems,html.tri-festive:not([data-tone=dark]) #products{
+ background:linear-gradient(to bottom,transparent,#dfeef5aa 26%,#e0edf5b0 76%,transparent);
+}
+html.tri-festive :is(#system-tiles,#sp .sys-grid,#products .pcat-grid,#sp .prod-grid,#sp .catalogue-names){
+ row-gap:clamp(22px,2.4vw,36px);padding-top:12px;
+}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li){
+ position:relative;overflow:visible;--ice:var(--bank);--cap:clamp(27px,3.3vw,49px);
+}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):after{border-radius:inherit}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card)>img{
+ border-radius:inherit;clip-path:inset(0 round 12px);transition:transform .65s var(--ease-out),clip-path .65s var(--ease-out);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:scale(1.06);clip-path:inset(2.83% round 12px)}
+}
+@media(hover:none),(prefers-reduced-motion:reduce){
+ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:none}
+}
+html.tri-festive #products .pcat-art,html.tri-festive #sp .prod-img{border-radius:13px 13px 0 0}
+html.tri-festive #products .pcat-n,html.tri-festive #sp .prod-img>span:not(.product-photo-empty){top:clamp(18px,2vw,29px)}
+html.tri-festive :is(#sp .catalogue-names li,#sp .prod-grid .prod,#products .pcat){--cap:clamp(24px,2.5vw,36px)}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):is(:nth-child(4n+2),:nth-child(4n+3)){--ice:var(--drift)}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):nth-child(2n){--flip:-1}
+html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li)::before{
+ content:"";position:absolute;inset:auto -1px;top:calc(-.48 * var(--cap));height:var(--cap);background:var(--ice) center/100% 100% no-repeat;
+ filter:drop-shadow(0 1px 1px #46769d85) drop-shadow(0 -1px 3px #769fb943);
+ transform:scaleX(var(--flip,1));pointer-events:none;z-index:3;opacity:1;
+}
 </style>
 <script id="triedge-season">
 (()=>{
@@ -150,14 +184,29 @@ html[data-tone=dark] #sp .sx-bar .wrap:before{background-image:url(/img/logo-lig
       image.width=image.height=48;
       const brush=image.getContext('2d'),fade=brush.createRadialGradient(24,24,0,24,24,24);
       fade.addColorStop(0,'#fff');fade.addColorStop(core,'#fbfeffed');
-      fade.addColorStop(core+.18,glow);fade.addColorStop(1,'#e1f4ff00');
+      fade.addColorStop(core+.18,glow);fade.addColorStop(.62,'#6397bd39');fade.addColorStop(1,'#6291b800');
       brush.fillStyle=fade;brush.fillRect(0,0,48,48);
       return image;
     }
+    function crystal(){
+      const ice=document.createElement('canvas');
+      ice.width=ice.height=48;
+      const pen=ice.getContext('2d');
+      pen.translate(24,24);pen.beginPath();
+      for(let arm=0;arm<6;arm++){
+        pen.rotate(Math.PI/3);pen.moveTo(0,0);pen.lineTo(0,19);
+        pen.moveTo(-5,15);pen.lineTo(0,10);pen.lineTo(5,15);
+      }
+      pen.lineCap='round';pen.lineJoin='round';
+      pen.lineWidth=5;pen.strokeStyle='#4d8cb67a';pen.stroke();
+      pen.lineWidth=2.8;pen.strokeStyle='#ffffff';pen.stroke();
+      return ice;
+    }
+    const star={image:crystal(),size:17,fall:39,alpha:.96};
     const layers=[
-      {image:sprite(.32,'#e4f4ff4a'),size:4.7,fall:25,alpha:.64},
-      {image:sprite(.36,'#effaff65'),size:8.2,fall:46,alpha:.91},
-      {image:sprite(.14,'#f2fcff9e'),size:19,fall:72,alpha:.72}
+      {image:sprite(.32,'#e4f4ff4a'),size:5.7,fall:28,alpha:.76},
+      {image:sprite(.36,'#effaff65'),size:9.6,fall:51,alpha:.96},
+      {image:sprite(.14,'#f2fcff9e'),size:20,fall:77,alpha:.73}
     ];
     let w=0,h=0,flakes=[],last=0,frame;
     function resize(){
@@ -167,10 +216,10 @@ html[data-tone=dark] #sp .sx-bar .wrap:before{background-image:url(/img/logo-lig
       sky.width=width*dpi;sky.height=height*dpi;ctx.scale(dpi,dpi);
       for(const f of flakes){f.x*=width/w;f.y*=height/h}
       w=width;h=height;
-      const count=Math.min(325,Math.ceil(w*h/5300)+32);
+      const count=Math.min(465,Math.ceil(w*h/3600)+44);
       if(flakes.length>count)flakes.length=count;
       while(flakes.length<count){
-        const i=flakes.length,layer=layers[i%10===0?2:i%2?0:1];
+        const i=flakes.length,layer=i%13===1?star:layers[i%10===0?2:i%2?0:1];
         const scale=.72+Math.random()*.61;
         flakes.push({x:Math.random()*w,y:Math.random()*h,layer,
           size:layer.size*scale,speed:layer.fall*scale,
@@ -191,7 +240,10 @@ html[data-tone=dark] #sp .sx-bar .wrap:before{background-image:url(/img/logo-lig
         if(f.x>w+14)f.x=-14;
         if(f.x< -14)f.x=w+14;
         ctx.globalAlpha=f.layer.alpha*(.87+.13*drift);
-        ctx.drawImage(f.layer.image,f.x-f.size/2,f.y-f.size/2,f.size,f.size);
+        if(f.layer===star){
+          ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.phase+t*.00038);
+          ctx.drawImage(f.layer.image,-f.size/2,-f.size/2,f.size,f.size);ctx.restore();
+        }else ctx.drawImage(f.layer.image,f.x-f.size/2,f.y-f.size/2,f.size,f.size);
       }
     }
     function run(){
