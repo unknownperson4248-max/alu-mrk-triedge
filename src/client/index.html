@@ -22,12 +22,36 @@
 </head>
 <body>
 <style id="triedge-entrance">
-#tri-entry{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 48% 45%,#174554 0%,#082732 45%,#04141e 95%);animation:triExit 2s both}
-#tri-entry div{position:relative;width:clamp(195px,22vw,305px);animation:triRise 1.15s cubic-bezier(.16,.76,.25,1) both}
-#tri-entry img{width:100%;height:auto;display:block}
-#tri-entry div:after{content:"";position:absolute;inset:auto 0 -30px;height:1px;background:linear-gradient(90deg,transparent,#f3d9a1,transparent);animation:triDraw 1.4s both}
-@keyframes triDraw{from{transform:scaleX(0)}}
-@keyframes triExit{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* Entrance. Keep the hero loading behind a single moving panel. */
+#tri-entry{
+ position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;pointer-events:none;
+ display:grid;place-items:center;color:#fff;--lift:1.16s;
+ background:radial-gradient(ellipse at 68% 115%,#31566a77,transparent 58%),
+   radial-gradient(ellipse at 44% 34%,#15384a,#092434 49%,#04121f 95%);
+ box-shadow:0 12px 32px #000b1d44;
+ animation:triLift .89s cubic-bezier(.76,0,.2,1) var(--lift) both;
+}
+#tri-entry .tri-facade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+@media(max-aspect-ratio:1/1){#tri-entry .tri-facade{top:52%;height:48%}#tri-entry .tri-sign{transform:translateY(-5vh)}}
+#tri-entry .tri-metal{stroke-dasharray:1;animation:triTrace 1.2s cubic-bezier(.2,.6,.35,1) both}
+#tri-entry .tri-sign{position:relative;width:min(clamp(245px,24vw,365px),63vw,73vh);aspect-ratio:342/160;filter:drop-shadow(0 6px 12px #000a1829)}
+#tri-entry .tri-sign img{position:absolute;inset:0;display:block;width:100%;height:auto}
+#tri-entry .tri-wordmark{clip-path:inset(0 0 0 38%);animation:triLetters .72s .24s cubic-bezier(.2,.65,.25,1) both}
+#tri-entry .tri-mark{position:absolute;inset:0;clip-path:inset(0 62% 0 0);animation:triStamp .78s cubic-bezier(.2,.8,.24,1) both}
+#tri-entry .tri-mark:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(116deg,#b77d36,#ffe8b7 16%,#c59b57 26%,#ffedc5 33%,#fffdf4 37%,#eac88a 41%,#b98339 48%,#f8deb4 60%);
+ background-size:240% 100%;
+ -webkit-mask:url(/img/logo-light.png) center/contain no-repeat;mask:url(/img/logo-light.png) center/contain no-repeat;
+ animation:triFoil 1.1s .13s ease-out both;
+}
+#tri-entry:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#956631,#f0cd8b 42%,#fff6de,#d8b274 76%,#8f6128);box-shadow:0 0 16px #f6c68388;animation:triEdgeLine 1.16s ease both}
+@keyframes triLift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,calc(-100% - 48px),0);visibility:hidden}}
+@keyframes triLetters{from{clip-path:inset(0 62% 0 38%);opacity:.2}to{clip-path:inset(0 0 0 38%);opacity:1}}
+@keyframes triStamp{from{transform:translateY(17px) scale(.93);opacity:0}to{transform:none;opacity:1}}
+@keyframes triFoil{from{background-position:92% 50%}to{background-position:8% 50%}}
+@keyframes triEdgeLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes triTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes triRise{from{opacity:0;transform:translateY(14px) scale(.93)}to{opacity:1;transform:none}}
 #tri-snow{position:fixed;inset:0;pointer-events:none;z-index:8;width:100%;height:100%}
 body:has(.hz) #hdr:not(.solid):not(.open-panel){background:linear-gradient(180deg,#031823c9,#041d2a50 72%,transparent);text-shadow:0 1px 5px #03162250}
@@ -111,7 +135,7 @@ html.tri-festive .ch-h em{color:#ffdc98;-webkit-text-fill-color:#ffdc98}
 html[data-tone=dark] #sp .sx-bar .wrap:before{background-image:url(/img/logo-light.png)}
 @media(max-width:580px){#sp .sx-bar .wrap:before{display:none}#sp .sp-bar .wrap{gap:8px}#sp .sp-bar :is(.sp-back,.btn){font-size:13px;line-height:1.16}#sp .sp-bar .btn{padding-inline:11px}}
 @media(max-width:355px){#hdr .nav .icon-btn{width:37px;min-width:37px}#hdr .wrap.nav{padding-inline:10px}#hdr .lsel-btn{gap:4px}}
-@media(prefers-reduced-motion:no-preference){#top.hz.still .hz2-cta{animation:triRise .6s backwards}html:has(#tri-entry) #tri-snow{z-index:10000;opacity:.65}}
+@media(prefers-reduced-motion:no-preference){#top.hz.still .hz2-cta{animation:triRise .6s backwards}}
 /* The snowfall stays behind controls. Caps follow the existing card grid. */
 html.tri-festive{
  --bank:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 48%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22ice%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%22.25%22 stop-color=%22white%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23f2faff%22/%3E%3Cstop offset=%22.9%22 stop-color=%22%23c1dfef%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392bdd7%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M2 31 Q5 14 29 13 Q40 2 65 6 C90 0 100 15 122 12 Q141 9 166 14 C205 21 217 10 243 12 C267 15 275 5 293 7 Q306 4 335 13 C353 13 358 21 358 31 Q355 41 342 37 Q322 30 302 35 Q280 39 275 33 C264 26 244 36 228 33 Q202 29 187 35 C168 43 159 32 148 32 Q132 35 108 31 Q88 29 77 39 C65 49 51 39 41 39 Q24 40 16 35 Q2 41 2 31Z%22 fill=%22url%28%23ice%29%22 stroke=%22%23d3e6ee%22 stroke-width=%22.6%22/%3E%3Cpath d=%22M12 22 Q24 14 41 16 M86 13q10 3 23 3 M245 18q21 0 38-5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%23c8e3f2%22%3E%3Ccircle cx=%2232%22 cy=%2227%22 r=%221.6%22/%3E%3Ccircle cx=%2252%22 cy=%2222%22 r=%221%22/%3E%3Ccircle cx=%22111%22 cy=%2225%22 r=%221%22/%3E%3Ccircle cx=%22210%22 cy=%2228%22 r=%221.6%22/%3E%3Ccircle cx=%22295%22 cy=%2222%22 r=%221.25%22/%3E%3C/g%3E%3C/svg%3E");
@@ -155,9 +179,50 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
   if(!reduced.matches && (!location.hash||location.hash==='#top')){
     const cover=document.createElement('div');
     cover.id='tri-entry';cover.setAttribute('aria-hidden','true');
-    cover.innerHTML='<div><img src="/img/logo-light.png" alt="" width="342" height="160" fetchpriority="high"></div>';
+    // Facade lines share two vanishing points at the bottom of the glass.
+    const facade=(id,x,y,left,right,spacing)=>{
+      const height=900-y, edge=left*spacing;
+      let panes='',lines='';
+      for(let i=1;i<=8;i++){
+        const d=spacing*i;
+        lines+='M'+(x+d)+' '+(y+right*d)+'V900 M'+(x-d)+' '+(y+left*d)+'V900 ';
+        if(i===1||i===4||i===6)panes+='<path d="M'+(x+d)+' '+(y+right*d)+'l'+spacing+' '+(right*spacing)+'V900h-'+spacing+'Z" fill="#b9e8ff" opacity=".045"/>';
+        const a=y+height*i/7;
+        lines+='M'+(x-8*spacing)+' '+(a+edge*8*(1-i/9))+'L'+x+' '+a+'L'+(x+8*spacing)+' '+(a+right*8*spacing*(1-i/9))+' ';
+      }
+      const roof='M'+(x-8*spacing)+' '+(y+edge*8)+' L'+x+' '+y+' L'+(x+8*spacing)+' '+(y+right*8*spacing);
+      return '<g clip-path="url(#tri-'+id+')"><path d="'+roof+'V900H0Z" fill="url(#tri-glass)"/><rect x="'+x+'" y="0" width="1600" height="900" fill="#00101d" opacity=".55"/>'+panes+
+        '<path d="'+lines+'" fill="none" stroke="#adddef" stroke-opacity=".23" stroke-width="1"/>'+
+        '<path d="M'+x+' '+y+'V900" stroke="#091c29" stroke-width="6"/><path d="'+roof+'" fill="none" stroke="#091c29" stroke-width="22"/>'+
+        '<path d="'+roof+'" fill="none" stroke="#c5e0e9" stroke-opacity=".6" stroke-width="1.5" transform="translate(0 11)"/></g>'+
+        '<path class="tri-metal" pathLength="1" d="'+roof+'" fill="none" stroke="url(#tri-gold)" stroke-width="2"/>'+
+        '<path class="tri-metal" pathLength="1" d="M'+x+' '+y+'V900" stroke="url(#tri-edge)" stroke-width="2"/>';
+    };
+    cover.innerHTML=`
+      <svg class="tri-facade" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="tri-glass" x2=".24" y2="1"><stop stop-color="#4f839d"/><stop offset=".44" stop-color="#17415a"/><stop offset="1" stop-color="#061421"/></linearGradient>
+          <linearGradient id="tri-gold"><stop stop-color="#bc9258"/><stop offset=".45" stop-color="#ffebba"/><stop offset="1" stop-color="#9d7442"/></linearGradient>
+          <linearGradient id="tri-edge" x2="0" y2="1"><stop stop-color="#ffebba"/><stop offset="1" stop-color="#eabd78" stop-opacity=".08"/></linearGradient>
+          <linearGradient id="tri-mist"><stop stop-color="white"/><stop offset=".43" stop-color="black"/><stop offset=".55" stop-color="black"/><stop offset="1" stop-color="white"/></linearGradient>
+          <mask id="tri-haze"><rect width="1600" height="900" fill="url(#tri-mist)"/></mask>
+          <clipPath id="tri-west"><path d="M-436 853L180 360L796 792V900H0Z"/></clipPath>
+          <clipPath id="tri-east"><path d="M638 725L1374 100L2110 505V900H638Z"/></clipPath>
+        </defs>
+        <g mask="url(#tri-haze)">
+          ${facade('west',180,360,.8,.7,77)}
+          ${facade('east',1374,100,.85,.55,92)}
+        </g>
+      </svg>
+      <div class="tri-sign">
+        <span class="tri-mark"><img src="/img/logo-light.png" alt="" width="342" height="160" fetchpriority="high"></span>
+        <img class="tri-wordmark" src="/img/logo-light.png" alt="" width="342" height="160" fetchpriority="high">
+      </div>`;
+    cover.addEventListener('animationend',event=>{
+      if(event.animationName==='triLift')cover.remove();
+    });
     document.body.append(cover);
-    setTimeout(()=>cover.remove(),2050);
+    setTimeout(()=>cover.remove(),2450);
   }
   root.classList.toggle('tri-festive',winter);
   document.addEventListener('DOMContentLoaded',()=>{
@@ -170,11 +235,12 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
       new MutationObserver(onScroll).observe(sp,{attributes:true,attributeFilter:['hidden']});
     }
     onScroll();
-    if(!winter || !app)return;
+    if(!app)return;
     const actions=app.querySelector('#top.hz.still .hz2-cta');
     if(actions && document.getElementById('tri-entry')){
-      actions.style.animationDelay=Math.max(0,1640-(performance.now()-entered))+'ms';
+      actions.style.animationDelay=Math.max(0,1470-(performance.now()-entered))+'ms';
     }
+    if(!winter)return;
     const sky=document.createElement('canvas'), ctx=sky.getContext('2d');
     if(!ctx)return;
     sky.setAttribute('aria-hidden','true');sky.id='tri-snow';document.body.append(sky);
