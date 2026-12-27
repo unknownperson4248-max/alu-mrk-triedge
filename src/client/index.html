@@ -24,28 +24,43 @@
 <style id="triedge-entrance">
 /* Entrance. Keep the hero loading behind a single moving panel. */
 #tri-entry{
- position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;pointer-events:none;
- display:grid;place-items:center;color:#fff;--lift:1.16s;
+ position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;pointer-events:auto;
+ display:grid;place-items:center;color:#fff;--lift:4.45s;
  background:radial-gradient(ellipse at 68% 115%,#31566a77,transparent 58%),
    radial-gradient(ellipse at 44% 34%,#15384a,#092434 49%,#04121f 95%);
  box-shadow:0 12px 32px #000b1d44;
- animation:triLift .89s cubic-bezier(.76,0,.2,1) var(--lift) both;
+ animation:triLift 1.1s cubic-bezier(.65,0,.27,1) var(--lift) both;
 }
 #tri-entry .tri-facade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 @media(max-aspect-ratio:1/1){#tri-entry .tri-facade{top:52%;height:48%}#tri-entry .tri-sign{transform:translateY(-5vh)}}
-#tri-entry .tri-metal{stroke-dasharray:1;animation:triTrace 1.2s cubic-bezier(.2,.6,.35,1) both}
+#tri-entry .tri-metal{stroke-dasharray:1;animation:triTrace 2.4s cubic-bezier(.2,.6,.35,1) both}
 #tri-entry .tri-sign{position:relative;width:min(clamp(245px,24vw,365px),63vw,73vh);aspect-ratio:342/160;filter:drop-shadow(0 6px 12px #000a1829)}
 #tri-entry .tri-sign img{position:absolute;inset:0;display:block;width:100%;height:auto}
-#tri-entry .tri-wordmark{clip-path:inset(0 0 0 38%);animation:triLetters .72s .24s cubic-bezier(.2,.65,.25,1) both}
-#tri-entry .tri-mark{position:absolute;inset:0;clip-path:inset(0 62% 0 0);animation:triStamp .78s cubic-bezier(.2,.8,.24,1) both}
+#tri-entry .tri-wordmark{clip-path:inset(0 0 0 38%);animation:triLetters .75s 2.2s cubic-bezier(.2,.65,.25,1) both}
+#tri-entry .tri-mark{position:absolute;inset:0;clip-path:inset(0 62% 0 0);animation:triStamp .78s 2s cubic-bezier(.2,.8,.24,1) both}
 #tri-entry .tri-mark:after{
  content:"";position:absolute;inset:0;
  background:linear-gradient(116deg,#b77d36,#ffe8b7 16%,#c59b57 26%,#ffedc5 33%,#fffdf4 37%,#eac88a 41%,#b98339 48%,#f8deb4 60%);
  background-size:240% 100%;
  -webkit-mask:url(/img/logo-light.png) center/contain no-repeat;mask:url(/img/logo-light.png) center/contain no-repeat;
- animation:triFoil 1.1s .13s ease-out both;
+ animation:triFoil .9s 2.05s ease-out both;
 }
-#tri-entry:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#956631,#f0cd8b 42%,#fff6de,#d8b274 76%,#8f6128);box-shadow:0 0 16px #f6c68388;animation:triEdgeLine 1.16s ease both}
+#tri-entry:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#956631,#f0cd8b 42%,#fff6de,#d8b274 76%,#8f6128);box-shadow:0 0 16px #f6c68388;animation:triEdgeLine var(--lift) ease both}
+#tri-entry .tri-promise{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.24em;
+ color:#fdfbf4;font:400 min(8.7vw,10vh,90px)/1.2 var(--display,system-ui);
+ letter-spacing:-.055em;white-space:nowrap;animation:triWordExit .42s 1.65s both;
+}
+#tri-entry .tri-promise:lang(el){font-size:min(7vw,9vh,73px);letter-spacing:-.035em}
+#tri-entry .tri-promise span{animation:triWordUp .58s cubic-bezier(.15,.67,.22,1) .06s both}
+#tri-entry .tri-promise span:nth-child(2){animation-delay:.26s}
+#tri-entry .tri-promise span:last-child{animation-delay:.46s;color:#f2d395;font:italic 1.16em/1.1 Georgia,serif;letter-spacing:-.045em}
+@media(max-aspect-ratio:1/1){#tri-entry .tri-promise{bottom:10vh}}
+@keyframes triWordUp{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@keyframes triWordExit{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-13px)}}
+#tri-entry:not(.playing),#tri-entry:not(.playing) *,#tri-entry:not(.playing):after,#tri-entry:not(.playing) .tri-mark:after{animation-play-state:paused}
+body:has(#tri-entry:not(.lifting)) #top.hz.still .hz2-cta{animation-play-state:paused}
+#app #tz-gallery.sg-sec .collection-link{color:#fffaf0}
 @keyframes triLift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,calc(-100% - 48px),0);visibility:hidden}}
 @keyframes triLetters{from{clip-path:inset(0 62% 0 38%);opacity:.2}to{clip-path:inset(0 0 0 38%);opacity:1}}
 @keyframes triStamp{from{transform:translateY(17px) scale(.93);opacity:0}to{transform:none;opacity:1}}
@@ -144,41 +159,50 @@ html.tri-festive{
 html.tri-festive:not([data-tone=dark]) #tz-systems,html.tri-festive:not([data-tone=dark]) #products{
  background:linear-gradient(to bottom,transparent,#dfeef5aa 26%,#e0edf5b0 76%,transparent);
 }
-html.tri-festive :is(#system-tiles,#sp .sys-grid,#products .pcat-grid,#sp .prod-grid,#sp .catalogue-names){
+html.tri-festive :is(#project-tiles,#work-page,#system-tiles,#sp .sys-grid,#products .pcat-grid,#sp .prod-grid,#sp .catalogue-names){
  row-gap:clamp(22px,2.4vw,36px);padding-top:12px;
 }
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li){
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li){
  position:relative;overflow:visible;--ice:var(--bank);--cap:clamp(27px,3.3vw,49px);
 }
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):after{border-radius:inherit}
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card)>img{
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card):after{border-radius:inherit}
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card)>img{
  border-radius:inherit;clip-path:inset(0 round 12px);transition:transform .65s var(--ease-out),clip-path .65s var(--ease-out);
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:scale(1.06);clip-path:inset(2.83% round 12px)}
+ html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:scale(1.06);clip-path:inset(2.83% round 12px)}
 }
 @media(hover:none),(prefers-reduced-motion:reduce){
- html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:none}
+ html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card):hover>img{transform:none}
 }
 html.tri-festive #products .pcat-art,html.tri-festive #sp .prod-img{border-radius:13px 13px 0 0}
 html.tri-festive #products .pcat-n,html.tri-festive #sp .prod-img>span:not(.product-photo-empty){top:clamp(18px,2vw,29px)}
 html.tri-festive :is(#sp .catalogue-names li,#sp .prod-grid .prod,#products .pcat){--cap:clamp(24px,2.5vw,36px)}
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):is(:nth-child(4n+2),:nth-child(4n+3)){--ice:var(--drift)}
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):nth-child(2n){--flip:-1}
-html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li)::before{
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):is(:nth-child(4n+2),:nth-child(4n+3)){--ice:var(--drift)}
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li):nth-child(2n){--flip:-1}
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work,#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat,#sp .prod-grid .prod,#sp .catalogue-names li)::before{
  content:"";position:absolute;inset:auto -1px;top:calc(-.48 * var(--cap));height:var(--cap);background:var(--ice) center/100% 100% no-repeat;
  filter:drop-shadow(0 1px 1px #46769d85) drop-shadow(0 -1px 3px #769fb943);
  transform:scaleX(var(--flip,1));pointer-events:none;z-index:3;opacity:1;
 }
+html.tri-festive :is(#project-tiles .sg-t,#work-page .work){--cap:clamp(17px,2.1vw,30px)}
+html.tri-festive #project-tiles .sg-cap{border-radius:inherit}
+html.tri-festive #work-page .work{border-radius:14px}
+html.tri-festive #work-page :is(.work-n,.work-new){top:17px}
 </style>
 <script id="triedge-season">
 (()=>{
   const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const now=new Date(), winter=now.getMonth()===11 || (now.getMonth()===0 && now.getDate()<=6);
-  const entered=performance.now();
   if(!reduced.matches && (!location.hash||location.hash==='#top')){
     const cover=document.createElement('div');
     cover.id='tri-entry';cover.setAttribute('aria-hidden','true');
+    let entryLanguage;
+    try{entryLanguage=localStorage.getItem('lang')}catch{}
+    if(!['en','el'].includes(entryLanguage)){
+      entryLanguage=Array.from(navigator.languages?.length?navigator.languages:[navigator.language||'en'],v=>v.toLowerCase().slice(0,2)).find(v=>v==='el'||v==='en')||'en';
+    }
+    const words=entryLanguage==='el'?['Πλαισιώστε','τη','θέα']:['Frame','Your','View'];
     // Facade lines share two vanishing points at the bottom of the glass.
     const facade=(id,x,y,left,right,spacing)=>{
       const height=900-y, edge=left*spacing;
@@ -214,15 +238,31 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
           ${facade('east',1374,100,.85,.55,92)}
         </g>
       </svg>
+      <div class="tri-promise" lang="${entryLanguage}">${words.map(word=>'<span>'+word+'</span>').join(' ')}</div>
       <div class="tri-sign">
         <span class="tri-mark"><img src="/img/logo-light.png" alt="" width="342" height="160" fetchpriority="high"></span>
         <img class="tri-wordmark" src="/img/logo-light.png" alt="" width="342" height="160" fetchpriority="high">
       </div>`;
+    const dismiss=()=>{
+      clearTimeout(safety);
+      cover.remove();
+      window.removeEventListener('keydown',dismiss);
+      window.removeEventListener('hashchange',dismiss);
+      window.removeEventListener('scroll',dismiss);
+    };
+    const safety=setTimeout(dismiss,9000);
     cover.addEventListener('animationend',event=>{
-      if(event.animationName==='triLift')cover.remove();
+      if(event.animationName==='triLift')dismiss();
+    });
+    cover.addEventListener('click',dismiss);
+    window.addEventListener('keydown',dismiss);
+    window.addEventListener('hashchange',dismiss);
+    window.addEventListener('scroll',dismiss,{passive:true});
+    cover.addEventListener('animationstart',event=>{
+      if(event.animationName==='triLift')cover.classList.add('lifting');
     });
     document.body.append(cover);
-    setTimeout(()=>cover.remove(),2450);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>cover.classList.add('playing')));
   }
   root.classList.toggle('tri-festive',winter);
   document.addEventListener('DOMContentLoaded',()=>{
@@ -235,12 +275,7 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
       new MutationObserver(onScroll).observe(sp,{attributes:true,attributeFilter:['hidden']});
     }
     onScroll();
-    if(!app)return;
-    const actions=app.querySelector('#top.hz.still .hz2-cta');
-    if(actions && document.getElementById('tri-entry')){
-      actions.style.animationDelay=Math.max(0,1470-(performance.now()-entered))+'ms';
-    }
-    if(!winter)return;
+    if(!app||!winter)return;
     const sky=document.createElement('canvas'), ctx=sky.getContext('2d');
     if(!ctx)return;
     sky.setAttribute('aria-hidden','true');sky.id='tri-snow';document.body.append(sky);
@@ -268,11 +303,11 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
       pen.lineWidth=2.8;pen.strokeStyle='#ffffff';pen.stroke();
       return ice;
     }
-    const star={image:crystal(),size:17,fall:39,alpha:.96};
+    const star={image:crystal(),size:14,fall:34,alpha:.86};
     const layers=[
       {image:sprite(.32,'#e4f4ff4a'),size:5.7,fall:28,alpha:.76},
       {image:sprite(.36,'#effaff65'),size:9.6,fall:51,alpha:.96},
-      {image:sprite(.14,'#f2fcff9e'),size:20,fall:77,alpha:.73}
+      {image:sprite(.14,'#f2fcff9e'),size:16,fall:61,alpha:.68}
     ];
     let w=0,h=0,flakes=[],last=0,frame;
     function resize(){
@@ -282,7 +317,7 @@ html.tri-festive :is(#system-tiles .srl-card,#sp .sys-grid .card,#products .pcat
       sky.width=width*dpi;sky.height=height*dpi;ctx.scale(dpi,dpi);
       for(const f of flakes){f.x*=width/w;f.y*=height/h}
       w=width;h=height;
-      const count=Math.min(465,Math.ceil(w*h/3600)+44);
+      const count=Math.min(255,Math.ceil(w*h/6700)+23);
       if(flakes.length>count)flakes.length=count;
       while(flakes.length<count){
         const i=flakes.length,layer=i%13===1?star:layers[i%10===0?2:i%2?0:1];
