@@ -8,6 +8,298 @@
 <link rel="icon" type="image/png" href="/img/icon-dark.png">
 
 <link rel="stylesheet" href="/admin.css?v={{V}}">
+<style id="triedge-interface">
+/* Shared Alu TriEdge foundations. The PDF, print and technical drawings keep their own scales. */
+@media screen {
+html:root {
+ --paper:#f6f6f2;--panel:#fff;--marine:#102d3a;--metal:#e4bf7b;--copy:#112a34;--secondary:#50626b;--rule:#d6dedd;
+ --soft:#e9efee;--success:#175e46;--danger:#a42e31;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+ --gutter:32px;--grid-gap:24px;--tile:12px;--field:8px;--column:1408px;--visible-height:100dvh;
+ --bg:var(--paper);--surface:var(--panel);--card:var(--panel);--ink:var(--copy);--muted:var(--secondary);
+ --accent:var(--metal);--acc:var(--metal);--pri:var(--marine);--navy:var(--marine);--navy-deep:var(--marine);
+ --line:var(--rule);--ok:var(--success);--err:var(--danger);--forest:var(--marine);
+ --glass:var(--panel);--glass-b:var(--rule);--glass-sh:none;
+ --font:'Inter',system-ui,sans-serif;--body:var(--font);--display:'Sora','Inter',system-ui,sans-serif;
+ --float-shadow:0 12px 32px rgb(16 45 58 / .13);
+}
+@media(max-width:1024px){html:root{--gutter:24px;--grid-gap:16px}}
+@media(max-width:680px){html:root{--gutter:16px;--grid-gap:12px}}
+html body{font-family:var(--body);color:var(--copy);background:var(--paper);-webkit-font-smoothing:antialiased}
+html body :where(a,button,summary,[role=button],label:has(input[type=file])){touch-action:manipulation;-webkit-tap-highlight-color:rgb(228 191 123 / .3)}
+html body :is(button:enabled,a[href],summary,[role=button],label:has(input[type=file])):active{filter:brightness(.86);opacity:.85}
+html body :is(a,button,summary,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--marine);outline-offset:2px;box-shadow:0 0 0 3px var(--metal)}
+html body :is(button,[role=button]):disabled{cursor:not-allowed;opacity:.62}
+html body :is(button,[role=button])[aria-busy=true]{cursor:progress;opacity:.8}
+html body :is(.ic,.ni):not(.art):not(.inv-sheet *, .qdoc *, .fs-board *, .ms-canvas *){
+ width:20px!important;height:20px!important;flex-shrink:0;stroke-width:1.75!important;vertical-align:middle
+}
+html body :is(.btn,.b,.srl-all,.sp-back,.nav-cta,.link-sm,.ac-tabs button,.ch-opt,.ch-p){
+ min-height:44px;padding:8px 16px;gap:8px;font-size:14px;font-weight:600;line-height:1.3;
+ letter-spacing:0;border-radius:var(--field);box-shadow:none;
+ transition:background-color .18s,color .18s,border-color .18s,opacity .18s,box-shadow .18s
+}
+html body :is(.btn-accent,.b-acc){color:var(--copy);background:var(--metal);border-color:transparent}
+html body :is(.btn-navy,.b-pri){color:white;background:var(--marine);border-color:var(--marine)}
+html body :is(.f,.fld,.login-card,.ac-f,.rvm-card,.qb,.modal,.editor) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden]),textarea,select):not(.inv-sheet *, .ms-shell *, .fs-sheet *){
+ border:1px solid var(--rule);border-radius:8px;box-shadow:none;background-color:var(--panel);color:var(--copy);
+ font:400 16px/1.45 var(--font);padding:8px 12px;min-height:44px;max-width:100%;
+}
+html body :is(input,textarea,select,[contenteditable=true]){scroll-margin-block:96px;accent-color:var(--marine)}
+html body :is(input,textarea)::placeholder{color:var(--secondary);opacity:.93}
+html body :is(.msg,.q-status,.state,.toast,.rv-status,.ch-q-ok,[role=status]){font-family:var(--body);line-height:1.4}
+html body :is(.msg.err,.q-status.err,.ac-err,.msg.error){color:var(--danger)}
+html body :is(.msg.ok,.q-status.ok,.ch-q-ok){color:var(--success)}
+html body :is(.btn,.b)[data-progress="true"]::before{
+ content:"";display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:atProgress .75s linear infinite
+}
+@keyframes atProgress{to{transform:rotate(360deg)}}
+@media(hover:hover){
+ html body :is(.btn-accent,.b-acc,.b-pri,.btn-navy):not(:disabled):hover{background:var(--copy);color:var(--panel);border-color:var(--copy);box-shadow:inset 0 -3px var(--metal)}
+ html body :is(.link-sm,.srl-all,.sp-back):hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media(prefers-reduced-motion:reduce){html body :is(.btn,.b)[data-progress="true"]::before{animation:none}}
+}
+/* Back office. Keep document templates, sketch and dimension surfaces independent. */
+@media screen {
+html body #login{background:var(--paper);padding:16px}
+#login-form{background:var(--panel);border:1px solid var(--rule);padding:32px;gap:12px;border-radius:12px;box-shadow:none}
+#login-form h1{font:500 24px/1.26 var(--display);letter-spacing:-.03em;text-align:left;margin:16px 0 8px}
+#login-form label{font-size:14px}
+#app .side{background:var(--marine);color:white}
+#app .side-brand,#app .side-foot,#app .side-nav{padding:16px;gap:8px}
+#app .side-brand img{border-radius:8px;padding:8px}
+#app .side-g summary{color:var(--rule);letter-spacing:.08em;padding:16px 12px 8px}
+#app :is(.side-nav button,.side-foot a,.side-foot button){color:white;min-height:44px;gap:12px;padding:8px 12px;border-radius:8px;text-align:left}
+#app .side-nav button.on{background:var(--soft);color:var(--copy);box-shadow:inset 4px 0 var(--metal)}
+#app .side-nav .badge{background:var(--metal);color:var(--copy)}
+#app .top{background:var(--panel);backdrop-filter:none;border-color:var(--rule)}
+#app .top-in{padding:8px var(--gutter);gap:8px;max-width:1180px;margin:auto}
+#app .top-t{gap:4px;flex:auto}
+#app #page-title{font:500 19px/1.2 var(--display);letter-spacing:-.025em;white-space:normal;text-align:left;text-wrap:pretty}
+#app #state{font-size:13px;overflow-wrap:anywhere}
+#app #state.dirty{color:var(--copy);border-left:4px solid var(--metal);padding-left:8px}
+#app .top-in>.sp{display:none}
+#app .top-in>:is(button,a){flex-shrink:0;min-height:44px;border-radius:8px}
+#app :is(.b-icon,.admin-back){min-height:44px;min-width:44px;padding:8px;justify-content:center}
+#app .srch-open{padding:8px 12px;gap:8px}
+#app .side-btn,#app .srch-open,#app .admin-back{color:var(--copy);background:var(--soft);border:0}
+#app .top-in #save{padding:8px 12px;font-size:14px}
+#app :is(.b,.admin-back,.srch-open):hover:not(:disabled){box-shadow:inset 0 -2px var(--metal)}
+#app .b.b-acc{background:var(--metal);color:var(--copy);border-color:transparent}
+#app .b.b-pri,#app #pm-form .pm-bar button[value=save]{background:var(--marine);color:white;border-color:var(--marine)}
+#app .b.b-sm:not(.b-icon){padding:8px 12px;font-size:14px}
+#app .editor{padding:24px var(--gutter) calc(32px + env(safe-area-inset-bottom));gap:var(--grid-gap)}
+#editor :is(.dgrid,.work-grid,.launch-grid,.billing,.inv-editor,.pm-grid){gap:var(--grid-gap)}
+#editor .card,#editor .overview-cover{border:0;border-radius:12px;padding:24px;gap:16px;box-shadow:none}
+#editor :is(.card,.overview-cover) h2{margin:0;gap:8px;font:500 20px/1.3 var(--display);letter-spacing:-.02em;text-align:left}
+#editor :is(.overview-cover,.invoice-start) h2{font:500 clamp(24px,3vw,36px)/1.16 var(--display);letter-spacing:-.04em;color:white;text-wrap:balance}
+#editor :is(.overview-cover,.invoice-start){align-content:center;min-height:192px;padding:32px;gap:16px}
+#editor .invoice-start img{margin:0 0 8px}
+#editor .invoice-start p{font-size:15px;line-height:1.55;margin:0;color:white}
+#editor .overview-cover .b:first-child{background:var(--metal);color:var(--copy)}
+#editor :is(.dcard,.launch-grid .b){padding:16px;border:0;box-shadow:none;border-radius:8px;gap:8px}
+#editor .dcard{background:var(--panel);color:var(--copy)}
+#editor .dcard-l{color:var(--copy);font-size:14px}
+#editor .dcard b{font:500 32px/1.1 var(--display)}
+#editor .dcard small{font-size:13px}
+#editor :is(.dcard-ic,.launch-grid .ni:first-child,.billing h2 .ni){background:none;color:var(--marine);padding:0;margin:0;width:24px;height:24px;border-radius:0}
+#editor .dcard:hover{box-shadow:inset 0 -3px var(--metal);transform:none}
+#editor :is(.fld,.acts,.ct-tabs,.ct-tree,.ct-tog,.ct-pm,.pm-bar,.record,.photo-field){gap:8px}
+#editor .fld{font-size:14px;min-width:0}
+#editor .fld>span:first-child{color:var(--secondary)}
+#editor .ct-tabs{margin:0 0 16px}
+#editor .ct-tabs button{min-height:44px;padding:8px 12px;box-sizing:border-box;font:500 14px/1.3 var(--body);border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+#editor .ct-tabs button[aria-selected=true]{background:var(--marine);color:white;border-color:var(--marine)}
+#editor .ct-q{height:48px;gap:8px;border-color:var(--rule);border-radius:8px}
+#editor .ct-q:focus-within{outline:2px solid var(--metal)}
+#editor .ct-q input{font-size:16px}
+#editor :is(.ct-c:not(.ct-warn),.ct-p,.pm-record,.record,.card .card,.card .item){background:none;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--rule);padding:12px 0}
+#editor .ct-ch,#editor .ct-body{gap:8px;padding:0}
+#editor .ct-tog b,#editor .ct-pm b{white-space:normal;overflow-wrap:anywhere;color:var(--copy)}
+#editor .ct-acts .b-icon{padding:4px}
+#editor .work-tile{background:transparent;box-shadow:none;border:0;border-radius:0;gap:12px}
+#editor .work-info,#editor .work-tile .acts{padding:0}
+#editor .work-info .sub{color:var(--secondary);margin-top:4px}
+#editor .photo-field,#editor .scan-pick{background:var(--soft);color:var(--copy);padding:16px;border:1px dashed var(--secondary);border-radius:8px;gap:12px}
+#editor :is(.work-cover,.photo-field>img,.ct-tog img,.ct-pm img,.measure-types img,.fs-tile>span,.pm-type img){aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:12px}
+#editor .pm-type{color:var(--copy);border-radius:8px;border-color:var(--rule);padding:8px;gap:8px}
+#editor .pm-type[aria-pressed=true]{border-color:var(--marine);background:var(--soft);box-shadow:inset 0 0 0 1px var(--marine)}
+#editor #pm-form .pm-grid .fld{margin:0}
+#editor #pm-details summary span{color:var(--marine);background:var(--soft);padding:8px;gap:8px;border-radius:8px}
+#editor #pm-form .pm-bar,#editor .inv-actions{box-shadow:none;background:var(--panel);padding:8px;border-radius:8px}
+#editor #pm-form .pm-bar .b,#editor .inv-actions .b{gap:8px;min-height:48px;padding:8px;justify-content:center}
+#editor .pm-record .acts{gap:8px}
+#editor .pm-finish{padding-top:16px;border-color:var(--rule)}
+#editor .pm-record [data-open]{background:var(--marine);color:white}
+#modal .modal-card{border:0;border-radius:12px;box-shadow:var(--float-shadow)}
+#toast{border-radius:8px;padding:12px 16px;box-shadow:var(--float-shadow)}
+@media(max-width:1260px){
+ #app .top-in .srch-open{min-width:44px;width:44px;justify-content:center;padding:8px}
+ #app .srch-open :is(span,kbd){display:none}
+}
+@media(max-width:800px){
+ #app .top-in>.hide-m{display:none}
+ #app .top-in .prev-toggle{padding:8px;min-width:44px;justify-content:center}
+ #app .prev-toggle span{display:none}
+}
+@media(max-width:680px){
+ #app .top-in{padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+ #app .top-in:has(#save:not([hidden])){flex-wrap:wrap}
+ #app .top-in:has(#save:not([hidden])) .top-t{flex:1 0 calc(100% - 112px)}
+ #app .top-in:has(#save:not([hidden])) .srch-open{margin-left:auto}
+ #app #page-title{font-size:16px}
+ #app .top-in #save{flex:auto;justify-content:center}
+ #app .top-in:has(#save:not([hidden])) .prev-toggle{padding:8px 12px}
+ #app .top-in:has(#save:not([hidden])) .prev-toggle span{display:inline}
+ #app .editor{padding-top:16px}
+ #editor .card,#editor .overview-cover{padding:16px;gap:12px}
+ #editor .invoice-start{padding:24px 16px}
+ #editor .launch-grid .b,#editor .overview-cover .b,#editor .scan-pick{gap:8px;padding:12px 8px;font-size:14px}
+ #editor .ct-acts{gap:0}
+ #editor .ct-tabs button{font-size:13px;padding:8px}
+ #editor :is(.ct-p,.ct-ch){flex-wrap:wrap}
+ #editor :is(.ct-tog,.ct-pm){flex-basis:144px}
+ #editor .ct-acts{margin-left:auto}
+ #editor .measure-types .pm-type{font-size:13px;padding:4px}
+ #editor #pm-form .pm-bar .b,#editor .inv-actions .b{font-size:13px;gap:4px}
+}
+@media(max-width:385px){
+ #app .top-in:has(#save:not([hidden])) .prev-toggle span{display:none}
+ #app .top-in{gap:4px}
+ #app .editor{padding-inline:12px}
+ #editor .card{padding:12px}
+ #editor .launch-grid .b{font-size:13px}
+ #editor .ct-tabs button{padding-inline:8px;font-size:12px}
+ #editor .ct-acts .b-icon{min-width:40px}
+ #editor #pm-form .pm-bar .b{flex-wrap:wrap}
+}
+html.at-keyboard #app .top{top:var(--visible-top)}
+html.at-keyboard #app .top:has(#save[hidden]){position:static}
+html.at-keyboard #editor #pm-form .pm-bar,html.at-keyboard #editor .inv-actions{position:sticky;bottom:calc(var(--covered) + 8px);z-index:6;box-shadow:var(--float-shadow)}
+html.at-keyboard #modal{top:var(--visible-top);height:var(--visible-height);padding:8px}
+html.at-keyboard #modal>:first-child{max-height:calc(var(--visible-height) - 16px);overflow-y:auto}
+html.at-keyboard #modal :is(.modal-actions,.dialog-actions){position:sticky;bottom:0;background:var(--panel)}
+html.at-keyboard #login{min-height:var(--visible-height);align-items:start}
+html.at-keyboard #login-form{padding:16px;gap:8px}
+html.at-keyboard #toast{bottom:calc(var(--covered) + 16px)}
+}
+@media screen {
+ #editor .item-head:has(h2){flex-wrap:wrap;gap:8px}
+ #editor .item-head h2.grow{white-space:normal;overflow:visible;flex:1 0 min(152px,100%);text-wrap:balance}
+ #editor .card-pv{top:12px;right:12px;min-height:44px;border-radius:8px;justify-content:center;padding:8px}
+ #editor .card-pv span{margin-inline:4px}
+ #editor .card>.card-pv~.item-head{min-height:44px}
+ #editor .card>.card-pv~h2:first-of-type{min-height:32px}
+ #editor .hint{line-height:1.55;margin-top:0;font-size:14px}
+ #editor .sys-row{border:0;border-top:1px solid var(--rule);padding:12px 0;gap:12px;background:none;border-radius:0}
+ #editor .sys-row img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+ #editor :is(.media-tile,.media-item) img{aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:12px}
+ @media(max-width:680px){
+  #editor .card>.card-pv~.item-head:has(h2){padding-right:0}
+  #editor .card>.card-pv~.item-head h2.grow{padding-right:48px;flex-basis:100%;min-height:44px;display:flex;align-items:center}
+  #editor .card-pv{top:12px;right:12px;min-width:44px}
+  #editor .card-pv span{display:none}
+  #editor .card>.card-pv~h2:first-of-type{padding-right:48px}
+  #editor .item-head h2.grow{font-size:18px}
+  #editor .card .hint{font-size:13px}
+ }
+}
+@media screen {
+ html.at-keyboard #app .editor{padding-bottom:calc(var(--covered) + 32px)}
+ html.at-keyboard #login{padding-bottom:calc(var(--covered) + 16px)}
+}
+@media screen {
+ html body .fs{--deep:var(--copy);--teal:var(--marine);--edge:var(--rule)}
+ html body .fs header{padding:8px}
+ html body .fs :is(.fs-float,.fs-sheet){border-radius:12px;box-shadow:var(--float-shadow)}
+ html body .fs :is(header,.fs-tools,.fs-float,.fs-row) button{border-radius:8px;gap:4px}
+ html body .fs :is(.fs-tools,.fs-float,header) svg,#editor :is(.ms-strip,.ms-zoom,.ms-inline footer,.pm-bar) button svg{width:20px;height:20px;stroke-width:1.75}
+ #editor .fs-card{padding:12px;gap:8px;color:var(--copy);background:var(--soft);border:0;border-radius:8px}
+ #editor .ms-shell{--sea:var(--marine);--edge:var(--rule);border-radius:12px}
+ #editor .ms-strip button,#editor .ms-zoom button,#editor .ms-entry button{border-radius:8px}
+ #editor .ms-shell button[aria-pressed=true]{background:var(--marine);border-color:var(--marine);color:white}
+ #editor .ms-shell .ms-library button[aria-pressed=true]{color:var(--copy);background:var(--soft)}
+ #editor :is(.ms-stage,.ms-canvas,.ms-shell footer){box-shadow:none}
+ #editor .ms-inline footer{border-top:1px solid var(--rule)}
+ #editor .ms-inline:not(.ms-full,:fullscreen){box-shadow:none;border:1px solid var(--rule)}
+}
+</style>
+<script>/* Keep controls within the visual viewport when a software keyboard reduces it. */
+(()=>{
+ const root=document.documentElement, vv=window.visualViewport;
+ const editable='input:not([type=radio],[type=checkbox],[type=range],[type=file],[type=hidden],[type=color]),textarea,[contenteditable=true]';
+ const style=document.getElementById('triedge-interface');
+ if(style && document.getElementById('theme')){
+   // The existing colour editor controls the alternative dark skin.
+   const sync=()=>{style.media=root.classList.contains('skin-glass')?'all':'not all'};
+   sync();new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+ }
+ let frame,previous;
+ function adapt(){
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>{
+     const height=vv?.height||innerHeight, offset=vv?.offsetTop||0;
+     const obscured=Math.max(0,innerHeight-height-offset);
+     const field=document.activeElement, typing=field?.matches(editable);
+     const keyboard=typing && (vv?.scale||1)<1.15 && (innerHeight-height>100 || (matchMedia('(pointer:coarse)').matches && height<560));
+     const state=[height,offset,obscured,!!keyboard].join('/');
+     if(previous!==state){
+       previous=state;
+       root.style.setProperty('--visible-height',height+'px');
+       root.style.setProperty('--visible-top',offset+'px');
+       root.style.setProperty('--covered',obscured+'px');
+       root.classList.toggle('at-keyboard',!!keyboard);
+     }
+     if(!keyboard||field.closest('.fs-sheet,.ms-entry'))return;
+     const rect=field.getBoundingClientRect();
+     // scrollIntoView centres on the layout viewport, which can extend below the keyboard.
+     const bar=document.querySelector('#app .top:has(#save:not([hidden]))');
+     const limit=offset+(bar?bar.offsetHeight+8:16);
+     if(rect.bottom<=offset+height-80 && rect.top>=limit)return;
+     const sheet=field.closest('.ac-card,.rvm-card,.modal-card,.ch-log,.srch-card,#mnav');
+     const target=limit+Math.max(0,(height-(limit-offset)-80-Math.min(rect.height,112))/2);
+     const delta=Math.round(rect.top-target);
+     if(sheet)sheet.scrollBy({top:delta,behavior:'instant'});
+     else if(!field.closest('#chat'))window.scrollBy({top:delta,behavior:'instant'});
+   });
+ }
+ vv?.addEventListener('resize',adapt,{passive:true});
+ vv?.addEventListener('scroll',adapt,{passive:true});
+ addEventListener('resize',adapt,{passive:true});addEventListener('focusin',adapt);addEventListener('focusout',adapt);
+ addEventListener('DOMContentLoaded',()=>{
+   adapt();
+   const tasks='button[type=submit],#save,#qb-send,[data-chq],[data-act=archive-list],[data-act=project-list]';
+   new MutationObserver(list=>{
+     for(const change of list){
+       const el=change.target;
+       if(!el.matches(tasks))continue;
+       if(el.disabled&&!el.hasAttribute('aria-busy')){
+         el.setAttribute('aria-busy','true');el.dataset.progress='true';
+       }else if(!el.disabled&&el.dataset.progress){
+         el.removeAttribute('aria-busy');delete el.dataset.progress;
+       }
+     }
+   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['disabled']});
+   const app=document.getElementById('app');
+   if(!app||!document.getElementById('sp'))return;
+   function labels(){
+     const greek=root.lang==='el';
+     const title=(selector,en,el)=>{
+       const heading=app.querySelector(selector);
+       if(heading)heading.textContent=greek?el:en;
+     };
+     title('#tz-gallery .sc-head h2','Project gallery','Έργα');
+     title('#process .process-title','How we work','Πώς εργαζόμαστε');
+     title('.comfort-compact summary','Glass and insulation','Υαλοπίνακες και μόνωση');
+     title('#products .proj-head h2','Profile systems','Συστήματα προφίλ');
+     title('#quote .qb-shell > h2','Request a quote','Ζητήστε προσφορά');
+     title('#quote .qb-lead','Select a product and add the measurements you have.','Επιλέξτε προϊόν και προσθέστε τις διαστάσεις που γνωρίζετε.');
+   }
+   labels();new MutationObserver(labels).observe(app,{childList:true});
+ });
+})();
+</script>
 </head>
 <body>
 <div id="login" class="login" hidden>
