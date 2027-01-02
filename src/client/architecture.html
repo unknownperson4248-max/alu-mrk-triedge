@@ -1,0 +1,142 @@
+<style id="at-architecture">
+@media screen {
+ #app main :is(.srl-head,.sg-sec,.pcat-head,.sec-head) h2,#app main .sg-sec>h2,#app main h2.sec-title{
+  font:600 clamp(1.75rem,3.2vw,3rem)/1.12 var(--display);letter-spacing:-.045em;text-wrap:balance;text-align:left
+ }
+ #app main :is(.srl-head,.sg-sec) h2::before{width:48px;height:2px;background:var(--metal);margin-bottom:16px}
+ #app main :is(#system-tiles,#project-tiles,.pcat-grid){gap:var(--grid-gap)}
+ #app main :is(.srl-card,.sg-t,.pcat-art),#sp :is(.sys-grid .card,.work-grid .work){border-radius:var(--tile);isolation:isolate}
+ #app main :is(.srl-t,.sg-cap) b{font:600 clamp(1rem,1.4vw,1.375rem)/1.24 var(--display);letter-spacing:-.025em}
+ #app #top .hz2-cta a{transition:background .22s,color .22s,scale .18s}
+ #app :is(.hz2-cta a,.srl-card,.sg-t,.nav-cta,.pcat,.help-btn):active{scale:.97}
+ #app :is(.hz2-cta a,.srl-card,.sg-t,.nav-cta,.pcat,.help-btn):focus-visible{outline:3px solid var(--metal);outline-offset:4px}
+ @media(min-width:1000px){
+  html body #app main>section:is(.sg-sec,.srl-sec,#products,#tz-gallery,#tz-systems){padding-block:48px}
+  #app main :is(.srl-card,.sg-t,.pcat-art) img{transition:scale .65s cubic-bezier(.2,.65,.25,1)}
+  #app main :is(.srl-card,.sg-t,.pcat-art):hover img{scale:1.04}
+ }
+ @media(max-width:680px){
+  #app main .tz-media{margin-inline:0;border-radius:var(--tile);aspect-ratio:4/3}
+  #app main :is(#system-tiles,#project-tiles,.pcat-grid){gap:8px}
+  #app main :is(.srl-t,.sg-cap) b{font-size:clamp(.875rem,3.9vw,1rem)}
+ }
+ /* A narrow pair of glazed leaves. Only the edges of the photograph are covered. */
+ .at-glass{position:absolute;inset:0;pointer-events:none;overflow:hidden;perspective:1200px;z-index:-1}
+ #app #top.intro{overflow:clip}
+ #app #top.intro .intro-a h1{letter-spacing:-.045em;font-weight:600;margin-top:16px}
+ #app #top.intro .intro-rule{margin:16px auto}
+ #app #top.intro .intro-btn{margin-top:24px}
+ #top.hero .at-glass{z-index:2}
+ .at-glass i{position:absolute;inset:-8% auto -8% 0;width:14%;background:linear-gradient(112deg,#eefaff20,transparent 37%,#fff2 37.2%,transparent 49%,#092c4040);border-right:2px solid #ffffff80;box-shadow:inset -4px 0 #122e3eb3,5px 0 16px #081c2c30}
+ .at-glass i+i{left:auto;right:0;border:0;border-left:2px solid #ffffff80;box-shadow:inset 4px 0 #122e3eb3,-5px 0 16px #081c2c30}
+ #top .hz-cam{scale:var(--at-depth,1)}
+ @media(prefers-reduced-motion:no-preference){
+  @keyframes atRise{from{opacity:.25;translate:0 24px}to{opacity:1;translate:0 0}}
+  @supports(animation-timeline:view()){
+   #app main :is(.srl-card,.sg-t,.pcat-art){animation:atRise linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  }
+ }
+ /* Compass, a folded metal bird with a glass face and a gold beak. */
+ html #help.help .help-btn{width:64px;height:64px;overflow:visible}
+ html #help.help:not(.open) .help-btn{background:none!important;box-shadow:none!important;border:0;animation:none!important}
+ html #help.help .help-btn::before,html #help.help .help-btn::after,
+ html #help.help .help-ic.a::before,html #help.help .help-ic.a::after,
+ html #help.help .help-ic.a>*:not(.at-owl),html #chat :is(.ch-av,.ch-hello-ic)>svg:not(.at-owl){display:none!important}
+ html #help.help .help-ic.a,html #chat :is(.ch-av,.ch-hello-ic){
+  background:none!important;box-shadow:none;border:0;overflow:visible;animation:none!important;filter:drop-shadow(0 4px 4px #071c2b44)
+ }
+ html #help.help .help-ic.a{width:64px;height:64px}
+ html #help.help .help-ic.a svg.at-owl,html #chat :is(.ch-av,.ch-hello-ic) svg.at-owl{display:block!important;width:100%;height:100%;stroke:none;fill:none;overflow:visible;pointer-events:none}
+ html #help.help .at-owl .eyes{transform-origin:32px 28px}
+ @media(prefers-reduced-motion:no-preference){
+  html.tri-scrolled #help:not(.open) .at-owl{animation:atHover 5s ease-in-out infinite}
+  #help .at-owl .eyes{animation:atBlink 5s infinite}
+  #help .at-owl .wing{transition:transform .32s;transform-origin:44px 40px}
+  #help .help-btn:is(:hover,:focus-visible) .wing{transform:rotate(-60deg)}
+  @keyframes atBlink{0%,90%,96%,100%{transform:none}93%{transform:scaleY(.08)}}
+  @keyframes atHover{50%{transform:translateY(-4px) rotate(3deg)}}
+ }
+ @media(prefers-reduced-motion:reduce){.at-glass{display:none}#top .hz-cam{scale:1}}
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const owl = document.createElement('template');
+
+ owl.innerHTML = `<svg class="at-owl" aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+ <path fill="#102d3a" stroke="#f6f6f2" stroke-width="1.5" d="M7 6l13 6Q32 8 44 12L57 6l-2 23Q55 53 32 60 9 53 9 29Z"/>
+ <path fill="#a5bec7" d="M11 33L32 44 53 33 32 58Z"/><path fill="#eff6f6" d="M11 33L32 44V58Z"/>
+ <path fill="#315362" d="M10 28L8 9 32 20 56 9 54 28 32 40Z"/>
+ <path fill="#e4bf7b" d="M8 8L32 18 56 8 48 18 32 23 16 18Z"/>
+ <path fill="#fff" d="M9 10L32 18 32 21Z"/>
+ <path fill="#061a25" stroke="#bad0d4" d="M11 26Q11 14 32 22 53 14 53 26Q53 39 32 39 11 39 11 26Z"/>
+ <g class="eyes" stroke="#bafaff" stroke-width="4" stroke-linecap="round"><path d="M22 26v4m20-4v4"/></g>
+ <path fill="#e4bf7b" d="M27 33L32 31 37 33 32 40Z"/>
+ <path fill="#547381" d="M11 35Q3 41 6 52L19 42Z"/>
+ <path class="wing" fill="#73939f" stroke="#e2eff1" d="M53 35Q61 41 58 52L45 42Z"/>
+ <path fill="#102d3a" d="M26 50l6-9 6 9h-3l-3-5-3 5Z"/></svg>`;
+ owl.content.querySelectorAll("[fill]").forEach(el=>el.style.fill=el.getAttribute("fill"));
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const app=document.querySelector('#app');
+ let hero,stop=()=>{};
+ function sync(){
+  document.querySelectorAll('#help .help-ic.a,#chat .ch-av,#chat .ch-hello-ic').forEach(slot=>{
+   if(!slot.querySelector('.at-owl'))slot.append(owl.content.cloneNode(true));
+  });
+  const next=app.querySelector('#top.hz.still,#top.hero,#top.intro');
+  if(next===hero)return;
+  stop();stop=()=>{};hero=next;
+  if(!hero||motion.matches||navigator.connection?.saveData)return;
+  const target=hero;
+  const intro=target.matches('.intro');
+  let active=true,layer,raf=0;
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting||layer||!active)return;
+   observer.disconnect();
+   Promise.all([import('/vendor/three-0.170.0.js'),import('/vendor/motion-3.14.2.js')]).then(([{Object3D},{gsap,ScrollTrigger}])=>{
+    if(!active)return;
+    gsap.registerPlugin(ScrollTrigger);
+    if(intro){
+     const glow=target.querySelector('.intro-glow');
+     const animation=gsap.to(glow,{scale:1.28,opacity:.35,ease:'none',scrollTrigger:{trigger:target,start:'top top',end:'bottom top',scrub:.25}});
+     stop=()=>{animation.scrollTrigger.kill();animation.revert()};
+     return;
+    }
+    const model=new Object3D();
+    layer=document.createElement('div');layer.className='at-glass';layer.setAttribute('aria-hidden','true');
+    layer.innerHTML='<i></i><i></i>';target.append(layer);
+    let x=0,y=0;
+    const state={open:0};
+    function draw(){
+     raf=0;
+     const r=target.getBoundingClientRect();
+     const open=state.open;
+     target.style.setProperty('--at-depth',1+open*.065);
+     for(const [i,pane] of Array.from(layer.children).entries()){
+      const side=i?1:-1;
+      model.position.set(side*r.width*.17*open+x*5,0,open*48);
+      model.rotation.set(y*.025,side*(.08+open*.24)+x*.065,0);
+      model.updateMatrix();
+      pane.style.transform='matrix3d('+model.matrix.elements.join(',')+')';
+     }
+    }
+    function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+    function move(e){x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5;schedule()}
+    function reset(){x=y=0;schedule()}
+    const events=new AbortController(),opts={passive:true,signal:events.signal};
+    target.addEventListener('pointermove',move,opts);target.addEventListener('pointerleave',reset,opts);
+    const animation=gsap.to(state,{open:1,ease:'power1.inOut',onUpdate:schedule,scrollTrigger:{trigger:target,start:'top top',end:'bottom 32%',scrub:.18}});
+    window.addEventListener('resize',schedule,opts);
+    draw();
+    stop=()=>{animation.scrollTrigger.kill();animation.kill();events.abort();cancelAnimationFrame(raf);layer.remove();target.style.removeProperty('--at-depth')};
+   }).catch(error=>console.warn('Motion unavailable',error));
+  });
+  observer.observe(target);stop=()=>{active=false;observer.disconnect()};
+ }
+ new MutationObserver(records=>{
+  if(records.some(r=>r.target===app||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('#chat,#help,.ch-hello')||n.querySelector('.ch-hello-ic,.ch-av,.help-ic')))))sync();
+ }).observe(document.body,{childList:true,subtree:true});
+ motion.addEventListener('change',()=>{hero=undefined;sync()});
+ sync();
+});
+</script>

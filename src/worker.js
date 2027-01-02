@@ -1,4 +1,7 @@
-import INDEX_HTML from './client/index.html';
+import SHELL from './client/index.html';
+import ARCHITECTURE from './client/architecture.html';
+import MOTION_JS from './vendor/motion.client.js';
+const INDEX_HTML = SHELL.replace('</head>', () => ARCHITECTURE + '</head>');
 import SITE_CSS from './client/site.css';
 import SITE_JS_MAIN from './client/site.client.js';
 import PRIVACY_JS from './client/privacy.client.js';
@@ -1061,6 +1064,7 @@ export default {
       }
       if (path === '/site.css') return text(SITE_CSS, 'text/css; charset=utf-8', 'public, max-age=31536000, immutable');
       if (path === '/site.js') return text(SITE_JS, 'text/javascript; charset=utf-8', 'public, max-age=31536000, immutable');
+      if (path === '/vendor/motion-3.14.2.js') return text(MOTION_JS, 'text/javascript; charset=utf-8', 'public, max-age=31536000, immutable');
       if (path === '/vendor/three-0.170.0.js') return text(THREE_JS, 'text/javascript; charset=utf-8', 'public, max-age=31536000, immutable');
       { const fm = /^\/fonts\/([a-z-]+)\.woff2$/.exec(path); if (fm && FONTS[fm[1]]) return text(FONTS[fm[1]], 'font/woff2', 'public, max-age=31536000, immutable', 200, { 'access-control-allow-origin': '*' }); }
 
